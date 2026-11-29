@@ -1,0 +1,746 @@
+
+# Teoremas de Área Momentos
+
+Los **<Term definition="Métodos que relacionan las áreas y los primeros momentos de área del diagrama M/EI con las pendientes y desviaciones tangenciales de una viga.">teoremas de área-momento</Term>** permiten determinar las pendientes y deflexiones de las vigas sometidas a cargas transversales mediante el análisis geométrico del diagrama de momento flector dividido entre la rigidez a flexión.
+
+Este método, asociado a los trabajos de Otto Mohr, constituye una alternativa al procedimiento de integración directa de la ecuación diferencial de la curva elástica. Resulta especialmente útil cuando el diagrama de momento flector puede descomponerse en figuras geométricas conocidas.
+
+## 2.1. Introducción
+
+Cuando una viga soporta cargas transversales, su eje longitudinal experimenta desplazamientos y rotaciones. La forma que adopta el eje deformado recibe el nombre de **<Term definition="Configuración geométrica que adopta el eje longitudinal de una viga después de deformarse por efecto de las cargas.">curva elástica</Term>**.
+
+Para describir esta deformación se utilizan dos magnitudes:
+
+- **Pendiente:** ángulo de inclinación de la tangente a la curva elástica respecto al eje longitudinal original.
+- **Deflexión:** desplazamiento transversal de un punto de la viga respecto a su posición inicial.
+
+<Image
+  src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794743930/rfi6pvwldvqz53f29wbb.png"
+  alt="Viga sometida a diferentes cargas externas."
+  caption="Viga sometida a cargas transversales que producen esfuerzos internos y deformaciones."
+  number="1"
+  id="fig-1"
+/>
+
+Los teoremas de área-momento permiten calcular estas magnitudes utilizando las propiedades geométricas del diagrama $M/EI$, donde $M$ representa el momento flector, $E$ el módulo de elasticidad e $I$ el momento de inercia de la sección transversal.
+
+## 2.2. Deducción matemática de los teoremas
+
+### 2.2.1. Relación entre curvatura y momento flector
+
+De acuerdo con la teoría de flexión de Euler-Bernoulli, la curvatura de una viga se relaciona con el momento flector mediante:
+
+<Formula number="2.2.1" id="eq-momento-curvatura" boxed="true">
+
+$$
+\frac{1}{\rho}=\frac{M(x)}{EI}.
+$$
+
+</Formula>
+
+Donde:
+
+- $\rho$: radio de curvatura de la curva elástica.
+- $M(x)$: momento flector en la posición $x$.
+- $E$: módulo de elasticidad longitudinal del material.
+- $I$: momento de inercia de la sección transversal respecto al eje neutro.
+- $EI$: rigidez a flexión de la viga.
+
+Desde el punto de vista geométrico, la curvatura también puede expresarse como la variación del ángulo de inclinación de la tangente respecto a la longitud diferencial del arco:
+
+<Formula number="2.2.2" id="eq-curvatura-geometrica">
+
+$$
+\frac{1}{\rho}=\frac{d\theta}{ds}.
+$$
+
+</Formula>
+
+Igualando ambas expresiones:
+
+$$
+\frac{d\theta}{ds}=\frac{M(x)}{EI}.
+$$
+
+Despejando el diferencial de pendiente:
+
+<Formula number="2.2.3" id="eq-variacion-pendiente">
+
+$$
+d\theta=\frac{M(x)}{EI}\,ds.
+$$
+
+</Formula>
+
+Esta relación establece que el cambio diferencial de pendiente depende del momento flector y de la rigidez a flexión de la viga.
+
+### 2.2.2. Aproximación para pequeñas deformaciones
+
+Considérese un elemento diferencial de la curva elástica, con desplazamientos $dx$ y $dy$.
+
+Por el teorema de Pitágoras:
+
+<Formula number="2.2.4" id="eq-longitud-arco">
+
+$$
+ds=\sqrt{dx^2+dy^2}.
+$$
+
+</Formula>
+
+Factorizando $dx^2$:
+
+$$
+ds=\sqrt{1+\left(\frac{dy}{dx}\right)^2}\,dx.
+$$
+
+En el análisis convencional de vigas se consideran deformaciones y rotaciones pequeñas. Por ello:
+
+$$
+\left(\frac{dy}{dx}\right)^2\approx 0.
+$$
+
+En consecuencia:
+
+<Formula number="2.2.5" id="eq-aproximacion-arco">
+
+$$
+ds\approx dx.
+$$
+
+</Formula>
+
+Sustituyendo esta aproximación en la relación diferencial de curvatura:
+
+<Formula number="2.2.6" id="eq-fundamental-area-momento" boxed="true">
+
+$$
+d\theta=\frac{M(x)}{EI}\,dx.
+$$
+
+</Formula>
+
+Esta es la ecuación fundamental a partir de la cual se deducen los dos teoremas de área-momento.
+
+### 2.2.3. Interpretación geométrica del diagrama M/EI
+
+Al dividir las ordenadas del diagrama de momento flector entre la rigidez a flexión, se obtiene el diagrama $M/EI$.
+
+<Image
+  src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794765359/knkrcga1wspmogk5wqu0.svg"
+  alt="Diagrama de momento flector dividido entre la rigidez a flexión de una viga."
+  caption="Diagrama M/EI utilizado para aplicar los teoremas de área-momento."
+  number="2"
+  id="fig-2"
+/>
+
+De la ecuación fundamental:
+
+$$
+d\theta=\left(\frac{M(x)}{EI}\right)dx.
+$$
+
+El producto de la ordenada $M/EI$ por el diferencial $dx$ representa un área diferencial del diagrama.
+
+Por lo tanto, el área algebraica comprendida entre dos posiciones permite determinar el cambio de pendiente entre ellas.
+
+## 2.3. Primer teorema de área-momento
+
+<Definition title="Primer teorema de área-momento">
+
+El cambio de pendiente entre dos puntos de la curva elástica es igual al área algebraica comprendida bajo el diagrama $M/EI$ entre dichos puntos.
+
+</Definition>
+
+### 2.3.1. Formulación matemática
+
+Considérense dos puntos $A$ y $B$ de la curva elástica de una viga.
+
+<Image
+  src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794740733/e82quiv2zpalnghivmqv.svg"
+  alt="Variación del ángulo de inclinación entre dos puntos de una curva elástica."
+  caption="Cambio de pendiente entre los puntos A y B de una viga deformada."
+  number="3"
+  id="fig-3"
+/>
+
+Partiendo de la ecuación fundamental:
+
+$$
+d\theta=\frac{M(x)}{EI}\,dx.
+$$
+
+Se integran ambos miembros entre las posiciones $A$ y $B$:
+
+$$
+\int_{\theta_A}^{\theta_B}d\theta
+=
+\int_{x_A}^{x_B}\frac{M(x)}{EI}\,dx.
+$$
+
+Resolviendo la integral del primer miembro:
+
+<Formula number="2.3.1" id="eq-primer-teorema" boxed="true">
+
+$$
+\theta_B-\theta_A
+=
+\int_{x_A}^{x_B}\frac{M(x)}{EI}\,dx.
+$$
+
+</Formula>
+
+Donde:
+
+- $\theta_A$: pendiente de la curva elástica en $A$.
+- $\theta_B$: pendiente de la curva elástica en $B$.
+- $M(x)/EI$: ordenada del diagrama de momento dividido entre rigidez.
+
+Si el área algebraica del diagrama comprendida entre ambos puntos se representa por $A_{AB}$:
+
+<Formula number="2.3.2" id="eq-primer-teorema-geometrico">
+
+$$
+\theta_B-\theta_A=A_{AB}.
+$$
+
+</Formula>
+
+Esta expresión permite obtener cambios de pendiente mediante el cálculo geométrico de áreas, sin necesidad de integrar explícitamente la función de momento flector.
+
+### 2.3.2. Interpretación física
+
+El primer teorema establece que la diferencia entre las pendientes depende del área algebraica del diagrama $M/EI$.
+
+Bajo la convención en la que una curvatura positiva produce un incremento de la pendiente al avanzar en el sentido positivo del eje $x$:
+
+- Un área positiva produce un incremento de la pendiente.
+- Un área negativa produce una disminución de la pendiente.
+- Si las áreas positivas y negativas se compensan, el cambio neto de pendiente es cero.
+
+Es importante distinguir entre **cambio de pendiente** y **deflexión**. Que dos puntos tengan la misma pendiente no significa necesariamente que presenten el mismo desplazamiento vertical.
+
+### 2.3.3. Análisis dimensional
+
+Las dimensiones de las magnitudes involucradas son:
+
+$$
+[M]=FL,
+\qquad
+[E]=\frac{F}{L^2},
+\qquad
+[I]=L^4.
+$$
+
+Por consiguiente:
+
+$$
+\left[\frac{M}{EI}\right]
+=
+\frac{FL}{(F/L^2)L^4}
+=
+\frac{1}{L}.
+$$
+
+Al integrar respecto a la longitud:
+
+$$
+\left[\int\frac{M}{EI}\,dx\right]=1.
+$$
+
+Por lo tanto, el cambio de pendiente es adimensional y se expresa habitualmente en radianes.
+
+## 2.4. Segundo teorema de área-momento
+
+<Definition title="Segundo teorema de área-momento">
+
+La desviación tangencial de un punto $B$ respecto a la tangente trazada en otro punto $A$ es igual al primer momento del área algebraica del diagrama $M/EI$ comprendida entre ambos puntos, calculado respecto a la ordenada que pasa por $B$.
+
+</Definition>
+
+### 2.4.1. Concepto de desviación tangencial
+
+Cuando una viga se deforma, las tangentes trazadas en diferentes puntos de su curva elástica presentan, generalmente, distintas inclinaciones.
+
+Si se prolonga la tangente correspondiente al punto $A$ hasta la posición del punto $B$, aparece una separación entre dicha tangente y la curva elástica.
+
+Esta separación se denomina **<Term definition="Distancia vertical entre un punto de la curva elástica y la prolongación de la tangente trazada en otro punto.">desviación tangencial</Term>** y se representa mediante $t_{B/A}$.
+
+<Image
+  src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794742813/r9c7uoaunhmwhhwl0eqp.svg"
+  alt="Separación entre la curva elástica en B y la tangente prolongada desde A."
+  caption="Desviación tangencial del punto B respecto a la tangente trazada en A."
+  number="4"
+  id="fig-4"
+/>
+
+La desviación tangencial no debe confundirse con la deflexión vertical de la viga.
+
+La deflexión se mide respecto a la posición original del eje de la viga, mientras que la desviación tangencial se mide respecto a una tangente de referencia.
+
+### 2.4.2. Deducción matemática
+
+Considérese un elemento diferencial del diagrama $M/EI$, ubicado en la posición $x$.
+
+Según la relación fundamental:
+
+$$
+d\theta=\frac{M(x)}{EI}\,dx.
+$$
+
+La variación angular diferencial produce una contribución a la desviación tangencial en el punto $B$.
+
+Para pequeñas rotaciones:
+
+$$
+dt_{B/A}=(x_B-x)\,d\theta.
+$$
+
+Sustituyendo la expresión de $d\theta$:
+
+$$
+dt_{B/A}
+=
+(x_B-x)\frac{M(x)}{EI}\,dx.
+$$
+
+Integrando entre los puntos $A$ y $B$:
+
+<Formula number="2.4.1" id="eq-segundo-teorema" boxed="true">
+
+$$
+t_{B/A}
+=
+\int_{x_A}^{x_B}
+\frac{M(x)}{EI}(x_B-x)\,dx.
+$$
+
+</Formula>
+
+Donde:
+
+- $t_{B/A}$: desviación tangencial del punto $B$ respecto a la tangente en $A$.
+- $x_B-x$: distancia orientada desde el elemento diferencial hasta la ordenada en $B$.
+- $M(x)/EI$: ordenada del diagrama de momento dividido entre rigidez.
+
+La expresión corresponde al primer momento de área del diagrama $M/EI$ respecto a la ordenada ubicada en $B$.
+
+### 2.4.3. Expresión mediante áreas y centroides
+
+Cuando el diagrama $M/EI$ puede descomponerse en figuras geométricas conocidas, el segundo teorema puede aplicarse utilizando sus áreas y centroides.
+
+Para cada región, se calcula su área algebraica $A_i$ y la distancia orientada $\bar{x}_{iB}$ desde su centroide hasta la ordenada correspondiente a $B$.
+
+<Formula number="2.4.2" id="eq-segundo-teorema-centroides" boxed="true">
+
+$$
+t_{B/A}
+=
+\sum_{i=1}^{n}A_i\bar{x}_{iB}.
+$$
+
+</Formula>
+
+Para una sola región:
+
+$$
+t_{B/A}=A\bar{x}_B.
+$$
+
+Este procedimiento evita realizar integrales cuando las áreas y posiciones de los centroides pueden determinarse geométricamente.
+
+### 2.4.4. Importancia del punto de referencia
+
+En el segundo teorema, el punto respecto al cual se calcula el primer momento de área es fundamental.
+
+Para determinar $t_{B/A}$, se calcula el primer momento de área respecto a la ordenada en $B$.
+
+En cambio, para determinar $t_{A/B}$, se utiliza la ordenada en $A$.
+
+Por lo tanto, en general:
+
+$$
+t_{B/A}\neq -t_{A/B}.
+$$
+
+Esto ocurre porque ambas desviaciones se miden respecto a tangentes diferentes.
+
+## 2.5. Conocimientos previos
+
+Para aplicar correctamente los teoremas de área-momento es necesario comprender algunos conceptos de estática, geometría y resistencia de materiales.
+
+### 2.5.1. Equilibrio estático
+
+Antes de construir el diagrama de momento flector deben determinarse las reacciones en los apoyos.
+
+Para una viga sometida a cargas coplanares se utilizan las ecuaciones de equilibrio:
+
+$$
+\sum F_x=0,
+\qquad
+\sum F_y=0,
+\qquad
+\sum M_O=0.
+$$
+
+Estas relaciones permiten calcular las reacciones necesarias para determinar las funciones de fuerza cortante y momento flector.
+
+### 2.5.2. Diagrama de momento flector
+
+El momento flector representa la acción interna que produce la flexión de la viga.
+
+Para construir el diagrama $M/EI$, se divide cada ordenada del diagrama de momento flector entre la rigidez a flexión correspondiente.
+
+Si $E$ e $I$ son constantes, el diagrama $M/EI$ conserva la forma del diagrama de momento flector y únicamente cambia su escala vertical.
+
+Cuando la rigidez varía por tramos, debe utilizarse el valor correspondiente de $EI$ en cada región.
+
+### 2.5.3. Áreas y centroides de figuras geométricas
+
+La aplicación geométrica de los teoremas requiere determinar las áreas y las posiciones de los centroides de las regiones que conforman el diagrama $M/EI$.
+
+<Table title="" align="center" columnWidths="30%, 24%, 23%, 23%" minWidth="44rem" imageWidth="260px" imageHeight="140px">
+
+
+| Tipo de Área | Forma o Diagrama | Área | Centroide|
+| --- | --- | --- | --- |
+|Rectángulo| ![Rectángulo](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795399589/iirmky7t0oatl7kvhooy.jpg)| $A = bh$ | $\bar{x}_{1}=\frac{b}{2},\quad\bar{x}_{2}=\frac{b}{2}.$|
+| Triángulo | ![Triángulo](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795399833/wzrnxdydngg6gq1jrmln.jpg) | $A = \frac{bh}{2}$ | $\bar{x}_{1}=\frac{2}{3}b,\quad\bar{x}_{2}=\frac{1}{2}b.$|
+| Enjuta Parabólica|  ![Enjuta](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795399903/qzqsihc9tnxgcdwg1rff.jpg) | $A = \frac{bh}{3}$  | $\bar{x}_{1}=\frac{b}{4},\quad\bar{x}_{2}=\frac{3}{4}b.$|
+| Parábola | ![Parábola](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795399982/o5rburdnzsjw5wlsqj2s.jpg)| $A = \frac{2}{3}bh$ |  $\bar{x}_{1}=\frac{b}{2},\quad\bar{x}_{2}=\frac{b}{2}.$|
+| Semiparábola|![Semiparábola](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795432508/yaax9lwtpwura5bi8jcz.jpg)| $A= \frac{2}{3}bh$| $\bar{x}_{1}=\frac{3}{4}b,\quad\bar{x}_{2}=\frac{1}{4}b.$  |
+
+</Table>
+
+En estas expresiones, $b$ representa la base horizontal y $h$ la altura máxima.
+
+Cuando el diagrama contiene regiones positivas y negativas, sus áreas deben considerarse algebraicamente.
+
+### 2.5.4. Condiciones de apoyo y simetría
+
+Las condiciones de apoyo permiten establecer valores conocidos de la deflexión y la pendiente.
+
+| Condición | Restricción |
+|---|---|
+| Apoyo articulado | $y=0$ |
+| Apoyo móvil | $y=0$ |
+| Empotramiento | $y=0,\quad\theta=0$ |
+| Eje de simetría de una deformada simétrica | $\theta=0$ |
+
+En una viga simplemente apoyada, las pendientes en los extremos no son necesariamente nulas.
+
+En cambio, cuando la geometría, la carga y la rigidez son simétricas respecto al centro, la pendiente en el punto central es cero.
+
+### 2.5.5. Convención de signos
+
+Para desarrollar los ejemplos de este capítulo se adopta la siguiente convención:
+
+- El eje $x$ es positivo hacia la derecha.
+- La deflexión $y$ es positiva hacia arriba.
+- La pendiente $\theta=dy/dx$ es positiva cuando la tangente asciende hacia la derecha.
+- El momento flector positivo produce curvatura positiva, según $EIy''=M$.
+
+Con esta convención, una viga simplemente apoyada sometida a una carga vertical descendente presenta momento flector positivo y deflexiones negativas.
+
+## 2.6. Procedimiento de resolución
+
+La aplicación de los teoremas de área-momento puede organizarse en una secuencia de operaciones.
+
+1. **Identificar la estructura.** Determinar la geometría de la viga, los apoyos, las cargas y las propiedades del material.
+
+2. **Calcular las reacciones.** Aplicar las ecuaciones de equilibrio estático.
+
+3. **Construir el diagrama de momento flector.** Determinar la función $M(x)$ en cada tramo de la viga.
+
+4. **Construir el diagrama M/EI.** Dividir el momento flector entre la rigidez a flexión correspondiente.
+
+5. **Identificar las condiciones geométricas.** Reconocer las pendientes y deflexiones conocidas por los apoyos y la simetría.
+
+6. **Aplicar el primer teorema.** Calcular el cambio de pendiente mediante el área algebraica del diagrama.
+
+7. **Aplicar el segundo teorema.** Determinar las desviaciones tangenciales mediante los primeros momentos de área.
+
+8. **Determinar las deflexiones.** Relacionar las desviaciones tangenciales con los desplazamientos verticales.
+
+9. **Verificar los resultados.** Comprobar las unidades, los signos, las condiciones de apoyo y la coherencia física de la deformada.
+
+## 2.7. Ejemplo de aplicación
+
+### 2.7.1. Enunciado
+
+Una viga simplemente apoyada de longitud $L$ está sometida a una carga concentrada $P$, aplicada verticalmente hacia abajo en su punto medio $C$.
+
+La viga posee módulo de elasticidad $E$ y momento de inercia $I$, constantes a lo largo de toda su longitud.
+
+Utilizando los teoremas de área-momento, determinar:
+
+1. La pendiente en el apoyo izquierdo $A$.
+2. La pendiente en el apoyo derecho $B$.
+3. La deflexión máxima de la viga.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795431842/zi4d5qdzxjntrns3a1yj.jpg" alt="Viga Simplemente Apoyada" caption="Figura 2.7.1 Simplemente Apoyada" />
+
+
+### 2.7.2. Cálculo de reacciones
+
+Debido a la simetría de la estructura y de la carga:
+
+$$
+R_A=R_B.
+$$
+
+Aplicando equilibrio vertical:
+
+$$
+\sum F_y=0.
+$$
+
+$$
+R_A+R_B-P=0.
+$$
+
+Por lo tanto:
+
+<Formula number="2.7.1" id="eq-reacciones-area-momento">
+
+$$
+R_A=R_B=\frac{P}{2}.
+$$
+
+</Formula>
+
+### 2.7.3. Diagrama de momento flector
+
+Tomando el origen de coordenadas en el apoyo izquierdo, para el tramo $0\leq x\leq L/2$:
+
+$$
+M(x)=R_Ax.
+$$
+
+Sustituyendo la reacción:
+
+$$
+M(x)=\frac{P}{2}x.
+$$
+
+Para el tramo $L/2\leq x\leq L$:
+
+$$
+M(x)=\frac{P}{2}(L-x).
+$$
+
+El momento máximo ocurre en el centro de la viga:
+
+$$
+M_{\max}=\frac{P}{2}\left(\frac{L}{2}\right).
+$$
+
+<Formula number="2.7.2" id="eq-momento-maximo-area-momento">
+
+$$
+M_{\max}=\frac{PL}{4}.
+$$
+
+</Formula>
+
+El diagrama de momento flector tiene forma triangular, con ordenada máxima en el centro.
+
+### 2.7.4. Construcción del diagrama M/EI
+
+Como la rigidez a flexión es constante:
+
+$$
+\left(\frac{M}{EI}\right)_{\max}
+=
+\frac{PL}{4EI}.
+$$
+
+El área total del diagrama triangular es:
+
+$$
+A_{AB}
+=
+\frac{1}{2}L
+\left(\frac{PL}{4EI}\right).
+$$
+
+Simplificando:
+
+<Formula number="2.7.3" id="eq-area-total-momento">
+
+$$
+A_{AB}=\frac{PL^2}{8EI}.
+$$
+
+</Formula>
+
+Por simetría, cada mitad del diagrama posee un área:
+
+<Formula number="2.7.4" id="eq-area-mitad-momento">
+
+$$
+A_{AC}=A_{CB}=\frac{PL^2}{16EI}.
+$$
+
+</Formula>
+
+Donde $C$ representa el punto medio de la viga.
+
+### 2.7.5. Aplicación del primer teorema
+
+El primer teorema establece que el cambio de pendiente entre dos puntos es igual al área algebraica del diagrama $M/EI$ comprendida entre ellos.
+
+Para el tramo $AC$:
+
+$$
+\theta_C-\theta_A=A_{AC}.
+$$
+
+Debido a la simetría de la curva elástica:
+
+$$
+\theta_C=0.
+$$
+
+Por lo tanto:
+
+$$
+0-\theta_A=\frac{PL^2}{16EI}.
+$$
+
+Despejando:
+
+<Formula number="2.7.5" id="eq-pendiente-apoyo-izquierdo" boxed="true">
+
+$$
+\theta_A=-\frac{PL^2}{16EI}.
+$$
+
+</Formula>
+
+Análogamente, para el tramo $CB$:
+
+$$
+\theta_B-\theta_C=A_{CB}.
+$$
+
+Como $\theta_C=0$:
+
+<Formula number="2.7.6" id="eq-pendiente-apoyo-derecho" boxed="true">
+
+$$
+\theta_B=\frac{PL^2}{16EI}.
+$$
+
+</Formula>
+
+Las pendientes tienen igual magnitud y signos opuestos, lo que concuerda con la simetría de la deformada.
+
+### 2.7.6. Aplicación del segundo teorema
+
+La deflexión máxima ocurre en el punto central $C$.
+
+Para determinarla, se utiliza la tangente horizontal trazada en $C$ como referencia.
+
+Como la pendiente en $C$ es cero, la magnitud de la desviación tangencial del apoyo $A$ respecto a dicha tangente coincide con la magnitud de la deflexión máxima.
+
+Aplicando el segundo teorema, el primer momento del área comprendida entre $C$ y $A$ debe calcularse respecto a la ordenada en $A$.
+
+El área triangular correspondiente es:
+
+$$
+A_{AC}=\frac{PL^2}{16EI}.
+$$
+
+El centroide de este triángulo se encuentra a un tercio de la base desde el lado de mayor altura, es decir, desde $C$.
+
+Por lo tanto, su distancia hasta $A$ es:
+
+$$
+\bar{x}_A
+=
+\frac{2}{3}\left(\frac{L}{2}\right)
+=
+\frac{L}{3}.
+$$
+
+Utilizando la magnitud del primer momento de área:
+
+$$
+|t_{A/C}|=A_{AC}\bar{x}_A.
+$$
+
+Sustituyendo:
+
+$$
+|t_{A/C}|
+=
+\left(\frac{PL^2}{16EI}\right)
+\left(\frac{L}{3}\right).
+$$
+
+Se obtiene:
+
+<Formula number="2.7.7" id="eq-desviacion-tangencial">
+
+$$
+|t_{A/C}|=\frac{PL^3}{48EI}.
+$$
+
+</Formula>
+
+Dado que el apoyo $A$ tiene deflexión vertical nula y la tangente en $C$ es horizontal, la deflexión del centro respecto a la posición original es:
+
+<Formula number="2.7.8" id="eq-deflexion-maxima-area-momento" boxed="true">
+
+$$
+y_C=-\frac{PL^3}{48EI}.
+$$
+
+</Formula>
+
+El signo negativo indica que la deformación ocurre hacia abajo.
+
+En términos de magnitud:
+
+$$
+\delta_{\max}=\frac{PL^3}{48EI}.
+$$
+
+### 2.7.7. Resultados del ejemplo
+
+Los resultados obtenidos mediante los teoremas de área-momento son:
+
+| Magnitud | Resultado |
+|---|---|
+| Pendiente en $A$ | $-\dfrac{PL^2}{16EI}$ |
+| Pendiente en $B$ | $\dfrac{PL^2}{16EI}$ |
+| Pendiente en $C$ | $0$ |
+| Deflexión máxima (magnitud) | $\dfrac{PL^3}{48EI}$ |
+| Ubicación de la deflexión máxima | $x=L/2$ |
+
+Los resultados satisfacen las condiciones de simetría de la viga y muestran que la deflexión máxima aumenta con el cubo de la longitud y disminuye al aumentar la rigidez a flexión.
+
+## 2.8. Consideraciones finales
+
+Los teoremas de área-momento permiten determinar pendientes y deflexiones mediante las propiedades geométricas del diagrama de momento flector dividido entre la rigidez a flexión.
+
+El primer teorema relaciona el área algebraica de dicho diagrama con el cambio de pendiente, mientras que el segundo establece una relación entre su primer momento de área y la desviación tangencial.
+
+Su aplicación resulta especialmente eficiente cuando el diagrama puede dividirse en regiones de geometría sencilla y cuando existen condiciones conocidas de pendiente o deflexión.
+
+Estos teoremas se fundamentan en la teoría de vigas de Euler-Bernoulli, bajo las hipótesis habituales de comportamiento elástico lineal y pequeñas deformaciones.
+
+Por ello, deben utilizarse con precaución en estructuras que presentan grandes rotaciones, deformaciones significativas por cortante o comportamiento no lineal del material.
+
+<Summary title="Resumen">
+
+- Los teoremas de área-momento permiten calcular pendientes y deflexiones a partir del diagrama $M/EI$.
+- La relación fundamental del método es [$d\theta=(M/EI)\,dx$](#eq-fundamental-area-momento).
+- El [primer teorema](#eq-primer-teorema) establece que el cambio de pendiente entre dos puntos es igual al área algebraica del diagrama $M/EI$ comprendida entre ellos.
+- El [segundo teorema](#eq-segundo-teorema) relaciona la desviación tangencial con el primer momento de área del diagrama $M/EI$.
+- Las áreas y los centroides permiten aplicar los teoremas geométricamente, sin necesidad de integrar explícitamente las funciones de momento.
+- Las condiciones de apoyo y simetría permiten determinar pendientes y deflexiones conocidas.
+- Para una viga simplemente apoyada con una carga concentrada central, la magnitud de la [deflexión máxima](#eq-deflexion-maxima-area-momento) es $\delta_{\max}=PL^3/(48EI)$.
+
+</Summary>
