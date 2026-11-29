@@ -1,3 +1,723 @@
-# Subtema inicial
 
-Empieza a escribir aquí...
+# Funciones de Discontinuidad
+
+Las cargas que actúan sobre una viga pueden variar a lo largo de su longitud, comenzar en posiciones determinadas o concentrarse en puntos específicos. Para describir estas condiciones mediante una sola expresión matemática se utilizan las **<Term definition="Funciones generalizadas que permiten representar cargas concentradas, distribuidas y sus efectos mediante expresiones definidas por tramos.">funciones de discontinuidad</Term>**, también conocidas como funciones de singularidad.
+
+En el análisis de vigas se emplea frecuentemente la notación de **<Term definition="Notación matemática que utiliza corchetes angulares para representar funciones que se activan a partir de una posición determinada.">Macaulay</Term>**, que facilita la representación de cargas y la integración de las ecuaciones de fuerza cortante, momento flector, pendiente y deflexión.
+
+Su principal ventaja consiste en que permiten analizar una viga completa sin necesidad de establecer una ecuación independiente para cada tramo.
+
+## Definición de las funciones de discontinuidad
+
+Una función de discontinuidad se expresa mediante corchetes angulares de la forma $\langle x-a\rangle^n$, donde $x$ representa la coordenada longitudinal de la viga, $a$ es la posición donde se activa la función y $n$ es su exponente.
+
+Para exponentes positivos, la función permanece inactiva antes de alcanzar $x=a$ y adquiere el valor de $(x-a)^n$ a partir de esa posición.
+
+<Formula number="3.1.1" id="eq-funcion-discontinuidad" boxed="true">
+
+$$
+\langle x-a\rangle^n=
+\begin{cases}
+0, & x<a,\\
+(x-a)^n, & x\geq a,
+\end{cases}
+\qquad n>0.
+$$
+
+</Formula>
+
+Para $n=0$ se utiliza la función escalón, cuya definición es:
+
+<Formula number="3.1.2" id="eq-funcion-escalon">
+
+$$
+\langle x-a\rangle^0=
+\begin{cases}
+0, & x<a,\\
+1, & x\geq a.
+\end{cases}
+$$
+
+</Formula>
+
+El valor de la función escalón exactamente en $x=a$ es una convención que no modifica los resultados de las integrales utilizadas en el análisis de vigas.
+
+<Definition title="Interpretación de los parámetros">
+
+En la expresión $\langle x-a\rangle^n$, la variable $x$ indica la posición donde se evalúa la función, $a$ establece el punto donde comienza su contribución y $n$ determina su comportamiento matemático.
+
+</Definition>
+
+Por ejemplo, la función $\langle x-2\rangle^1$ permanece en cero para $x<2$ y, a partir de $x=2$, aumenta linealmente según $x-2$.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794794483/nmdo3yexfyplwzetrc2q.svg" alt="Gráficas de funciones de discontinuidad para diferentes exponentes, mostrando su activación a partir de una posición determinada." caption="Comportamiento de las funciones de discontinuidad para distintos exponentes." number="1" id="fig-1" />
+
+El exponente permite identificar distintas formas de variación. Para $n=0$ se obtiene un escalón; para $n=1$, una función lineal; y para $n=2$, una función cuadrática.
+
+## Funciones con exponentes negativos
+
+Las funciones con exponentes negativos se utilizan para representar acciones concentradas. A diferencia de las funciones anteriores, estas no deben interpretarse mediante una evaluación ordinaria en un punto, sino como distribuciones matemáticas.
+
+La función $\langle x-a\rangle^{-1}$ representa la **<Term definition="Distribución matemática concentrada en un punto cuya integral sobre un intervalo que contiene dicho punto es igual a uno.">delta de Dirac</Term>**, utilizada para modelar una fuerza concentrada.
+
+<Formula number="3.1.3" id="eq-delta-dirac">
+
+$$
+\langle x-a\rangle^{-1}=\delta(x-a).
+$$
+
+</Formula>
+
+La delta de Dirac es nula fuera de $x=a$, pero su propiedad fundamental es que su integral sobre un intervalo que contiene ese punto es igual a uno:
+
+<Formula number="3.1.4" id="eq-propiedad-delta">
+
+$$
+\int_{a-\varepsilon}^{a+\varepsilon}
+\delta(x-a)\,dx=1,
+\qquad \varepsilon>0.
+$$
+
+</Formula>
+
+Por consiguiente, una fuerza concentrada $P$ aplicada en $x=a$ puede representarse mediante $P\langle x-a\rangle^{-1}$, considerando el signo correspondiente a su dirección.
+
+En la notación generalizada también se utiliza $\langle x-a\rangle^{-2}$ para representar un momento concentrado. Esta expresión corresponde a la derivada de la delta de Dirac y permite incorporar momentos puntuales dentro de las ecuaciones de carga.
+
+## Representación de cargas mediante funciones de discontinuidad
+
+Las funciones de discontinuidad permiten expresar diferentes tipos de cargas mediante términos que se activan en posiciones determinadas de la viga.
+
+Para ello, se establece un eje longitudinal $x$ y se identifican las posiciones donde comienzan, terminan o cambian las cargas.
+
+<Table title="Tabla de cargas" align="center" columnWidths="30%, 24%, 23%, 23%" minWidth="44rem" imageWidth="260px" imageHeight="140px">
+
+
+| Tipo de carga | Función de carga $w(x)$ | Fuerza cortante $V$ | Momento flector $M$ |
+| --- | --- | --- | --- |
+| ![Momento concentrado M0](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795396514/azazmev0ea8exhfa8qxy.svg) | $w = M_0\langle x-a\rangle^{-2}$ | $V = M_0\langle x-a\rangle^{-1}$ | $M = M_0\langle x-a\rangle^0$ |
+| ![Fuerza concentrada P](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795397211/jrkpjhdvlpaln550qaut.svg) | $w = P\langle x-a\rangle^{-1}$ | $V = P\langle x-a\rangle^0$ | $M = P\langle x-a\rangle^1$ |
+| ![Carga uniformemente distribuida w0](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795397248/ij5rmg5vpqebpvza8n5e.svg) | $w = w_0\langle x-a\rangle^0$ | $V = w_0\langle x-a\rangle^1$ | $M = \frac{w_0}{2}\langle x-a\rangle^2$ |
+| ![Carga triangular de pendiente m](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795397299/ymc0phqtk7axbafdy7em.svg) | $w = m\langle x-a\rangle^1$ | $V = \frac{m}{2}\langle x-a\rangle^2$ | $M = \frac{m}{6}\langle x-a\rangle^3$ |
+
+</Table>
+
+### Carga concentrada
+
+Una fuerza concentrada $P$ aplicada en la posición $x=a$ se representa mediante:
+
+<Formula number="3.2.1" id="eq-carga-concentrada">
+
+$$
+q(x)=P\langle x-a\rangle^{-1}.
+$$
+
+</Formula>
+
+Esta expresión representa una carga puntual dentro de la función generalizada de carga transversal. El signo de $P$ depende de la convención adoptada.
+
+### Momento concentrado
+
+Un momento concentrado $M_0$ aplicado en $x=a$ puede representarse mediante:
+
+<Formula number="3.2.2" id="eq-momento-concentrado">
+
+$$
+q(x)=M_0\langle x-a\rangle^{-2}.
+$$
+
+</Formula>
+
+En esta expresión, el coeficiente es algebraico y su signo debe elegirse de acuerdo con el salto de momento flector que produce el par aplicado.
+
+### Carga uniformemente distribuida
+
+Una carga distribuida de intensidad constante $w_0$, que comienza en $x=a$ y continúa hacia la derecha, se representa mediante:
+
+<Formula number="3.2.3" id="eq-carga-uniforme">
+
+$$
+q(x)=w_0\langle x-a\rangle^0.
+$$
+
+</Formula>
+
+Si la carga comienza en $x=a$ y termina en $x=b$, es necesario incorporar un segundo término que anule su contribución después de $b$:
+
+<Formula number="3.2.4" id="eq-carga-uniforme-limitada" boxed="true">
+
+$$
+q(x)=w_0\langle x-a\rangle^0
+-w_0\langle x-b\rangle^0.
+$$
+
+</Formula>
+
+Para $x<a$, ambos términos son nulos. Entre $a$ y $b$, únicamente actúa el primer término y la intensidad es $w_0$. A partir de $x=b$, ambos términos se compensan y la carga resultante vuelve a ser cero.
+
+### Carga distribuida linealmente variable
+
+Una carga cuya intensidad aumenta linealmente desde cero en $x=a$, con una pendiente de intensidad $k$, puede representarse como:
+
+<Formula number="3.2.5" id="eq-carga-lineal">
+
+$$
+q(x)=k\langle x-a\rangle^1.
+$$
+
+</Formula>
+
+Si esta carga termina en $x=b$, deben incorporarse términos que eliminen tanto la intensidad acumulada como su crecimiento después de dicha posición:
+
+<Formula number="3.2.6" id="eq-carga-lineal-limitada" boxed="true">
+
+$$
+\begin{aligned}
+q(x)={}&k\langle x-a\rangle^1\\
+&-k\langle x-b\rangle^1\\
+&-k(b-a)\langle x-b\rangle^0.
+\end{aligned}
+$$
+
+</Formula>
+
+Esta expresión representa una carga triangular que comienza con intensidad cero en $a$, aumenta linealmente hasta alcanzar $k(b-a)$ en $b$ y desaparece después de ese punto.
+
+La necesidad del último término se debe a que restar únicamente dos funciones lineales eliminaría el crecimiento, pero dejaría una intensidad constante después de $b$.
+
+## Reglas de derivación e integración 
+
+Para determinar las pendientes y deflexiones de una viga es necesario relacionar las cargas aplicadas con las funciones de fuerza cortante, momento flector y desplazamiento.
+
+Las funciones de discontinuidad permiten realizar estas operaciones mediante reglas de derivación e intgración que conservan las posiciones donde se activan los términos.
+
+### Tabla de reglas de derivación
+<Table title="" align="center" columnWidths="50%, 50%" minWidth="44rem" imageWidth="260px" imageHeight="140px">
+
+| Exponente | Derivada|
+| --- | --- |
+|n = 0|  $\frac{d}{dx}\langle x-a\rangle^n=n\langle x-a\rangle^{n-1}$|
+| n ≥ 1 | $\frac{d}{dx}\langle x-a\rangle^0=\langle x-a\rangle^{-1}.$|
+
+</Table>
+
+### Tabla de reglas de integración
+<Table title="" align="center" columnWidths="50%, 50%" minWidth="44rem" imageWidth="260px" imageHeight="140px">
+
+| Exponente | Integral|
+| --- | --- |
+| n < 0 |$\int\langle x-a\rangle^n\,dx =\langle x-a\rangle^{n+1}$|
+| n ≥ 0 | $\int\langle x-a\rangle^n\,dx=\frac{1}{n+1}\langle x-a\rangle^{n+1}+C$|
+
+</Table>
+
+## Relación entre carga, cortante, momento y deflexión
+
+Las funciones de discontinuidad pueden utilizarse para expresar las ecuaciones que gobiernan el comportamiento de una viga.
+
+En esta sección se adopta la siguiente convención: $x$ es positivo hacia la derecha, la deflexión $y$ es positiva hacia arriba, $q(x)$ es positiva hacia arriba y el momento flector positivo produce curvatura positiva.
+
+Con esta convención, las relaciones diferenciales son:
+
+<Formula number="3.3.5" id="eq-relaciones-diferenciales" boxed="true">
+
+$$
+\frac{dV}{dx}=q(x),
+\qquad
+\frac{dM}{dx}=V(x),
+\qquad
+EI\frac{d^2y}{dx^2}=M(x).
+$$
+
+</Formula>
+
+Al integrar la función de carga se obtiene la fuerza cortante:
+
+$$
+V(x)=\int q(x)\,dx.
+$$
+
+Una segunda integración permite determinar el momento flector:
+
+$$
+M(x)=\int V(x)\,dx.
+$$
+
+Para una viga de rigidez constante, la ecuación de la curva elástica puede integrarse para determinar la pendiente:
+
+<Formula number="3.3.6" id="eq-pendiente-integracion">
+
+$$
+EI\theta(x)=\int M(x)\,dx+C_1.
+$$
+
+</Formula>
+
+Integrando nuevamente:
+
+<Formula number="3.3.7" id="eq-deflexion-integracion">
+
+$$
+EIy(x)=\iint M(x)\,dx\,dx+C_1x+C_2.
+$$
+
+</Formula>
+
+Las constantes $C_1$ y $C_2$ se determinan utilizando las condiciones de apoyo y continuidad de la viga.
+
+Cuando $EI$ varía a lo largo de la longitud, debe integrarse la relación $y''=M(x)/EI(x)$ considerando la rigidez correspondiente a cada tramo.
+
+## Condiciones para su aplicación
+
+El método de funciones de discontinuidad es especialmente útil cuando una viga presenta varias cargas que comienzan o terminan en posiciones distintas.
+
+Para utilizarlo correctamente deben considerarse las siguientes condiciones:
+
+- Establecer un único sistema de coordenadas para toda la viga.
+- Identificar las posiciones de aplicación de cada fuerza, momento y carga distribuida.
+- Mantener una misma convención de signos durante todo el análisis.
+- Representar correctamente el inicio y el final de las cargas distribuidas.
+- Determinar las constantes de integración mediante las condiciones de apoyo.
+- Verificar que las funciones obtenidas satisfagan el equilibrio y las condiciones de continuidad correspondientes.
+
+La aplicación de las ecuaciones de deflexión desarrolladas anteriormente supone el comportamiento elástico lineal y pequeñas deformaciones de acuerdo con la teoría de Euler-Bernoulli.
+
+## Procedimiento de resolución
+
+El análisis de una viga mediante funciones de discontinuidad puede organizarse en una secuencia de operaciones.
+
+1. **Identificar las cargas y los apoyos.** Determinar las dimensiones de la viga, las posiciones de las cargas y las propiedades del material.
+
+2. **Calcular las reacciones.** Aplicar las ecuaciones de equilibrio para obtener las fuerzas y momentos de reacción.
+
+3. **Establecer el origen de coordenadas.** Elegir un eje $x$ común para toda la longitud de la viga.
+
+4. **Expresar las cargas mediante funciones de discontinuidad.** Incorporar los términos correspondientes a cada carga puntual, momento concentrado o carga distribuida.
+
+5. **Integrar para obtener la fuerza cortante y el momento flector.** Aplicar las reglas de integración de las funciones de discontinuidad.
+
+6. **Obtener la ecuación de la pendiente.** Integrar la relación entre el momento flector y la curvatura.
+
+7. **Obtener la ecuación de la deflexión.** Integrar nuevamente e incorporar las constantes correspondientes.
+
+8. **Aplicar las condiciones de frontera.** Determinar las constantes de integración utilizando las restricciones de los apoyos.
+
+9. **Evaluar y verificar los resultados.** Calcular las pendientes y deflexiones solicitadas, comprobando las unidades, los signos y la coherencia física.
+
+##  Ejemplo de aplicación 1
+### Enunciado 
+Considérese una viga simplemente apoyada de longitud $L$, sometida a una fuerza concentrada $P$ dirigida verticalmente hacia abajo y aplicada en su punto medio.
+
+La viga tiene módulo de elasticidad $E$ y momento de inercia $I$, constantes a lo largo de su longitud.
+
+Se desea determinar las ecuaciones de fuerza cortante, momento flector, pendiente y deflexión mediante funciones de discontinuidad, así como la deflexión máxima.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795383131/ssn2lcd0fdzsvsgzsrs8.jpg" alt="Ejemplo 1" caption="Figura 1.8.1 Ejemplo 1" />
+
+
+### Cálculo de reacciones
+
+Debido a la simetría de la estructura y de la carga, las reacciones verticales son iguales.
+
+Aplicando equilibrio vertical:
+
+$$
+R_A+R_B-P=0.
+$$
+
+Tomando momentos respecto al apoyo izquierdo $A$:
+
+$$
+R_BL-P\frac{L}{2}=0.
+$$
+
+Por lo tanto:
+
+<Formula number="3.5.1" id="eq-reacciones-ejercicio">
+
+$$
+R_A=R_B=\frac{P}{2}.
+$$
+
+</Formula>
+
+### Representación de las cargas
+
+Tomando el origen en el apoyo izquierdo, la carga concentrada se aplica en $x=L/2$.
+
+La función generalizada de carga transversal, incluyendo las reacciones, puede expresarse como:
+
+<Formula number="3.5.2" id="eq-carga-ejercicio">
+
+$$
+\begin{aligned}
+q(x)={}&
+\frac{P}{2}\langle x\rangle^{-1}-P\left\langle x-\frac{L}{2}\right\rangle^{-1}+\frac{P}{2}\langle x-L\rangle^{-1}.
+\end{aligned}
+$$
+
+</Formula>
+
+El primer término representa la reacción del apoyo izquierdo, el segundo la carga concentrada descendente y el tercero la reacción del apoyo derecho.
+
+### Ecuación de fuerza cortante
+
+Integrando la función de carga:
+
+<Formula number="3.5.3" id="eq-cortante-ejercicio">
+
+$$
+\begin{aligned}
+V(x)={}&
+\frac{P}{2}\langle x\rangle^0-P\left\langle x-\frac{L}{2}\right\rangle^0+\frac{P}{2}\langle x-L\rangle^0.
+\end{aligned}
+$$
+
+</Formula>
+
+En el interior de la viga, para $0<x<L/2$, únicamente está activo el primer término:
+
+$$
+V(x)=\frac{P}{2}.
+$$
+
+Para $L/2<x<L$, se activan los dos primeros términos:
+
+$$
+V(x)=\frac{P}{2}-P=-\frac{P}{2}.
+$$
+
+Por lo tanto, la fuerza cortante cambia de signo al atravesar la posición donde se aplica la carga concentrada.
+
+### Ecuación de momento flector
+
+Integrando la ecuación de fuerza cortante:
+
+$$
+\begin{aligned}
+M(x)={}&
+\frac{P}{2}\langle x\rangle^1-P\left\langle x-\frac{L}{2}\right\rangle^1+\frac{P}{2}\langle x-L\rangle^1.
+\end{aligned}
+$$
+
+Dentro del intervalo $0\leq x\leq L$, el último término no contribuye. Por ello:
+
+<Formula number="3.5.4" id="eq-momento-ejercicio" boxed="true">
+
+$$
+M(x)=
+\frac{P}{2}x
+-P\left\langle x-\frac{L}{2}\right\rangle^1.
+$$
+
+</Formula>
+
+Para $0\leq x<L/2$:
+
+$$
+M(x)=\frac{P}{2}x.
+$$
+
+Para $L/2\leq x\leq L$:
+
+$$
+M(x)=\frac{P}{2}x-P\left(x-\frac{L}{2}\right).
+$$
+
+Simplificando:
+
+$$
+M(x)=\frac{P}{2}(L-x).
+$$
+
+El momento máximo se presenta en el centro de la viga:
+
+<Formula number="3.5.5" id="eq-momento-maximo-ejercicio">
+
+$$
+M_{\max}=\frac{PL}{4}.
+$$
+
+</Formula>
+
+### Ecuación de la pendiente
+
+De acuerdo con la ecuación de la curva elástica:
+
+$$
+EI\frac{d^2y}{dx^2}=M(x).
+$$
+
+Sustituyendo la función de momento flector:
+
+$$
+EI\frac{d^2y}{dx^2}
+=
+\frac{P}{2}x
+-P\left\langle x-\frac{L}{2}\right\rangle^1.
+$$
+
+Integrando una vez:
+
+<Formula number="3.5.6" id="eq-pendiente-ejercicio">
+
+$$
+EI\theta(x)=
+\frac{P}{4}x^2
+-\frac{P}{2}\left\langle x-\frac{L}{2}\right\rangle^2
++C_1.
+$$
+
+</Formula>
+
+### Ecuación de la deflexión
+
+Integrando nuevamente:
+
+<Formula number="3.5.7" id="eq-deflexion-ejercicio">
+
+$$
+EIy(x)=
+\frac{P}{12}x^3
+-\frac{P}{6}\left\langle x-\frac{L}{2}\right\rangle^3
++C_1x+C_2.
+$$
+
+</Formula>
+
+Las constantes $C_1$ y $C_2$ se determinan utilizando las condiciones de apoyo.
+
+Como la viga es simplemente apoyada, la deflexión en ambos extremos es cero:
+
+$$
+y(0)=0,
+\qquad
+y(L)=0.
+$$
+
+Aplicando la primera condición:
+
+$$
+0=0+0+0+C_2.
+$$
+
+Por lo tanto:
+
+$$
+C_2=0.
+$$
+
+Aplicando la segunda condición:
+
+$$
+0=
+\frac{PL^3}{12}
+-\frac{P}{6}\left(\frac{L}{2}\right)^3
++C_1L.
+$$
+
+Simplificando:
+
+$$
+0=
+\frac{PL^3}{12}
+-\frac{PL^3}{48}
++C_1L.
+$$
+
+De donde:
+
+<Formula number="3.5.8" id="eq-constante-integracion">
+
+$$
+C_1=-\frac{PL^2}{16}.
+$$
+
+</Formula>
+
+Sustituyendo las constantes en la ecuación de la pendiente:
+
+<Formula number="3.5.9" id="eq-pendiente-final" boxed="true">
+
+$$
+EI\theta(x)=
+\frac{P}{4}x^2
+-\frac{P}{2}\left\langle x-\frac{L}{2}\right\rangle^2
+-\frac{PL^2}{16}.
+$$
+
+</Formula>
+
+La ecuación de la deflexión resulta:
+
+<Formula number="3.5.10" id="eq-deflexion-final" boxed="true">
+
+$$
+EIy(x)=
+\frac{P}{12}x^3
+-\frac{P}{6}\left\langle x-\frac{L}{2}\right\rangle^3
+-\frac{PL^2}{16}x.
+$$
+
+</Formula>
+
+### Cálculo de la deflexión máxima
+
+Debido a la simetría de la viga y de la carga, la deflexión máxima ocurre en el punto medio:
+
+$$
+x=\frac{L}{2}.
+$$
+
+Evaluando la ecuación de deflexión:
+
+$$
+EIy\left(\frac{L}{2}\right)
+=
+\frac{P}{12}\left(\frac{L}{2}\right)^3
+-\frac{PL^2}{16}\left(\frac{L}{2}\right).
+$$
+
+Simplificando:
+
+$$
+EIy\left(\frac{L}{2}\right)
+=
+\frac{PL^3}{96}-\frac{PL^3}{32}.
+$$
+
+Por lo tanto:
+
+<Formula number="3.5.11" id="eq-deflexion-maxima-ejercicio" boxed="true">
+
+$$
+y_{\max}=-\frac{PL^3}{48EI}.
+$$
+
+</Formula>
+
+El signo negativo indica que la deflexión ocurre hacia abajo. Su magnitud es:
+
+$$
+\delta_{\max}=\frac{PL^3}{48EI}.
+$$
+
+Este resultado coincide con el obtenido mediante los teoremas de área-momento y el método de integración directa, lo que permite verificar la consistencia del procedimiento.
+
+## Ejemplo de aplicación 2
+### Enunciado
+Se desea determinar las ecuaciones de fuerza cortante, momento flector, pendiente y deflexión mediante funciones de discontinuidad, así como la deflexión máxima de la viga mostrada.
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795433098/cjwvuvhfltbsofuri2xi.jpg" alt="Ejemplo 2" caption="Figura 1.9.1 Ejemplo 2" />
+### Cálculo de reacciones
+$$
+\sum M_{A} = 0
+\implies
+-1.5 - 3(3)\left(3 + \frac{3}{2}\right) - \frac{1}{2}(3)(6 - 3)\left(3 + \frac{2}{3}(3)\right) + R_{By}(6) = 0
+$$
+
+$$
+6R_{By} = 1.5 + 40.5 + 22.5 = 64.5
+\implies
+R_{By} = 10.75\text{ kN}
+$$
+
+$$
+\sum F_{y} = 0
+\implies
+R_{Ay} - 3(3) - \frac{1}{2}(3)(3) + 10.75 = 0
+\implies
+R_{Ay} = 2.75\text{ kN}
+$$
+### Representación de las cargas
+$$
+q(x) = 3\langle x - 3 \rangle^{0} + \frac{6 - 3}{6 - 3}\langle x - 3 \rangle^{1} = 3\langle x - 3 \rangle^{0} + 1\langle x - 3 \rangle^{1}
+$$
+### Ecuación de fuerza cortante
+$$
+V(x) = R_{Ay} - \int q(x)\,dx \\
+V(x) = 2.75 - 3\langle x - 3 \rangle^{1} - \frac{1}{2}\langle x - 3 \rangle^{2}
+$$
+### Ecuación de momento flector
+$$
+M(x) = \int V(x)\,dx + M_{0}\langle x - 3 \rangle^{0}
+$$
+
+$$
+M(x) = 2.75x - 1.5\langle x - 3 \rangle^{0} - \frac{3}{2}\langle x - 3 \rangle^{2} - \frac{1}{6}\langle x - 3 \rangle^{3}
+$$
+### Ecuación de la pendiente
+Considerando la ecuación de la curva elástica
+$$
+EI\frac{d^{2}y}{dx^{2}} = M(x) = 2.75x - 1.5\langle x - 3 \rangle^{0} - \frac{3}{2}\langle x - 3 \rangle^{2} - \frac{1}{6}\langle x - 3 \rangle^{3}
+$$
+Integrando una vez
+$$
+EI\theta(x) = EI\frac{dy}{dx} = \frac{2.75}{2}x^{2} - 1.5\langle x - 3 \rangle^{1} - \frac{1}{2}\langle x - 3 \rangle^{3} - \frac{1}{24}\langle x - 3 \rangle^{4} + C_{1}
+$$
+### Ecuación de la deflexión
+Integrando una segunda vez
+$$
+EIy(x) = \frac{2.75}{6}x^{3} - \frac{1.5}{2}\langle x - 3 \rangle^{2} - \frac{1}{8}\langle x - 3 \rangle^{4} - \frac{1}{120}\langle x - 3 \rangle^{5} + C_{1}x + C_{2}
+$$
+### Condiciones de frontera
+$$
+y(0) = 0 \implies C_{2} = 0
+$$
+
+$$
+y(6) = 0 \implies \frac{2.75}{6}(6)^{3} - 0.75(3)^{2} - \frac{1}{8}(3)^{4} - \frac{1}{120}(3)^{5} + 6C_{1} = 0
+$$
+$$
+99 - 6.75 - 10.125 - 2.025 + 6C_{1} = 0
+\implies
+6C_{1} = -80.1
+\implies
+C_{1} = -13.35\text{ kN}\cdot\text{m}^{2}
+$$
+Siendo las ecuaciones de pendiente y deflexión
+$$
+EI\theta(x) = 1.375x^{2} - 1.5\langle x - 3 \rangle^{1} - 0.5\langle x - 3 \rangle^{3} - \frac{1}{24}\langle x - 3 \rangle^{4} - 13.35
+$$
+
+$$
+EIy(x) = \frac{11}{24}x^{3} - 0.75\langle x - 3 \rangle^{2} - 0.125\langle x - 3 \rangle^{4} - \frac{1}{120}\langle x - 3 \rangle^{5} - 13.35x
+$$
+### Deflexión máxima
+Usando la  ecuación de la pendiente
+$$
+\theta(x_{\max}) = 0 \quad (x > 3)
+$$
+
+$$
+1.375x^{2} - 1.5(x - 3) - 0.5(x - 3)^{3} - \frac{1}{24}(x - 3)^{4} - 13.35 = 0
+$$
+Se obtiene la posición de la deflexión máxima
+$$
+-\frac{1}{24}x^{4} + 2.375x^{2} - 15x + 17.2875 = 0
+\implies
+x_{\max} \approx 3.1642\text{ m}
+$$
+Reemplazando en la ecuación de la deflexión
+$$
+EIy_{\max} = \frac{11}{24}(3.1642)^{3} - 0.75(0.1642)^{2} - 0.125(0.1642)^{4} - \frac{1}{120}(0.1642)^{5} - 13.35(3.1642)
+$$
+$$
+EIy_{\max} \approx 14.5137 - 0.0202 - 0.0001 - 0 - 42.2421 = -27.7487\text{ kN}\cdot\text{m}^{3}
+$$
+
+$$
+y_{\max} = -\frac{27.7487}{EI}\text{ m} \quad \left(|y_{\max}| = \frac{27.75}{EI}\text{ m}\right).
+$$
+
+
+<Summary title="Resumen">
+
+- Las funciones de discontinuidad permiten representar cargas aplicadas en diferentes posiciones de una viga mediante una sola expresión matemática.
+- La notación de Macaulay utiliza términos de la forma [$\langle x-a\rangle^n$](#eq-funcion-discontinuidad), donde $a$ indica la posición de activación y $n$ determina el comportamiento de la función.
+- Las funciones con exponentes negativos representan acciones concentradas y se interpretan mediante distribuciones matemáticas, como la delta de Dirac.
+- Una carga uniformemente distribuida limitada entre dos posiciones puede representarse mediante la diferencia de dos funciones escalón: [$q(x)=w_0\langle x-a\rangle^0-w_0\langle x-b\rangle^0$](#eq-carga-uniforme-limitada).
+- Las reglas de [integración](#eq-integracion-macaulay) y [derivación](#eq-derivacion-macaulay) permiten relacionar las funciones de carga, fuerza cortante y momento flector.
+- Para una viga de rigidez constante, la pendiente y la deflexión se obtienen integrando la ecuación de la curva elástica y aplicando las condiciones de apoyo.
+- En el ejemplo de una viga simplemente apoyada con carga central, la magnitud de la deflexión máxima es [$\delta_{\max}=PL^3/(48EI)$](#eq-deflexion-maxima-ejercicio).
+
+</Summary>
