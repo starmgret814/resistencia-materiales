@@ -8,7 +8,7 @@ export function dateInZone(now: Date, timezone = 'America/Lima') {
 export function shiftDate(date: string, days: number) { return new Date(Date.parse(`${date}T12:00:00Z`) + days * DAY).toISOString().slice(0, 10) }
 export function rangeDays(range: DateRange) { return Math.round((Date.parse(range.end) - Date.parse(range.start)) / DAY) + 1 }
 export function defaultRange(now = new Date(), days = 30): DateRange {
-  const end = shiftDate(dateInZone(now), -1)
+  const end = dateInZone(now)
   return { start: shiftDate(end, 1 - days), end }
 }
 export function validateRange(start: unknown, end: unknown, now = new Date()): DateRange {

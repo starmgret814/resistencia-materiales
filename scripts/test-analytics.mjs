@@ -222,9 +222,11 @@ let externalCalls = 0
 const cached = () => cacheModule.cached(fakeStore, 'traffic-custom', 'one', async () => { externalCalls++; return { count: 42 } })
 await Promise.all([cached(), cached(), cached()])
 assert.equal(externalCalls, 1)
-const changed = await cacheModule.cached(fakeStore, 'traffic-custom', 'two', async () => { throw new Error('Should not call within cooldown') })
-assert.equal(changed.data, null, 'A cached range must never be labeled as a different range.')
-const doc = docs.get('traffic-custom'); doc.value.retryAt = '2000-01-01';
+const changed = await cacheModule.cached(fakeStore, 'traffic-custom', 'two', async () => ({ count: 99 }))
+assert.equal(changed.data.count, 99, 'Changing range key must not be blocked by the 15-minute cooldown.')
+const cooldownBlocked = await cacheModule.cached(fakeStore, 'traffic-custom', 'two', async () => ({ count: 100 }), 900000, 'default', { forceRefresh: true, refreshCooldownMs: 60000 })
+assert.equal(cooldownBlocked.data.count, 99, 'Manual refresh within 60s cooldown must reuse cached data.')
+const doc = docs.get('traffic-custom'); doc.value.retryAt = '2000-01-01'; doc.value.key = 'one'; doc.value.data = { count: 42 };
 const stale = await cacheModule.cached(fakeStore, 'traffic-custom', 'one', async () => { throw new Error('HTTP 403') })
 assert.equal(stale.data.count, 42)
 assert.equal(stale.stale, true)

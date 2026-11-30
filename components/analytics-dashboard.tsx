@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import type { AnalyticsResponse, DateRange, ProviderId, Resource, Service, Settings, Traffic } from '@/lib/analytics/types'
 import { CATALOG, planFor, presentedServices, PROVIDERS } from '@/lib/analytics/catalog'
-import { buildAlerts, dateInZone, defaultRange, percentChange, utilization, validateRange } from '@/lib/analytics/model'
+import { buildAlerts, dateInZone, defaultRange, percentChange, shiftDate, utilization, validateRange } from '@/lib/analytics/model'
 import AnalyticsSettings from './analytics-settings'
 import AnalyticsProjections from './analytics-projections'
 import { Bars, Brand, Empty, formatDuration, Heatmap, LineChart, num, Panel, quantity, Ring, usd, when } from './analytics-visuals'
@@ -63,16 +63,18 @@ export default function AnalyticsDashboard() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [configuration, setConfiguration] = useState<ProviderId | 'general' | null>(null)
+  const [preset, setPreset] = useState('30')
   const request = useRef(0)
   const navigation = useRef<HTMLDivElement>(null)
 
-  async function load(selected: DateRange = range) {
+  async function load(selected: DateRange = range, refresh = false) {
     const id = ++request.current
     setBusy(true)
     setError('')
     try {
       validateRange(selected.start, selected.end)
-      const response = await fetch(`/api/analytics?${new URLSearchParams({ ...selected })}`, {
+      const params = new URLSearchParams({ ...selected, ...(refresh ? { refresh: '1' } : {}) })
+      const response = await fetch(`/api/analytics?${params}`, {
         credentials: 'same-origin',
         cache: 'no-store',
       })
@@ -115,6 +117,7 @@ export default function AnalyticsDashboard() {
     settings,
   )
   const history = data?.resources.data?.history || []
+  const activeSyncedAt = tab === 0 ? data?.traffic.syncedAt : data?.resources.syncedAt
 
   return (
     <div className="analytics">
@@ -125,14 +128,20 @@ export default function AnalyticsDashboard() {
         </div>
         <div className="an-actions">
           <span className="an-updated">
-            {busy ? 'Actualizando…' : data ? `Actualizado ${when(data.resources.syncedAt)}` : 'Sin lectura'}
+            {busy
+              ? 'Actualizando…'
+              : data
+                ? activeSyncedAt
+                  ? `Actualizado ${when(activeSyncedAt)}`
+                  : 'Sin sincronización'
+                : 'Sin lectura'}
           </span>
           <button
             className="an-icon"
-            title="Actualizar desde la caché"
+            title="Solicitar datos nuevos"
             aria-label="Actualizar dashboard"
             disabled={busy}
-            onClick={() => void load()}
+            onClick={() => void load(range, true)}
           >
             <RefreshCw size={16} className={busy ? 'an-spin' : ''} />
           </button>
@@ -192,18 +201,28 @@ export default function AnalyticsDashboard() {
           >
             <select
               aria-label="Periodo rápido"
-              defaultValue="30"
+              value={preset}
               onChange={event => {
-                if (!event.target.value) return
-                const next = defaultRange(new Date(), Number(event.target.value))
+                const value = event.target.value
+                setPreset(value)
+                if (value === 'custom') return
+                const today = dateInZone(new Date())
+                const next =
+                  value === 'today'
+                    ? { start: today, end: today }
+                    : value === 'yesterday'
+                      ? { start: shiftDate(today, -1), end: shiftDate(today, -1) }
+                      : defaultRange(new Date(), Number(value))
                 setRange(next)
                 void load(next)
               }}
             >
+              <option value="today">Hoy</option>
+              <option value="yesterday">Ayer</option>
               <option value="7">7 días</option>
               <option value="30">30 días</option>
               <option value="90">90 días</option>
-              <option value="">Personalizado</option>
+              <option value="custom">Personalizado</option>
             </select>
             <input
               type="date"
@@ -211,7 +230,10 @@ export default function AnalyticsDashboard() {
               required
               value={range.start}
               max={dateInZone(new Date())}
-              onChange={event => setRange({ ...range, start: event.target.value })}
+              onChange={event => {
+                setPreset('custom')
+                setRange({ ...range, start: event.target.value })
+              }}
             />
             <span>—</span>
             <input
@@ -220,7 +242,10 @@ export default function AnalyticsDashboard() {
               required
               value={range.end}
               max={dateInZone(new Date())}
-              onChange={event => setRange({ ...range, end: event.target.value })}
+              onChange={event => {
+                setPreset('custom')
+                setRange({ ...range, end: event.target.value })
+              }}
             />
             <button className="an-icon" aria-label="Aplicar fechas" title="Aplicar fechas" disabled={busy}>
               <ArrowUpRight size={15} />
@@ -329,24 +354,35 @@ function TrafficDashboard({
 
   const alerts = buildAlerts([], traffic).filter(alert => alert.title.includes('tráfico'))
 
-  const emptyState = failed
+  const isCacheNotice =
+    !traffic &&
+    !!note &&
+    /sincroniz|pausa|espera|en curso/i.test(note)
+
+  const emptyState = isCacheNotice
     ? {
-        title: 'Error de conexión con Google Analytics',
-        description: note || 'No se pudo obtener el informe. No se muestran ceros porque no hay una lectura válida.',
-        badge: 'Conexión por revisar',
+        title: 'Sincronización en curso',
+        description: note!,
+        badge: 'Caché en espera',
       }
-    : !configured && !traffic
+    : failed
       ? {
-          title: 'Medición de tráfico sin configurar',
-          description: 'Faltan variables de conexión a GA4 en el servidor.',
-          badge: 'Sin medición configurada',
+          title: 'Error de conexión con Google Analytics',
+          description: note || 'No se pudo obtener el informe. No se muestran ceros porque no hay una lectura válida.',
+          badge: 'Conexión por revisar',
         }
-      : {
-          title: 'Cero visitas registradas en este periodo',
-          description:
-            'GA4 respondió correctamente sin vistas registradas. La versión publicada aún puede no incluir el etiquetado o el consentimiento.',
-          badge: 'Conectado · Sin actividad',
-        }
+      : !configured && !traffic
+        ? {
+            title: 'Medición de tráfico sin configurar',
+            description: 'Faltan variables de conexión a GA4 en el servidor.',
+            badge: 'Sin medición configurada',
+          }
+        : {
+            title: 'Cero visitas registradas en este periodo',
+            description:
+              'GA4 respondió correctamente sin vistas registradas. La versión publicada aún puede no incluir el etiquetado o el consentimiento.',
+            badge: 'Conectado · Sin actividad',
+          }
 
   return (
     <div className="an-stack">

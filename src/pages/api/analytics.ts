@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 import { createHash } from 'node:crypto'
 import type { AnalyticsResponse, ServiceBundle, Settings } from '@/lib/analytics/types'
-import { defaultRange, rangeDays, validateRange } from '@/lib/analytics/model'
+import { defaultRange, validateRange } from '@/lib/analytics/model'
 import { validateSettings } from '@/lib/analytics/validation'
 import { AnalyticsStore, boundedHistory, cached } from '@/lib/analytics/server/store'
 import { hasGoogle, type AnalyticsEnv } from '@/lib/analytics/server/google'
@@ -23,9 +23,10 @@ export const GET: APIRoute = async ({ locals, request, cookies, url }) => {
     const store = new AnalyticsStore(tokenFrom(request, cookies))
     const settings = (await store.read<Settings>('settings')).value || blankSettings
     const configured = { google: hasGoogle(env), traffic: hasGoogle(env) && !!env.ANALYTICS_GA4_PROPERTY_ID, cloudinary: !!(env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET && env.CLOUDINARY_CLOUD_NAME), vercel: !!(env.ANALYTICS_VERCEL_TOKEN && env.ANALYTICS_VERCEL_PROJECT_ID) }
-    const slot = [7, 30, 90].includes(rangeDays(range)) ? String(rangeDays(range)) : 'custom'
+    const forceRefresh = url.searchParams.get('refresh') === '1' || url.searchParams.get('refresh') === 'true'
+    const slot = `${range.start}_${range.end}`
     const traffic = configured.traffic
-      ? await cached(store, `traffic-${slot}`, `${range.start}_${range.end}`, () => loadTraffic(env, range), 15 * 60_000, namespace)
+      ? await cached(store, `traffic-${slot}`, slot, () => loadTraffic(env, range), 15 * 60_000, namespace, { forceRefresh, refreshCooldownMs: 60_000 })
       : { data: null, syncedAt: null, nextSyncAt: null, stale: false, note: 'Conecta GA4 para consultar tráfico real. Todavía no hay una fuente de tráfico configurada.' }
     const resources = await cached<ServiceBundle>(store, 'resources', 'v1', async previous => {
       const historyDoc = await store.read<ServiceBundle['history']>('history')
@@ -37,7 +38,7 @@ export const GET: APIRoute = async ({ locals, request, cookies, url }) => {
       // A single bounded daily series, never one document per visitor or event.
       if (!await store.write('history', entries, historyDoc.version ?? null)) throw new Error('El historial se actualizó en otra instancia; reintenta más tarde.')
       return { services, history: entries }
-    }, 60 * 60_000, `${namespace}:resources-v2`)
+    }, 60 * 60_000, `${namespace}:resources-v2`, { forceRefresh, refreshCooldownMs: 60_000 })
     const combinedHistory = [...(resources.data?.history || []), ...(settings.manualHistory || [])].sort((a, b) => a.at.localeCompare(b.at))
     const result: AnalyticsResponse = { revision: createHash('sha256').update(JSON.stringify(settings)).digest('hex'), traffic, resources: { ...resources, data: resources.data ? { ...resources.data, services: applySettings(resources.data.services, settings), history: combinedHistory } : null }, settings, configured }
     return Response.json(result, { headers })

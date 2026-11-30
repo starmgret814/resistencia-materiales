@@ -41,9 +41,17 @@ export function boundedHistory<T>(entries: T[], maximum: number) {
   if (Buffer.byteLength(JSON.stringify(result)) > 500_000) throw new Error('Una observación supera el tamaño permitido del historial.')
   return result
 }
-export async function cached<T>(store: AnalyticsStore, id: string, key: string, load: (previous: T | null) => Promise<T>, ttlMs = 60 * 60_000, namespace = 'default'): Promise<Cached<T>> {
+export async function cached<T>(
+  store: AnalyticsStore,
+  id: string,
+  key: string,
+  load: (previous: T | null) => Promise<T>,
+  ttlMs = 60 * 60_000,
+  namespace = 'default',
+  options: { forceRefresh?: boolean; refreshCooldownMs?: number } = {},
+): Promise<Cached<T>> {
   const active = inFlight.get(id)
-  if (active) { await active; return cached(store, id, key, load, ttlMs, namespace) }
+  if (active) { await active; return cached(store, id, key, load, ttlMs, namespace, options) }
   const task = run()
   inFlight.set(id, task)
   try { return await task } finally { inFlight.delete(id) }
@@ -53,8 +61,15 @@ export async function cached<T>(store: AnalyticsStore, id: string, key: string, 
     const sameConfiguration = (old?.namespace || 'default') === namespace
     const same = old?.key === key && sameConfiguration
     const result = (record: CacheRecord<T> | null, note = record?.note || null): Cached<T> => ({ data: same ? record?.data || null : null, syncedAt: same ? record?.syncedAt || null : null, nextSyncAt: record?.retryAt || null, stale: !!record?.note || !same || !record?.syncedAt || Date.now() - Date.parse(record.syncedAt) >= ttlMs, note })
-    if (old && Date.parse(old.lockUntil) > Date.now()) return result(old, 'Hay una sincronización en curso. Actualiza la vista en unos segundos.')
-    if (old && sameConfiguration && Date.parse(old.retryAt) > Date.now()) return result(old, same ? old.note : 'Este rango podrá sincronizarse al terminar la pausa de 15 minutos para consultas personalizadas.')
+    if (old && Date.parse(old.lockUntil) > Date.now()) return result(old, 'Sincronización en curso. Actualiza la vista en unos segundos.')
+    if (old && same && Date.parse(old.retryAt) > Date.now()) {
+      if (!options.forceRefresh) return result(old, old.note)
+      const cooldownMs = options.refreshCooldownMs ?? 60_000
+      const lastAttemptAt = old.syncedAt ? Date.parse(old.syncedAt) : Date.parse(old.retryAt) - 15 * 60_000
+      if (Number.isFinite(lastAttemptAt) && Date.now() - lastAttemptAt < cooldownMs) {
+        return { data: old.data, syncedAt: old.syncedAt, nextSyncAt: old.retryAt, stale: !!old.note, note: old.note }
+      }
+    }
     const lock: CacheRecord<T> = { data: same ? old?.data || null : null, syncedAt: same ? old?.syncedAt || null : null, key, namespace, retryAt: new Date(Date.now() + ttlMs).toISOString(), lockUntil: new Date(Date.now() + 120_000).toISOString(), note: null }
     const version = await store.write(id, lock, doc.version ?? null)
     if (!version) return result(old, 'Otra instancia está sincronizando estos datos. Actualiza la vista en unos segundos.')
