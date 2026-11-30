@@ -10,10 +10,13 @@ import {
 } from 'lucide-react'
 import type { AnalyticsResponse, DateRange, ProviderId, Resource, Service, Settings, Traffic } from '@/lib/analytics/types'
 import { CATALOG, planFor, presentedServices, PROVIDERS } from '@/lib/analytics/catalog'
-import { buildAlerts, dateInZone, defaultRange, percentChange, shiftDate, utilization, validateRange } from '@/lib/analytics/model'
+import { buildAlerts, defaultRange, percentChange, utilization, validateRange } from '@/lib/analytics/model'
 import AnalyticsSettings from './analytics-settings'
 import AnalyticsProjections from './analytics-projections'
 import { Bars, Brand, Empty, formatDuration, Heatmap, LineChart, num, Panel, quantity, Ring, usd, when } from './analytics-visuals'
+import RealtimeDashboard from './analytics-realtime-view'
+import DateRangePicker, { type DatePreset } from './analytics-datepicker'
+import { Select } from './analytics-select'
 
 const tabs = ['Tráfico', 'Recursos', 'Proyecciones']
 const emptySettings: Settings = { contracts: [], imports: [] }
@@ -60,10 +63,11 @@ export default function AnalyticsDashboard() {
   const [range, setRange] = useState(defaultRange())
   const [data, setData] = useState<AnalyticsResponse | null>(null)
   const [tab, setTab] = useState(0)
+  const [trafficView, setTrafficView] = useState<'panoramico' | 'realtime'>('panoramico')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [configuration, setConfiguration] = useState<ProviderId | 'general' | null>(null)
-  const [preset, setPreset] = useState('30')
+  const [preset, setPreset] = useState<DatePreset>('30')
   const request = useRef(0)
   const navigation = useRef<HTMLDivElement>(null)
 
@@ -190,67 +194,29 @@ export default function AnalyticsDashboard() {
           ))}
         </div>
 
-        {tab === 0 && (
-          <form
-            className="an-filters"
-            aria-label="Filtrar tráfico"
-            onSubmit={event => {
-              event.preventDefault()
-              void load()
-            }}
-          >
-            <select
-              aria-label="Periodo rápido"
-              value={preset}
-              onChange={event => {
-                const value = event.target.value
-                setPreset(value)
-                if (value === 'custom') return
-                const today = dateInZone(new Date())
-                const next =
-                  value === 'today'
-                    ? { start: today, end: today }
-                    : value === 'yesterday'
-                      ? { start: shiftDate(today, -1), end: shiftDate(today, -1) }
-                      : defaultRange(new Date(), Number(value))
-                setRange(next)
-                void load(next)
+        {tab === 0 && trafficView === 'panoramico' && (
+          <div className="an-filters" aria-label="Filtrar tráfico">
+            <DateRangePicker
+              start={range.start}
+              end={range.end}
+              preset={preset}
+              disabled={busy}
+              onChange={({ start, end, preset: p }) => {
+                setPreset(p)
+                setRange({ start, end })
+                void load({ start, end })
               }}
+            />
+            <button
+              className="an-icon"
+              aria-label="Solicitar datos nuevos"
+              title="Actualizar datos"
+              disabled={busy}
+              onClick={() => void load(range, true)}
             >
-              <option value="today">Hoy</option>
-              <option value="yesterday">Ayer</option>
-              <option value="7">7 días</option>
-              <option value="30">30 días</option>
-              <option value="90">90 días</option>
-              <option value="custom">Personalizado</option>
-            </select>
-            <input
-              type="date"
-              aria-label="Desde"
-              required
-              value={range.start}
-              max={dateInZone(new Date())}
-              onChange={event => {
-                setPreset('custom')
-                setRange({ ...range, start: event.target.value })
-              }}
-            />
-            <span>—</span>
-            <input
-              type="date"
-              aria-label="Hasta"
-              required
-              value={range.end}
-              max={dateInZone(new Date())}
-              onChange={event => {
-                setPreset('custom')
-                setRange({ ...range, end: event.target.value })
-              }}
-            />
-            <button className="an-icon" aria-label="Aplicar fechas" title="Aplicar fechas" disabled={busy}>
-              <ArrowUpRight size={15} />
+              <RefreshCw size={14} className={busy ? 'an-spin' : ''} />
             </button>
-          </form>
+          </div>
         )}
       </div>
 
@@ -279,13 +245,38 @@ export default function AnalyticsDashboard() {
 
       <div className="an-tabpanel" role="tabpanel" id={`an-panel-${tab}`} aria-labelledby={`an-tab-${tab}`} tabIndex={0}>
         {tab === 0 && (
-          <TrafficDashboard
-            traffic={traffic}
-            configured={data?.configured.traffic ?? false}
-            note={data?.traffic.note || null}
-            failed={!!error || (!!data?.traffic.note && !traffic)}
-            onConfigure={() => setConfiguration('general')}
-          />
+          <>
+            {/* Traffic sub-tabs: Panorámico / Tiempo real */}
+            <div className="an-subtabs" role="group" aria-label="Vista de tráfico">
+              <button
+                type="button"
+                className={trafficView === 'panoramico' ? 'is-active' : ''}
+                onClick={() => setTrafficView('panoramico')}
+                aria-pressed={trafficView === 'panoramico'}
+              >
+                Panorámico
+              </button>
+              <button
+                type="button"
+                className={trafficView === 'realtime' ? 'is-active' : ''}
+                onClick={() => setTrafficView('realtime')}
+                aria-pressed={trafficView === 'realtime'}
+              >
+                Tiempo real
+              </button>
+            </div>
+            {trafficView === 'panoramico' ? (
+              <TrafficDashboard
+                traffic={traffic}
+                configured={data?.configured.traffic ?? false}
+                note={data?.traffic.note || null}
+                failed={!!error || (!!data?.traffic.note && !traffic)}
+                onConfigure={() => setConfiguration('general')}
+              />
+            ) : (
+              <RealtimeDashboard />
+            )}
+          </>
         )}
         {tab === 1 && (
           <Resources
@@ -380,7 +371,7 @@ function TrafficDashboard({
         : {
             title: 'Cero visitas registradas en este periodo',
             description:
-              'GA4 respondió correctamente sin vistas registradas. La versión publicada aún puede no incluir el etiquetado o el consentimiento.',
+              'GA4 respondió correctamente sin vistas registradas. La versión publicada aún puede no incluir el etiquetado o no haber recibido actividad en ese intervalo.',
             badge: 'Conectado · Sin actividad',
           }
 
@@ -461,15 +452,16 @@ function TrafficDashboard({
                     </button>
                   ))}
                 </div>
-                <select
+                <Select
                   aria-label="Métrica del gráfico"
                   value={metric}
-                  onChange={event => setMetric(event.target.value as typeof metric)}
-                >
-                  <option value="visitors">Visitantes</option>
-                  <option value="views">Páginas vistas</option>
-                  <option value="sessions">Visitas</option>
-                </select>
+                  onChange={setMetric}
+                  options={[
+                    { value: 'visitors', label: 'Visitantes' },
+                    { value: 'views', label: 'Páginas vistas' },
+                    { value: 'sessions', label: 'Visitas' },
+                  ]}
+                />
               </div>
             }
           >
@@ -617,19 +609,17 @@ function Resources({
         <summary>
           Historial de consumo <ChevronDown size={14} />
         </summary>
-        <select
+        <Select
           aria-label="Recurso del historial"
           value={historyKey}
-          onChange={event => setHistoryKey(event.target.value)}
-        >
-          {services.flatMap(service =>
-            service.resources.map(resource => (
-              <option key={`${service.id}.${resource.id}`} value={`${service.id}.${resource.id}`}>
-                {service.name} · {resource.label}
-              </option>
-            )),
+          onChange={setHistoryKey}
+          options={services.flatMap(service =>
+            service.resources.map(resource => ({
+              value: `${service.id}.${resource.id}`,
+              label: `${service.name} · ${resource.label}`,
+            })),
           )}
-        </select>
+        />
         {rows.length > 1 ? (
           <LineChart rows={rows} label="Historial de observaciones de consumo" />
         ) : (

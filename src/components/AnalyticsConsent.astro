@@ -2,24 +2,93 @@
 const measurementId = import.meta.env.PUBLIC_ANALYTICS_MEASUREMENT_ID || '';
 const enabled = import.meta.env.PROD && /^G-[A-Z0-9]+$/.test(measurementId);
 ---
-{enabled && <div data-analytics-consent data-measurement-id={measurementId}>
-  <div data-analytics-banner hidden class="analytics-consent-banner" role="region" aria-label="Medición opcional de visitas">
-    <p>¿Permites medir tu visita para mejorar la plataforma? Usamos Google Analytics con estadísticas agregadas, sin enviar tu nombre ni correo. <a href="/guia-colaboradores#guia-privacidad-analitica">Ver detalles</a>.</p>
-    <div><button type="button" data-analytics-accept>Permitir</button><button type="button" data-analytics-reject>Rechazar</button></div>
+{enabled && (
+  <div data-analytics-consent data-measurement-id={measurementId}>
+    <div data-analytics-banner hidden class="an-consent-bar" role="region" aria-label="Medición de visitas">
+      <p>
+        ¿Nos permites medir tu visita de forma anónima para mejorar el curso?{' '}
+        <a href="/guia-colaboradores#guia-privacidad-analitica">Detalles</a>
+      </p>
+      <div class="an-consent-actions">
+        <button type="button" data-analytics-reject>Rechazar</button>
+        <button type="button" data-analytics-accept>Aceptar</button>
+      </div>
+    </div>
   </div>
-  <button type="button" data-analytics-preferences class="analytics-consent-preferences">Medición de visitas</button>
-</div>}
+)}
 <script>
   import { bindAnalyticsConsent } from '@/lib/analytics/consent';
   bindAnalyticsConsent();
   document.addEventListener('astro:page-load', bindAnalyticsConsent);
 </script>
 <style is:global>
-  .analytics-consent-banner { position: fixed; z-index: 80; bottom: 3.25rem; right: 1rem; width: min(31rem, calc(100vw - 2rem)); border: 1px solid #d5baba; border-radius: .6rem; background: #fff; color: #3b2022; box-shadow: 0 6px 30px #3b20221c; padding: 1rem; font: .875rem/1.6 Inter, sans-serif; }
-  .analytics-consent-banner[hidden] { display: none; }
-  .analytics-consent-banner a { color: #8b0000; text-decoration: underline; }
-  .analytics-consent-banner > div { display: flex; gap: .5rem; margin-top: .75rem; }
-  .analytics-consent-banner button { min-height: 2.75rem; border: 1px solid #d5baba; border-radius: .35rem; padding: .5rem 1rem; cursor: pointer; font-weight: 600; }
-  .analytics-consent-banner [data-analytics-accept] { color: #fff; background: #8b0000; border-color: #8b0000; }
-  .analytics-consent-preferences { position: fixed; bottom: .6rem; right: .75rem; z-index: 60; background: #fff; border: 1px solid #d5baba; border-radius: .35rem; color: #6a2022; font: .8125rem Inter, sans-serif; min-height: 2rem; padding: .35rem .6rem; cursor: pointer; }
+  .an-consent-bar {
+    position: fixed;
+    z-index: 80;
+    bottom: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(44rem, calc(100vw - 1.5rem));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border: 1px solid #d5baba;
+    border-radius: 0.6rem;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(6px);
+    color: #3b2022;
+    box-shadow: 0 6px 24px rgba(59, 32, 34, 0.12);
+    padding: 0.6rem 0.9rem;
+    font: 0.8125rem/1.45 Inter, ui-sans-serif, system-ui, sans-serif;
+  }
+  .an-consent-bar[hidden] {
+    display: none;
+  }
+  .an-consent-bar p {
+    margin: 0;
+  }
+  .an-consent-bar a {
+    color: #8b0000;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+  .an-consent-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+  .an-consent-bar button {
+    min-height: 2rem;
+    border: 1px solid #d5baba;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #4d3838;
+    padding: 0.3rem 0.75rem;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .an-consent-bar button:hover {
+    background: #faf5f3;
+  }
+  .an-consent-bar [data-analytics-accept] {
+    color: #fff;
+    background: #8b0000;
+    border-color: #8b0000;
+  }
+  .an-consent-bar [data-analytics-accept]:hover {
+    background: #720000;
+  }
+  @media (max-width: 600px) {
+    .an-consent-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.55rem;
+    }
+    .an-consent-actions {
+      justify-content: flex-end;
+    }
+  }
 </style>

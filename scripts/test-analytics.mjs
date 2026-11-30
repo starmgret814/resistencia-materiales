@@ -124,6 +124,8 @@ const realtimeEnv = {GCP_PROJECT_ID:'demo-analytics',ANALYTICS_GA4_PROPERTY_ID:'
 const currentRealtime = await realtimeProvider.loadRealtime(realtimeEnv)
 assert.equal(currentRealtime.activeUsers,11, 'Distinct users must come from the total, not a sum by page.')
 assert.equal(currentRealtime.pages[0].value,7)
+assert.equal(currentRealtime.byMinute.length,30)
+assert.equal(currentRealtime.countries[0].value,7)
 realtimeMode='partial'
 assert.equal((await realtimeProvider.loadRealtime(realtimeEnv)).activeUsers,null)
 realtimeMode='empty'
@@ -132,13 +134,13 @@ realtimeMode='malformed'
 await assert.rejects(realtimeProvider.loadRealtime(realtimeEnv),/No se pudo/)
 realtimeMode='ok';realtimeCalls=0
 await Promise.all([realtimeProvider.cachedRealtime(realtimeEnv),realtimeProvider.cachedRealtime(realtimeEnv)])
-assert.equal(realtimeCalls,3, 'Concurrent refreshes share three GA4 requests, without Firestore writes.')
-await realtimeProvider.cachedRealtime(realtimeEnv);assert.equal(realtimeCalls,3)
+assert.equal(realtimeCalls,5, 'Concurrent refreshes share five GA4 requests, without Firestore writes.')
+await realtimeProvider.cachedRealtime(realtimeEnv);assert.equal(realtimeCalls,5)
 realtimeClock+=60001;realtimeMode='failed'
 const outdatedRealtime = await realtimeProvider.cachedRealtime(realtimeEnv)
 assert.equal(outdatedRealtime.stale,true)
 assert.equal(outdatedRealtime.data.activeUsers,11)
-await realtimeProvider.cachedRealtime(realtimeEnv);assert.equal(realtimeCalls,6, 'Failed refresh is backed off for one minute.')
+await realtimeProvider.cachedRealtime(realtimeEnv);assert.equal(realtimeCalls,10, 'Failed refresh is backed off for one minute.')
 const realtimeAPI = loader({ '@/lib/analytics/server/google': {hasGoogle:()=>false} })('src/pages/api/analytics-realtime.ts')
 assert.equal((await realtimeAPI.GET({locals:{session:{role:'editor'}}})).status,403)
 assert.equal((await realtimeAPI.GET({locals:{}})).status,403)
@@ -326,7 +328,7 @@ assert.equal(metadata.applyFreeAllowance([{ ...resource, limit: null }], metadat
 assert.equal(metadata.applyFreeAllowance([{ ...resource, limit: null }], { ...metadataResult.info, freeTier: null })[0].limit, null, 'Unknown eligibility cannot acquire a guessed free quota.')
 assert.equal((await metadata.firestoreStorage('test', 'demo-analytics')).used, 1000, 'Storage is the latest gauge, never the sum of historical sizes.')
 
-// No visitor tag or request before consent; sanitized URLs after consent and disabled in workspace.
+// No visitor tag or request before consent; full GA4 tracking after one-time accept, chapter SPA navigation and workspace exclusion.
 const storage = new Map()
 const listeners = new Map()
 const banner = { hidden: true }
@@ -343,24 +345,37 @@ consent.bindAnalyticsConsent()
 assert.equal(tagScripts.length, 0)
 assert.equal(banner.hidden, false)
 listeners.get('[data-analytics-accept]')()
+assert.equal(banner.hidden, true)
+assert.equal(storage.get('mc361-analytics-consent-v1'), 'granted')
 assert.equal(tagScripts.length, 1)
 const events = consentWindow.dataLayer.map(args => Array.from(args))
+const consentDefault = events.find(args => args[0] === 'consent' && args[1] === 'default')
+assert.equal(consentDefault[2].analytics_storage, 'granted')
+assert.equal(consentDefault[2].ad_storage, 'denied')
 const pageView = events.find(args => args[0] === 'event')
 assert.equal(pageView[2].page_location, 'https://example.invalid/curso/01/test')
 assert.equal(pageView[2].page_referrer, 'https://search.invalid')
+assert.equal(pageView[2].page_title, 'Public topic')
 assert.equal(pageView[2].workspace_audience, 'colaborador')
 assert(!JSON.stringify(events).includes('email=private'))
 navHandlers.get('astro:page-load')()
 assert.equal(consentWindow.dataLayer.filter(args => args[0] === 'event').length, 1, 'Initial load and Astro page-load must not duplicate page_view.')
+testLocation.pathname = '/curso/02/axial'
+consentDocument.title = 'Capítulo 2: Carga axial'
+navHandlers.get('astro:page-load')()
+assert.equal(consentWindow.dataLayer.filter(args => args[0] === 'event').length, 2, 'Navigating to another chapter must emit a new page_view.')
+assert.equal(consentWindow.dataLayer.filter(args => args[0] === 'event')[1][2].page_title, 'Capítulo 2: Carga axial')
 testLocation.pathname = '/workspace-mc361/content/chapters'
 navHandlers.get('astro:page-load')()
 assert.equal(consentWindow['ga-disable-G-TEST'], true)
 testLocation.pathname = '/curso/01/test'
 navHandlers.get('astro:page-load')()
-assert.equal(consentWindow.dataLayer.filter(args => args[0] === 'event').length, 2, 'Returning from the private workspace must record the new public visit once.')
-listeners.get('[data-analytics-reject]')()
-assert(cookieWrites.some(cookie => cookie.startsWith('_ga=;')))
-assert.equal(testLocation.reloaded, true)
+assert.equal(consentWindow.dataLayer.filter(args => args[0] === 'event').length, 3, 'Returning from the private workspace must record the new public visit once.')
+// Re-binding on a new page after accept must keep the banner hidden.
+delete consentRoot.dataset.bound
+banner.hidden = false
+consent.bindAnalyticsConsent()
+assert.equal(banner.hidden, true, 'Accepted consent must stay hidden across the whole site.')
 delete consentRoot.dataset.bound
 testLocation.hostname = 'localhost'
 consent.bindAnalyticsConsent()

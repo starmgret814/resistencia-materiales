@@ -84,13 +84,13 @@ try {
     await command('Emulation.setDeviceMetricsOverride', { width, height: 1100, deviceScaleFactor: 1, mobile: width < 500 })
     await command('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/` })
     await waitFor('document.querySelectorAll("[role=tab]").length === 3')
-    assert.equal(await evaluate("document.querySelector('#an-realtime-title')"), null, 'Realtime must not appear on main Traffic tab.')
-    const dateWidths = await evaluate("[...document.querySelectorAll('.an-filters input[type=date]')].map(input => input.getBoundingClientRect().width)")
-    if (dateWidths.some(value => value < 120)) {
+    assert.equal(await evaluate("document.querySelector('.an-rt-title')"), null, 'Realtime must not appear on Panoramico sub-view.')
+    const dateWidths = await evaluate("[...document.querySelectorAll('.an-filters .an-drp-trigger')].map(el => ({ width: el.getBoundingClientRect().width, clipped: el.scrollWidth > el.clientWidth + 1 }))")
+    if (dateWidths.length === 0 || dateWidths.some(item => item.width < 70 || item.clipped)) {
       const screenshot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
       fs.writeFileSync(path.join(output, 'date-filter-failure.png'), Buffer.from(screenshot.data, 'base64'))
     }
-    assert(dateWidths.every(value => value >= 120), `Date filters are clipped at ${width}px: ${dateWidths.join(', ')}`)
+    assert(dateWidths.length > 0 && dateWidths.every(item => item.width >= 70 && !item.clipped), `Date filters are clipped at ${width}px: ${JSON.stringify(dateWidths)}`)
     for (let tab = 0; tab < 3; tab++) {
       await evaluate(`document.querySelectorAll('[role=tab]')[${tab}].click()`)
       await waitFor(`document.querySelector('[role=tab][aria-selected=true]').id === 'an-tab-${tab}'`)
@@ -130,12 +130,19 @@ try {
   await evaluate("(()=>{const field=document.querySelector('[role=tabpanel] input[type=number]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,'1000');field.dispatchEvent(new Event('input',{bubbles:true}));})()")
   await waitFor("document.querySelector('[role=tabpanel] input[type=number]').value === '1000'")
   assert.equal(realtimeRequests, 0, 'Realtime must not auto-poll when opening the dashboard.')
+  // Test Tiempo real sub-tab inside Traffic
+  await evaluate("document.querySelectorAll('[role=tab]')[0].click()")
+  await waitFor("document.querySelector('.an-subtabs button:nth-child(2)') !== null")
+  await evaluate("document.querySelector('.an-subtabs button:nth-child(2)').click()")
+  await waitFor("document.querySelector('.an-rt-title') !== null")
+  assert(realtimeRequests >= 1, 'Tiempo real sub-tab must fetch realtime once when opened.')
+  const beforeDiag = realtimeRequests
   await evaluate("document.querySelector('.an-actions button[aria-label=\"Configuración y diagnóstico\"]').click()")
   await waitFor("document.querySelector('dialog[open] #an-realtime-title') !== null")
-  assert.equal(realtimeRequests, 0, 'Realtime diagnostic must wait for manual click.')
+  assert.equal(realtimeRequests, beforeDiag, 'Realtime diagnostic must wait for manual click.')
   await evaluate("document.querySelector('dialog[open] .an-diagnostic button').click()")
   await waitFor("document.querySelector('dialog[open] .an-diagnostic-kpis') !== null")
-  assert.equal(realtimeRequests, 1, 'Manual diagnostic click must query realtime once.')
+  assert.equal(realtimeRequests, beforeDiag + 1, 'Manual diagnostic click must query realtime once.')
   await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
   await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
   await waitFor("document.querySelector('dialog') === null")

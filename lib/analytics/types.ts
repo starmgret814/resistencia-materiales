@@ -7,7 +7,9 @@ export interface DimensionRow { name: string; value: number }
 export interface RealtimeTraffic {
   syncedAt: string; windowMinutes: 30
   activeUsers: number | null; views: number | null; eventCount: number | null
-  pages: DimensionRow[] | null; events: DimensionRow[] | null; notes: string[]
+  pages: DimensionRow[] | null; events: DimensionRow[] | null
+  byMinute?: DimensionRow[] | null; countries?: DimensionRow[] | null
+  notes: string[]
 }
 export interface Traffic {
   range: DateRange; previousRange: DateRange; timezone: string; syncedAt: string

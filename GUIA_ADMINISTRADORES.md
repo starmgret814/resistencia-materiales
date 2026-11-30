@@ -6,6 +6,14 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 ## Novedades de administración
 
+### 30 de noviembre de 2026 · Tiempo real en Tráfico, medición sin cookies y selectores personalizados
+
+- **Vista en tiempo real integrada:** dentro de la pestaña **Tráfico** ahora hay dos sub-vistas: **Panorámico** (histórico) y **Tiempo real** (actividad de los últimos 30 minutos mediante `runRealtimeReport` de GA4, con usuarios activos, actividad por minuto, páginas, eventos y países). Solo consulta automáticamente cada 60 segundos mientras la vista está abierta y visible. [Consultar actividad](#guia-tiempo-real).
+- **Aviso de medición discreto y único:** se eliminó el botón flotante permanente y se sustituyó la ventana emergente por una barra inferior compacta de una sola línea que aparece únicamente la primera vez. Al aceptar o rechazar, la preferencia se guarda en el navegador para toda la plataforma y no vuelve a mostrarse. Al aceptar se activa `analytics_storage: 'granted'` (manteniendo `ad_storage`, `ad_user_data` y `ad_personalization` en `'denied'`).
+- **Registro de capítulos en navegación interna:** se corrigió el envío de `page_view` en `lib/analytics/consent.ts` para no reinicializar `gtag('config')` en cada transición SPA de Astro y enviar siempre `page_location`, `page_title` y `workspace_audience` actualizados.
+- **Selectores y calendario personalizados:** se reemplazaron los controles nativos `<select>` y `<input type="date">` del dashboard por los componentes reutilizables `DateRangePicker` (con presets Hoy, Ayer, 7/30/90 días, Personalizado, navegación por meses/años y zona horaria de Lima) y `Select` accesible con teclado.
+- **Guía de consistencia visual:** se documentaron los tokens, tipografía y reglas de componentes en `docs/design-system.md`.
+
 ### 30 de noviembre de 2026 · Rediseño de Analítica y recursos
 
 - **Mejora visual y de tráfico:** se renovó la composición de **Analítica y recursos** en tres pestañas (**Tráfico**, **Recursos** y **Proyecciones**), incorporando selector de evolución **diaria, semanal y mensual** y una distinción más clara entre cero visitas registradas, ausencia de medición y errores de conexión. [Usar Analítica y recursos](#guia-analitica).

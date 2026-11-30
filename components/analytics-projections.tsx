@@ -5,6 +5,7 @@ import { CATALOG, knownPlan, planFor, PROVIDERS } from '@/lib/analytics/catalog'
 import { capacity, dateInZone, HORIZONS, resourceRate, shiftDate, simulate } from '@/lib/analytics/model'
 import { hypothetical } from '@/lib/analytics/scenario'
 import { LineChart, num, Panel, quantity, usd } from './analytics-visuals'
+import { Select } from './analytics-select'
 
 export default function AnalyticsProjections({
   services,
@@ -139,13 +140,12 @@ export default function AnalyticsProjections({
           </label>
           <label>
             Horizonte
-            <select value={horizon} onChange={event => setHorizon(Number(event.target.value))}>
-              {HORIZONS.map(days => (
-                <option key={days} value={days}>
-                  {days} días
-                </option>
-              ))}
-            </select>
+            <Select
+              aria-label="Horizonte"
+              value={String(horizon)}
+              onChange={val => setHorizon(Number(val))}
+              options={HORIZONS.map(days => ({ value: String(days), label: `${days} días` }))}
+            />
           </label>
           <div className="an-scenario-mode">
             <button type="button" className={hyp ? '' : 'is-active'} onClick={() => setHyp(false)}>
@@ -163,12 +163,15 @@ export default function AnalyticsProjections({
             {PROVIDERS.map(id => (
               <label key={id}>
                 {CATALOG[id].name}
-                <select value={plans[id] || ''} onChange={event => setPlans({ ...plans, [id]: event.target.value })}>
-                  <option value="">Plan actual</option>
-                  {CATALOG[id].plans.map(plan => (
-                    <option key={plan.name}>{plan.name}</option>
-                  ))}
-                </select>
+                <Select
+                  aria-label={CATALOG[id].name}
+                  value={plans[id] || ''}
+                  onChange={val => setPlans({ ...plans, [id]: val })}
+                  options={[
+                    { value: '', label: 'Plan actual' },
+                    ...CATALOG[id].plans.map(plan => ({ value: plan.name, label: plan.name })),
+                  ]}
+                />
               </label>
             ))}
           </div>
@@ -185,19 +188,18 @@ export default function AnalyticsProjections({
             <div className="an-plan-scenario">
               <label>
                 Recurso
-                <select
+                <Select
+                  aria-label="Recurso"
                   value={selected?.key || ''}
-                  onChange={event => {
-                    setResourceKey(event.target.value)
+                  onChange={val => {
+                    setResourceKey(val)
                     setRate('')
                   }}
-                >
-                  {all.map(row => (
-                    <option key={row.key} value={row.key}>
-                      {row.service.name} · {row.resource.label}
-                    </option>
-                  ))}
-                </select>
+                  options={all.map(row => ({
+                    value: row.key,
+                    label: `${row.service.name} · ${row.resource.label}`,
+                  }))}
+                />
               </label>
               <label>
                 Unidades / visitante
