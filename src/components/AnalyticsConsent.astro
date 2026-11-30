@@ -1,0 +1,25 @@
+---
+const measurementId = import.meta.env.PUBLIC_ANALYTICS_MEASUREMENT_ID || '';
+const enabled = import.meta.env.PROD && /^G-[A-Z0-9]+$/.test(measurementId);
+---
+{enabled && <div data-analytics-consent data-measurement-id={measurementId}>
+  <div data-analytics-banner hidden class="analytics-consent-banner" role="region" aria-label="Medición opcional de visitas">
+    <p>¿Permites medir tu visita para mejorar la plataforma? Usamos Google Analytics con estadísticas agregadas, sin enviar tu nombre ni correo. <a href="/guia-colaboradores#guia-privacidad-analitica">Ver detalles</a>.</p>
+    <div><button type="button" data-analytics-accept>Permitir</button><button type="button" data-analytics-reject>Rechazar</button></div>
+  </div>
+  <button type="button" data-analytics-preferences class="analytics-consent-preferences">Medición de visitas</button>
+</div>}
+<script>
+  import { bindAnalyticsConsent } from '@/lib/analytics/consent';
+  bindAnalyticsConsent();
+  document.addEventListener('astro:page-load', bindAnalyticsConsent);
+</script>
+<style is:global>
+  .analytics-consent-banner { position: fixed; z-index: 80; bottom: 3.25rem; right: 1rem; width: min(31rem, calc(100vw - 2rem)); border: 1px solid #d5baba; border-radius: .6rem; background: #fff; color: #3b2022; box-shadow: 0 6px 30px #3b20221c; padding: 1rem; font: .875rem/1.6 Inter, sans-serif; }
+  .analytics-consent-banner[hidden] { display: none; }
+  .analytics-consent-banner a { color: #8b0000; text-decoration: underline; }
+  .analytics-consent-banner > div { display: flex; gap: .5rem; margin-top: .75rem; }
+  .analytics-consent-banner button { min-height: 2.75rem; border: 1px solid #d5baba; border-radius: .35rem; padding: .5rem 1rem; cursor: pointer; font-weight: 600; }
+  .analytics-consent-banner [data-analytics-accept] { color: #fff; background: #8b0000; border-color: #8b0000; }
+  .analytics-consent-preferences { position: fixed; bottom: .6rem; right: .75rem; z-index: 60; background: #fff; border: 1px solid #d5baba; border-radius: .35rem; color: #6a2022; font: .8125rem Inter, sans-serif; min-height: 2rem; padding: .35rem .6rem; cursor: pointer; }
+</style>

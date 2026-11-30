@@ -43,6 +43,90 @@ import { imageTableSnippet } from '@/lib/table-snippets';
           <a href="#guia-completa" class="inline-flex items-center gap-1.5 rounded-md py-1 text-xs font-semibold text-[#7f0303] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-[#fca5a5]">Ir a la guía completa <ArrowRight size={15} aria-hidden="true" /></a>
         </div>
         <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Corrección del centrado de fracciones</summary>
+          <p class="mt-4 text-sm leading-6">Se corrige un estilo de justificación que se heredaba dentro de las ecuaciones y desplazaba sus denominadores. Las fracciones vuelven a usar la alineación propia de KaTeX; se conservan los párrafos justificados y las leyendas centradas. No es necesario modificar las fórmulas de los documentos. <a href="#guia-formulas" class="underline">Ver cómo escribir ecuaciones</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Leyendas legibles y texto académico justificado</summary>
+          <p class="mt-4 text-sm leading-6">Los pies de figura y las descripciones bajo ecuaciones se centran y usan la tipografía y el tamaño de lectura del contenido. Los párrafos y las listas de los capítulos se justifican, también en ejemplos, problemas y soluciones. Estos ajustes se aplican automáticamente en la página pública, la vista previa y la revisión. <a href="#guia-editor-lectura" class="underline">Ver presentación del texto</a> y <a href="#guia-formulas" class="underline">leyendas de ecuaciones</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Acabado visual del editor y foco dentro del borde</summary>
+          <p class="mt-4 text-sm leading-6">Se compacta la cabecera y se integran tema, vistas y acciones en una sola barra cuando hay espacio. La lectura gana un marco centrado y más discreto; se retira la franja redundante de Lectura y Markdown válido. La edición y la revisión comparten un acabado más uniforme. Se corrigen los anillos de foco: la señal del teclado queda dentro del control y el buscador tiene un único borde activo. <a href="#guia-editor-lectura" class="underline">Ver las indicaciones del editor</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Editor más compacto y navegación simplificada</summary>
+          <p class="mt-4 text-sm leading-6">Se corrige la duplicación de temas: hay una sola lista, con filtro de capítulo y búsqueda. La cabecera ocupa menos espacio; los estados Sin cambios, Sin guardar y Guardando llevan una etiqueta con icono y Anterior/Siguiente se agrupan. Guardar Avance y Solicitar Revisión quedan accesibles desde todas las vistas. Importar, exportar y la guía se reúnen en Más acciones. <a href="#guia-editor-lectura" class="underline">Ver el uso actualizado</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Selectores con el estilo del editor</summary>
+          <p class="mt-4 text-sm leading-6">Las listas de capítulo y tema dejan de usar el menú visual del sistema y adoptan los colores de la plataforma, con selección granate y marca de verificación. Conservan la elección con teclado y el botón Abrir tema. <a href="#guia-editor-lectura" class="underline">Ver instrucciones de navegación</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Menú sin efecto de recarga</summary>
+          <p class="mt-4 text-sm leading-6">Se elimina el fundido general al navegar por el curso y el indicador giratorio dentro del menú. Los números de los temas permanecen visibles mientras carga el contenido y la selección cambia al abrir el destino. <a href="#guia-navegacion" class="underline">Ver instrucciones de navegación</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Barra lateral persistente</summary>
+          <p class="mt-4 text-sm leading-6">La barra lateral se conserva al navegar entre Inicio, temas y recursos públicos del curso. Se actualiza la selección sin reconstruir el menú ni reiniciar su desplazamiento. En móvil se cierra al navegar; vuelve a abrirla para consultar el tema actual. <a href="#guia-navegacion" class="underline">Ver instrucciones de navegación</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Posición del tema seleccionado en el menú</summary>
+          <p class="mt-4 text-sm leading-6">Se ajusta el desplazamiento automático: cuando el tema queda cerca de los bordes del menú, se sitúa hacia el centro para ver también los temas cercanos. <a href="#guia-navegacion" class="underline">Ver instrucciones de navegación</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Corrección de la selección de temas</summary>
+          <p class="mt-4 text-sm leading-6">Se corrige la identificación del tema seleccionado y el desplazamiento de la barra lateral al navegar. El capítulo del tema se abre y el menú deja visible su selección sin desplazar la página. <a href="#guia-navegacion" class="underline">Ver instrucciones de navegación</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Elegir capítulo y tema directamente</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">En el editor, abre <strong>Ir a capítulo o tema</strong>, elige el capítulo y el tema y pulsa <strong>Abrir tema</strong>. Se mantienen la búsqueda y las flechas. El aviso «No has modificado el texto» sustituye a «Sin cambios pendientes» y no indica publicación. Los títulos de tablas vuelven al tono granate de los encabezados y usan 21 px, entre el encabezado de sección y las celdas con la configuración predeterminada. <a href="#guia-editor-lectura" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver instrucciones</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Lectura de 940 px y navegación del editor</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">La lectura usa por defecto un contenedor de 940 px y texto de 18 px. El editor añade búsqueda de capítulos y subtemas, anterior/siguiente y los modos Editar, Vista dividida y Lectura. La vista previa comparte los márgenes y estilos de la página pública. <a href="#guia-editor-lectura" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver instrucciones</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · PDF directo y controles de lectura renovados</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">«Descargar PDF» genera el archivo directamente, sin abrir la impresión del navegador. Repite las cabeceras y reparte las filas entre páginas A4 horizontales. Los títulos usan un gris cálido y las opciones de cabecera y primera columna fijas son interruptores con estado visible. <a href="#guia-tablas-visor" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver instrucciones y límites</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Tablas alineadas con el texto</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">Se quitó el relleno lateral de la tarjeta para que el título y los bordes de la tabla se alineen con el texto del contenedor. Se conservan la cabecera con sus iconos y el desplazamiento horizontal. <a href="#guia-tablas" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver opciones de tablas</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Ancho completo y avisos sin mover la tabla</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">Las tarjetas ocupan todo el ancho del contenedor y sus tablas también, salvo que indiques un <code>tableWidth</code> propio. «Enlace copiado» aparece como una notificación flotante temporal, sin insertarse debajo del título ni mover el contenido. <a href="#guia-tablas" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver opciones de ancho</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Tablas con cabecera integrada</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">El título y los iconos comparten la cabecera de una tarjeta de fondo suave. Una línea fina los separa de la tabla, que conserva su desplazamiento horizontal. El título se muestra una sola vez; si no lo indicas, aparece «Tabla de contenido». <a href="#guia-tablas-visor" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver instrucciones</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Tablas sin franja de herramientas</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">Se eliminó la fila blanca de herramientas. Los dos iconos quedan fuera del contenido, justo encima de la esquina superior derecha, con menor tamaño y tonos suaves. La cabecera vuelve a ser el inicio de la tabla. Se conservan las opciones y las etiquetas accesibles. <a href="#guia-tablas-visor" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver instrucciones</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Controles discretos dentro del marco de las tablas</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">Los controles están ahora en la esquina superior derecha del marco de cada tabla: el icono de flechas permite ampliarla y los tres puntos abren las opciones. No cubren las cabeceras ni se desplazan con las columnas. Al pasar el cursor se muestra el nombre de cada acción; también funcionan con teclado y en pantallas táctiles. <a href="#guia-tablas-visor" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver instrucciones</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Más herramientas para consultar y guardar tablas</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">El visor centra la tabla y distingue el ajuste al ancho del tamaño original (100 %). Junto a <strong>Ampliar tabla</strong>, abre <strong>Más opciones</strong> para imprimir o guardar como PDF, descargar PNG, abrir la tabla por separado o copiar su enlace. Dentro del visor puedes activar la cabecera y la primera columna fijas. <a href="#guia-tablas-visor" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver instrucciones y límites</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Visor ampliado de tablas</summary>
+          <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">Cada tabla incluye <strong>Ampliar tabla</strong> para consultarla en un visor amplio. Usa los botones de zoom, <strong>Ajustar al ancho</strong> o <strong>Tamaño original</strong>. Las fórmulas y el texto siguen siendo seleccionables. Cierra con el botón <strong>Cerrar</strong> o con Escape. <a href="#guia-tablas-visor" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver instrucciones</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-24">24 de noviembre de 2026</time> · Ancho de tablas, vista previa y negrita en LaTeX</summary>
+          <ul class="mt-4 space-y-3 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">
+            <li><strong>Tablas ajustadas al contenido.</strong> Ya no ocupan todo el ancho por defecto. Usa <code>tableWidth="420px"</code> para fijar el ancho de la tabla aunque tenga poco contenido. <code>width</code> controla el bloque exterior y <code>tableWidth</code> tiene prioridad sobre <code>minWidth</code>. <a href="#guia-tablas" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver opciones y ejemplo</a>.</li>
+            <li><strong>Vista previa de imágenes.</strong> Se corrigió un error al mostrar imágenes independientes que podía interrumpir la vista previa del documento.</li>
+            <li><strong>Cómo escribir negrita en LaTeX.</strong> La guía incluye ejemplos de los comandos ya disponibles: <code>\mathbf&#123;F&#125;</code> para letras y números, y <code>\boldsymbol&#123;\sigma&#125;</code> para símbolos griegos o expresiones completas. Funcionan también dentro de las celdas. <a href="#guia-formulas" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver ejemplos para copiar</a>.</li>
+          </ul>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
           <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-22">22 de noviembre de 2026</time> · Subir imágenes e insertar su enlace</summary>
           <p class="mt-4 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">La barra del editor de capítulos incluye <strong>Subir imagen e insertar enlace</strong>, junto al botón de imagen. Coloca el cursor, selecciona el archivo y la URL se insertará en el documento, sin panel ni acción de copia. <a href="#guia-imagen-enlace" class="font-semibold text-[#7f0303] underline underline-offset-4 dark:text-[#fca5a5]">Ver cómo usarla</a>.</p>
         </details>
@@ -98,7 +182,18 @@ import { imageTableSnippet } from '@/lib/table-snippets';
         </div>
       </div>
 
+      <section id="guia-privacidad-analitica" class="mb-8 scroll-mt-24 rounded-xl border border-[#d5baba] bg-white p-5 dark:border-[#4d282b] dark:bg-[#1a0f10]">
+        <h2 class="font-sans text-xl font-bold">Medición de visitas y privacidad</h2>
+        <p class="mt-3 text-sm leading-6">Cuando esté habilitada la medición, puedes permitirla o rechazarla. En las páginas públicas, abre Medición de visitas para cambiar tu elección. Al rechazar, no se carga Google Analytics; al revocar un permiso anterior se eliminan las cookies accesibles de esa medición y se recarga la página.</p>
+        <p class="mt-3 text-sm leading-6">Se consultan estadísticas agregadas de navegación, dispositivos, fuentes y ubicación aproximada. No enviamos nombre, correo, búsquedas, formularios ni direcciones con parámetros. Google puede procesar datos de conexión y un identificador de navegador de hasta siete días. Se desactiva la personalización publicitaria. No se miden páginas del workspace. Un contexto temporal de acceso agrupa visitas públicas y de colaboradores sin identificar a la persona.</p>
+        <p class="mt-3 text-sm leading-6">El permiso es opcional: puedes seguir leyendo y colaborando si lo rechazas. Las cifras no incluyen a todos los visitantes ni se utilizan para evaluar individualmente a los colaboradores.</p>
+      </section>
       <div id="guia-completa" class="max-w-none scroll-mt-24 space-y-12">
+        <section id="guia-navegacion" class="scroll-mt-24">
+          <h2 class="font-sans text-xl font-bold">Navegar por los temas</h2>
+          <p class="mt-3 text-sm leading-6">Al elegir un tema, sus números permanecen visibles y el menú no se desvanece durante la carga. El resaltado indica la página abierta; la barra superior muestra el progreso de navegación.</p>
+          <p class="mt-3 text-sm leading-6">Abre un tema desde Inicio o desde la barra lateral. Al navegar dentro del curso, el menú se conserva y actualiza la selección. Su capítulo se abre automáticamente y el tema actual aparece resaltado. Si queda cerca de un borde, el menú lo acerca al centro, hasta donde permite el desplazamiento, para mostrar los temas cercanos. En móvil, se cierra al navegar: pulsa Abrir navegación para consultar la selección o cambiar de tema.</p>
+        </section>
 
         <!-- 1. Bienvenida -->
         <section class="rounded-xl border border-[#ead5d4] dark:border-[#382022] bg-white dark:bg-[#1a0f10] p-6 sm:p-8 shadow-sm">
@@ -157,12 +252,28 @@ import { imageTableSnippet } from '@/lib/table-snippets';
         </section>
 
 
+        <section id="guia-editor-lectura" class="scroll-mt-24 rounded-xl border border-[#ead5d4] bg-white p-6 shadow-sm sm:p-8 dark:border-[#382022] dark:bg-[#1a0f10]">
+          <h2 class="font-sans text-2xl font-bold text-[#4a1719] dark:text-[#f7dfdd]">Navegar, editar y revisar con comodidad</h2>
+          <ol class="mt-4 list-decimal space-y-3 pl-5 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">
+            <li><strong>Cambiar de capítulo o tema:</strong> pulsa el nombre del tema actual o Cambiar en la barra superior. Filtra por capítulo y escribe en Buscar tema si lo necesitas; pulsa el tema de la lista para abrirlo directamente. Para buscar en todo el contenido permitido, elige Todos los capítulos. Anterior y Siguiente recorren los temas en orden. Los colaboradores solo ven sus capítulos asignados; los capítulos archivados y las secciones sin documento no aparecen.</li>
+            <li><strong>Entender el estado del texto:</strong> «Sin cambios» significa que coincide con la versión que abriste o guardaste por última vez. «Sin guardar» indica ediciones posteriores pendientes de guardar en la nube. «Guardando» aparece mientras se guarda el borrador. Estos avisos no indican publicación; el respaldo local se informa aparte.</li>
+            <li><strong>Elegir cómo trabajar:</strong> el editor abre en Vista dividida en pantallas grandes y en Editar en pantallas estrechas. Editar deja el código a todo el ancho; Lectura muestra solo la página; Vista dividida permite escribir y consultar el resultado a la vez en pantallas grandes. Alternar vistas conserva el texto y el historial de deshacer. Al reducir la pantalla mientras utilizas Vista dividida, se pasa a Editar.</li>
+            <li><strong>Orientarte en la interfaz:</strong> en pantallas amplias, el tema actual, la navegación, las vistas y las acciones comparten una barra compacta. En pantallas pequeñas se distribuyen en varias filas y algunas acciones muestran solo su icono para ganar espacio: la nube guarda el avance y conserva su nombre accesible y su descripción al pasar el cursor. El documento de Lectura se presenta centrado y los avisos de formato solo aparecen cuando hay una observación. Al recorrer controles con Tab, el borde interior indica dónde está el foco; en el buscador se marca el campo completo una sola vez.</li>
+            <li><strong>Revisar el aspecto:</strong> Lectura usa los mismos estilos, fuente, interlineado y márgenes predeterminados que la página pública: contenedor máximo de 940 px y texto de 18 px. El código también se edita a 18 px. En pantallas estrechas, el contenido se adapta; la vista dividida tiene menos espacio que una página completa. Las imágenes relativas se resuelven dentro del mismo subtema.</li>
+            <li><strong>Presentación académica:</strong> los párrafos y las listas se justifican automáticamente, con la última línea alineada al inicio. Los pies de figura y las descripciones de ecuaciones quedan centrados y siguen el tamaño de lectura del contenido: 18 px de forma predeterminada. No necesitas añadir espacios ni estilos al texto. Los títulos, las ecuaciones, las tablas y los controles conservan su alineación propia.</li>
+            <li><strong>Usar el teclado:</strong> el selector de capítulo permite elegir con las flechas y Enter. En la lista de temas, recorre los botones con Tab y abre uno con Enter. Escape cierra el menú y devuelve el foco al acceso del tema actual.</li>
+            <li><strong>Guardar y enviar:</strong> Guardar Avance permanece visible junto a las vistas, incluso en Lectura. También tienes acceso directo a Solicitar Revisión. En Más acciones, identificado por tres puntos, están Importar del proyecto, Exportar Markdown y Guía de uso.</li>
+            <li><strong>Proteger los cambios:</strong> al cambiar de documento con cambios pendientes, puedes seguir editando, salir sin guardar en la nube o Guardar y continuar. Si el guardado falla, permaneces en el documento. Guardar el borrador no publica ni envía a revisión. El respaldo local no sustituye el guardado.</li>
+          </ol>
+          <p class="mt-4 text-xs leading-6 text-[#765e5e] dark:text-[#cbb0ae]">Los antiguos valores predeterminados guardados de 840 px y 20 px se actualizan a 940 px y 18 px. Los demás ajustes personales se conservan y pueden hacer que tu página pública se vea diferente de la vista previa, que muestra los valores predeterminados. El editor conserva el tema claro.</p>
+        </section>
+
         <section id="guia-respaldo" aria-labelledby="guia-respaldo-titulo" class="scroll-mt-24 rounded-xl border border-[#ead5d4] bg-white p-6 shadow-sm sm:p-8 dark:border-[#382022] dark:bg-[#1a0f10]">
           <h2 id="guia-respaldo-titulo" class="font-sans text-2xl font-bold text-[#4a1719] dark:text-[#f7dfdd]">Respaldo local y recuperación</h2>
           <div class="mt-4 space-y-3 text-sm leading-6 text-[#5f4445] dark:text-[#d9c4c2]">
             <p>El editor de capítulos guarda una copia local después de una pausa al escribir. Cada copia corresponde a tu cuenta y documento; este respaldo no envía el texto a Firestore ni publica cambios.</p>
             <p>Al volver al mismo documento, si hay una copia distinta de la versión cargada, verás un aviso. Puedes consultar su texto y pulsar <strong>Recuperar copia</strong>. Después, usa <strong>Guardar Avance</strong>, solicita revisión cuando esté listo.</p>
-            <p>La copia está solo en <strong>ese navegador y dispositivo</strong>. Puede perderse al borrar sus datos o salir de una sesión privada. No reemplaza el guardado en la plataforma. Para conservar un archivo independiente, usa <strong>Exportar MD</strong> en el editor.</p>
+            <p>La copia está solo en <strong>ese navegador y dispositivo</strong>. Puede perderse al borrar sus datos o salir de una sesión privada. No reemplaza el guardado en la plataforma. Para conservar un archivo independiente, abre <strong>Más acciones</strong> (tres puntos) y pulsa <strong>Exportar Markdown</strong>.</p>
             <p>Si el navegador bloquea el almacenamiento o se queda sin espacio, el editor lo indica para que puedas descargar el texto o guardarlo manualmente.</p>
           </div>
         </section>
@@ -310,6 +421,8 @@ Fuerza interna perpendicular al plano de corte por unidad de área.
 
             <!-- Formula -->
             <div id="guia-formulas" class="scroll-mt-24 rounded-lg border border-[#ebd0cf] dark:border-[#3a1f22] p-4 bg-[#fcf8f7] dark:bg-[#1e1012]">
+              <p class="mb-3 text-xs leading-6 text-[#6e5051] dark:text-[#c4aba9]">Las fracciones con <code>\frac</code> y <code>\dfrac</code> se centran automáticamente. No añadas espacios ni cambies el contenido para compensar una desalineación visual; comunícala para revisar los estilos.</p>
+              <p class="mb-3 text-xs leading-6 text-[#6e5051] dark:text-[#c4aba9]">El texto de <code>label</code> se muestra centrado debajo de la ecuación, con la fuente académica y el tamaño de lectura del contenido. Escribe solo su descripción; el formato se aplica automáticamente.</p>
               <p class="font-bold text-[#7f0303] dark:text-[#fca5a5] font-mono text-xs">&lt;Formula label="..."&gt;</p>
               <p class="mt-1 text-xs text-[#6e5051] dark:text-[#c4aba9]">Ecuación centrada; usa <code>number</code> para numerarla, <code>boxed="true"</code> para destacar un resultado y <code>bold="true"</code> para escribirla en negrita. Puedes combinar estas opciones.</p>
               <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs font-mono text-[#8B0000] dark:text-[#fca5a5] overflow-x-auto"><code>&lt;Formula number="8.3.1"&gt;
@@ -317,6 +430,14 @@ $$
 N(x) = \int_{A(x)} \sigma\,dA
 $$
 &lt;/Formula&gt;</code></pre>
+              <p class="mt-3 text-xs leading-6 text-[#6e5051] dark:text-[#c4aba9]">También puedes poner en negrita una parte de una fórmula, tanto en el texto como dentro de una celda. Usa <code>\mathbf&#123;F&#125;</code> para letras latinas y números en negrita recta, y <code>\boldsymbol&#123;\sigma&#125;</code> para símbolos griegos o expresiones matemáticas en negrita. Coloca los comandos dentro de <code>$...$</code> o <code>$$...$$</code>; el botón de negrita del editor aplica formato al texto y no sustituye estos comandos dentro de LaTeX.</p>
+              <pre is:raw class="mt-2 overflow-x-auto rounded border border-[#ead0ce] bg-white p-3 font-mono text-xs text-[#8B0000] dark:border-[#3b1e21] dark:bg-[#281315] dark:text-[#fca5a5]"><code>Fuerza: $\mathbf{F} = \mathbf{120}\,\text{N}$.
+
+Esfuerzo: $\boldsymbol{\sigma} = \frac{P}{A}$.
+
+$$
+\boldsymbol{\sigma = \frac{P}{A}}
+$$</code></pre>
             </div>
 
             <div id="guia-referencias" class="scroll-mt-24 rounded-lg border border-[#ebd0cf] dark:border-[#3a1f22] p-4 bg-[#fcf8f7] dark:bg-[#1e1012]">
@@ -411,18 +532,42 @@ Por el principio de Saint-Venant: cerca de cargas concentradas se forman concent
 &lt;/Table&gt;</code></pre>
               <p class="mt-3 text-xs text-[#6e5051] dark:text-[#c4aba9]">
                 <code>align="center"</code> centra todas las celdas; también acepta <code>left</code> y <code>right</code>.
-                <code>width="80%"</code> o <code>width="600px"</code> define el ancho total.
+                <code>width="80%"</code> o <code>width="600px"</code> define el ancho del bloque exterior que contiene el título y la tabla.
                 <code>columnWidths="40%, 30%, 30%"</code> define el ancho de cada columna.
                 Tanto el título como las cabeceras conservan las mayúsculas y minúsculas que escribas.
                 La tabla hereda la fuente, el tamaño y el interlineado del contenido académico, incluidos su título y las leyendas de las imágenes.
                 En la fila separadora, usa <code>:---:</code> para centrar una columna, <code>:---</code> para alinearla a la izquierda,
                 <code>---:</code> a la derecha o <code>---</code> para heredar la alineación de la tabla.
               </p>
+              <p class="mt-3 text-xs leading-6 text-[#6e5051] dark:text-[#c4aba9]">Sin un ancho explícito, la tabla se ajusta al contenido. Usa <code>tableWidth="420px"</code> para fijar el ancho de la tabla aunque tenga poco contenido. <code>tableWidth</code> tiene prioridad sobre <code>minWidth</code>. Si usas <code>tableWidth="60%"</code>, el porcentaje se calcula respecto al bloque definido por <code>width</code>. En pantallas estrechas, puedes desplazar la tabla horizontalmente.</p>
+              <pre class="mt-2 overflow-x-auto rounded border border-[#ead0ce] bg-white p-3 font-mono text-xs text-[#8B0000] dark:border-[#3b1e21] dark:bg-[#281315] dark:text-[#fca5a5]"><code>&lt;Table title="Datos de la barra" width="100%" tableWidth="420px"&gt;
+
+| Magnitud | Valor |
+| --- | --- |
+| Área | 20 cm² |
+| Longitud | 2 m |
+
+&lt;/Table&gt;</code></pre>
               <p class="mt-3 text-xs text-[#6e5051] dark:text-[#c4aba9]">
                 La tabla completa se centra por defecto. Usa <code>position="left"</code>, <code>position="center"</code> o <code>position="right"</code> para cambiar su lugar.
                 Para colocar varias tablas en una fila, envuelve sus bloques <code>&lt;Table&gt;</code> en <code>&lt;TableGrid columns="2"&gt; ... &lt;/TableGrid&gt;</code>.
                 Puedes usar 2, 3 o 4 columnas; en pantallas chicas se apilan. El editor incluye la plantilla <strong>Tablas en una fila</strong>.
               </p>
+              <div id="guia-tablas-visor" class="mt-5 scroll-mt-24 border-t border-[#ebd0cf] pt-4 dark:border-[#3a1f22]">
+                <h3 class="font-sans text-base font-bold text-[#7f0303] dark:text-[#fca5a5]">Consultar una tabla ampliada</h3>
+                <p class="mt-2 text-sm leading-6">En la cabecera de la tarjeta, junto al título, pulsa el <strong>icono de flechas para ampliar</strong>. Los <strong>tres puntos</strong> abren las opciones de descarga, impresión, apertura independiente y copia de enlace. Pasa el cursor sobre un icono para consultar su nombre. El menú se cierra al elegir una acción, pulsar Escape o hacer clic fuera. No necesitas añadir atributos. El visor conserva las imágenes, las fórmulas y el texto seleccionable.</p>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-xs leading-6">
+                  <li><strong>− y +:</strong> reducen o aumentan la tabla completa; el porcentaje indica la escala actual.</li>
+                  <li><strong>Ajustar al ancho:</strong> amplía o reduce la tabla para ocupar el ancho disponible, con un máximo del 300 %. El botón activo queda resaltado. Puede coincidir con el tamaño original si la tabla ya ocupa ese ancho. En tablas muy anchas el texto puede quedar pequeño; aumenta el zoom para leer los detalles.</li>
+                  <li><strong>Tamaño original:</strong> vuelve al tamaño que tenía la tabla al abrir el visor. Puedes desplazarte horizontal y verticalmente para recorrerla.</li>
+                  <li><strong>Cerrar o Escape:</strong> vuelve al capítulo y recupera el foco en el botón de apertura. El zoom no modifica ni guarda el contenido académico.</li>
+                  <li><strong>Descargar PDF:</strong> genera y descarga directamente un archivo A4 horizontal con título, páginas numeradas y enlace al capítulo. Repite las cabeceras y conserva las filas completas; una fila demasiado alta se reduce para caber en su propia página. La tabla se incorpora como imagen de alta resolución para conservar fórmulas y dibujos: el texto de las celdas no es seleccionable dentro del PDF. Las tablas muy anchas pueden requerir zoom para leerlas.</li>
+                  <li><strong>Descargar PNG:</strong> prepara una imagen de toda la tabla, no solo de las columnas visibles. Tanto PNG como PDF necesitan cargar las imágenes y fuentes; los recursos externos deben permitir su descarga desde el navegador. La preparación puede tardar. Si una tabla supera el tamaño de exportación, reduce sus dimensiones o divídela en tablas menores.</li>
+                  <li><strong>Abrir por separado:</strong> abre una pestaña independiente con la tabla y un enlace al capítulo. Permite ventanas emergentes si el navegador la bloquea. Es una copia del contenido mostrado en ese momento.</li>
+                  <li><strong>Copiar enlace:</strong> copia la dirección del capítulo con la ubicación de la tabla. El destinatario necesita acceso al capítulo; el enlace no publica borradores ni concede permisos.</li>
+                  <li><strong>Cabecera fija / Primera columna fija:</strong> usa los interruptores dentro del visor para mantener las referencias al desplazarte. El fondo coloreado y la posición del control indican cuándo están activados. También funcionan con Tab y Espacio. En una pantalla pequeña, una primera columna ancha puede ocupar demasiado espacio: puedes desactivarla.</li>
+                </ul>
+              </div>
               <div id="guia-tablas-imagenes" class="mt-5 scroll-mt-24 border-t border-[#ebd0cf] pt-4 dark:border-[#3a1f22]">
                 <h3 class="font-sans text-base font-bold text-[#7f0303] dark:text-[#fca5a5]">Imágenes dentro de las celdas</h3>
                 <p class="mt-2 text-sm leading-6">El texto y las fórmulas siguen siendo seleccionables y editables; solo el dibujo es una imagen. Se admiten imágenes Markdown y <code>&lt;Image /&gt;</code> dentro de una celda, sin los márgenes ni el marco de una figura independiente.</p>
@@ -451,6 +596,7 @@ Por el principio de Saint-Venant: cerca de cargas concentradas se forman concent
 
         <!-- 6. Imágenes -->
         <section id="guia-imagenes" class="scroll-mt-24 rounded-xl border border-[#ead5d4] dark:border-[#382022] bg-white dark:bg-[#1a0f10] p-6 sm:p-8 shadow-sm">
+          <p class="mb-3 text-sm leading-6 text-[#6e5051] dark:text-[#c4aba9]">Las leyendas de <code>caption</code> se centran bajo la figura y usan el tamaño de lectura del contenido. También se conserva la numeración y su enlace cuando la figura tiene <code>number</code>.</p>
           <div class="flex items-center gap-2.5 text-[#8B0000] dark:text-[#f87171]">
             <span class="flex size-7 items-center justify-center rounded-full bg-[#f6e5e5] dark:bg-[#341619] font-mono text-xs font-bold">6</span>
             <h2 class="font-sans text-2xl font-bold text-[#4a1719] dark:text-[#f7dfdd] m-0">Imágenes</h2>

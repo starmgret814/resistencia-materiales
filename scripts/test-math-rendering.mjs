@@ -20,10 +20,12 @@ try {
   compile('lib/utils.ts', 'utils.mjs')
   compile('lib/content-context.tsx', 'context.mjs')
   compile('lib/use-modal-focus.ts', 'modal-focus.mjs')
+  compile('lib/table-tools.ts', 'table-tools.mjs')
   compile('lib/course-markdown.ts', 'markdown.mjs')
   compile('lib/remark-number-headings.ts', 'headings.mjs')
   compile('components/mdx-components.tsx', 'components.mjs', [["'@/lib/utils'", "'./utils.mjs'"], ["'@/lib/content-context'", "'./context.mjs'"], ["'@/lib/use-modal-focus'", "'./modal-focus.mjs'"]])
   compile('components/content-renderer.tsx', 'renderer.mjs', [
+    ["'@/lib/use-modal-focus'", "'./modal-focus.mjs'"], ["'@/lib/table-tools'", "'./table-tools.mjs'"],
     ["'@/lib/remark-number-headings'", "'./headings.mjs'"], ["'@/lib/course-markdown'", "'./markdown.mjs'"],
     ["'@/components/mdx-components'", "'./components.mjs'"], ["import { Tool } from '@/components/interactive-tools'", 'const Tool = () => null'],
   ])

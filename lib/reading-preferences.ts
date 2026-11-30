@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 
 export interface ReadingPreferences { fontSize: number; leading: number; width: number }
 export const READING_PREFERENCES_KEY = 'mc361-reading-preferences-v1'
-export const defaultReadingPreferences: ReadingPreferences = { fontSize: 20, leading: 1.8, width: 840 }
+export const defaultReadingPreferences: ReadingPreferences = { fontSize: 18, leading: 1.8, width: 940 }
 
 const limits = { fontSize: [18, 26, 1], leading: [1.5, 2.1, .05], width: [680, 1080, 20] } as const
 function snap(value: unknown, [min, max, step]: readonly [number, number, number], fallback: number) {
@@ -19,15 +19,22 @@ export function parseReadingPreferences(value: unknown): ReadingPreferences {
   const legacyLeading = { compact: 1.65, comfortable: 1.8, spacious: 2 } as Record<string, number>
   const legacyWidths = { narrow: 720, comfortable: 840, wide: 980 } as Record<string, number>
   return {
-    fontSize: snap(typeof candidate.fontSize === 'string' ? legacySizes[candidate.fontSize] : candidate.fontSize, limits.fontSize, 20),
+    fontSize: snap(typeof candidate.fontSize === 'string' ? legacySizes[candidate.fontSize] : candidate.fontSize, limits.fontSize, defaultReadingPreferences.fontSize),
     leading: snap(typeof candidate.leading === 'string' ? legacyLeading[candidate.leading] : candidate.leading, limits.leading, 1.8),
-    width: snap(typeof candidate.width === 'string' ? legacyWidths[candidate.width] : candidate.width, limits.width, 840),
+    width: snap(typeof candidate.width === 'string' ? legacyWidths[candidate.width] : candidate.width, limits.width, defaultReadingPreferences.width),
   }
 }
 
 export function readingPreferenceStyle(preferences: ReadingPreferences) {
   const safe = parseReadingPreferences(preferences)
   return { '--reader-font-size': `${safe.fontSize}px`, '--reader-line-height': String(safe.leading), '--reader-width': `${safe.width}px` } as CSSProperties
+}
+
+/** Migrate the former automatically stored default without changing live user choices. */
+export function readSavedReadingPreferences(value: unknown): ReadingPreferences {
+  const candidate = value as Partial<ReadingPreferences> | null
+  if (candidate?.fontSize === 20 && candidate.leading === 1.8 && candidate.width === 840) return { ...defaultReadingPreferences }
+  return parseReadingPreferences(value)
 }
 
 export const readingPreferenceLimits = limits

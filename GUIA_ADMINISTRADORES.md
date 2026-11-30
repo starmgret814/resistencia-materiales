@@ -6,6 +6,12 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 ## Novedades de administración
 
+### 29 de noviembre de 2026 · Analítica y recursos
+
+- **Activación y validación:** se puede comprobar la configuración sin mostrar credenciales y consultar las APIs en modo de lectura. Se reutilizan identificadores existentes; los nuevos permisos se guardan en el entorno privado. Se corrigieron fechas en móvil, unidades de almacenamiento y fechas de proveedor sin hora. La caché se renueva al cambiar credenciales. [Uso de la sección](#guia-analitica).
+
+- **Función nueva:** sección privada para revisar tráfico, consumo, costos registrados, proyecciones y alertas. Los datos desconocidos permanecen pendientes y los registros manuales se distinguen de las API. [Cómo utilizarla](#guia-analitica).
+
 ### 22 de noviembre de 2026 · Revisión y documentación por rol
 
 - **Novedades de contenido para todo el equipo:** subida de imágenes para obtener solo su enlace, imágenes sin borde y títulos de tablas que conservan las mayúsculas y minúsculas escritas. Sus instrucciones están en [Novedades para colaboradores](/guia-colaboradores#novedades).
@@ -22,6 +28,28 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 ### 15 de noviembre de 2026 · Editor de exámenes
 
 - Las evaluaciones se redactan como páginas web, con importación de Markdown, componentes, vista previa, respaldo local y descarga de una copia. [Publicar evaluaciones](#guia-examenes).
+
+<a id="guia-analitica"></a>
+
+## Analítica y recursos
+
+Entra en **Analítica y recursos** desde la navegación de administración. El selector de fechas filtra el tráfico; las cuotas siguen el periodo de cada proveedor. **Actualizar vista** consulta la caché: tráfico cada 15 minutos y recursos cada hora, al abrir la sección. Revisa la fecha de cada lectura y los avisos de datos conservados.
+
+La fuente **franquicia documentada · elegibilidad API** indica que Firestore confirmó que la base puede usar la cuota gratuita. Ese umbral sirve para anticipar gastos, no garantiza que el servicio se detenga al superarlo. Si un proveedor solo devuelve una fecha, la tabla indica que no se informó una hora. Los tamaños pueden mostrarse en KiB, MiB o GiB; los formularios de cuotas conservan la unidad original de la API.
+
+1. **Vista general:** únicos, visitas (sesiones), usuarios activos de GA4, vistas, duración media y comparación con un periodo anterior de igual duración. El costo mensual requiere confirmar los tres proveedores.
+2. **Contenido:** rutas, secciones, capítulos, dispositivos, navegador, país, fuentes y actividad por día y hora. Los capítulos se agrupan a partir de las 100 rutas más vistas y pueden ser parciales. La segmentación público/colaborador necesita una dimensión configurada y no identifica personas.
+3. **Servicios externos:** cuota, disponible, origen, periodo, renovación y última sincronización. Una API conectada no demuestra disponibilidad continua. Vercel consulta consumos y cargos de las filas atribuidas al proyecto; si la API no los ofrece, registra cifras desde Usage. Las cuotas y otras familias de Firebase pueden requerir registro.
+4. **Proyecciones:** modifica visitantes diarios y crecimiento mensual para comparar 7, 30, 90, 180 y 365 días. El consumo por visitante exige mediciones del mismo intervalo y zona horaria. La capacidad y cuello de botella consideran solo cuotas modelables. El almacenamiento no se extrapola por visitante y las cuotas mensuales necesitan un calendario adicional para predecir su agotamiento.
+5. **Alertas:** umbrales de 50, 75, 90 y 100 % e incrementos inusuales. Se evalúan al consultar, sin correos ni vigilancia continua.
+
+En **Conexiones, planes y registros**, confirma plan, costo en USD, fecha y fuente. Cero solo significa gratuito si está confirmado; deja vacío lo desconocido. Para una cuota usa su identificador y la misma unidad de la API. **Registrar consumo observado** incorpora cifras oficiales con procedencia manual. Indica inicio y renovación en periodos diarios y mensuales; el almacenamiento no se reinicia y una ventana móvil libera continuamente el uso antiguo.
+
+El consumo de la **base de proyección** es opcional: copia el total del intervalo exacto mostrado debajo del formulario, en su unidad y zona horaria. Déjalo vacío si no puedes verificarlo. El registro avanzado conserva fechas antiguas y tarifas de referencia para planes de pago. No pegues claves, correos ni datos de visitantes. Si alguien cambia la configuración, recarga antes de guardar.
+
+La recopilación nueva requiere consentimiento en páginas públicas. Rechazarla desde **Medición de visitas** reduce la cobertura de las estadísticas. La agrupación público/colaborador usa un contexto reciente de acceso, sin identidad; no equivale al total de personas que usaron la plataforma.
+
+Las conexiones y reglas deben configurarse antes de obtener datos reales. Variables, formatos, tarifas y límites: `docs/analitica-recursos.md` en el repositorio. Ninguna acción contrata un plan ni modifica una suscripción.
 
 <a id="guia-revision-cambios"></a>
 

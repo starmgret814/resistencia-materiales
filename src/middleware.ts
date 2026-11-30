@@ -5,7 +5,7 @@ export const onRequest = defineMiddleware(async ({ url, request, cookies, redire
   const pathname = url.pathname.replace(/\/+$/, '');
   const workspace = pathname.startsWith('/workspace-mc361');
   const login = pathname === '/workspace-mc361/login';
-  const protectedApi = ['/api/publish', '/api/subchapters', '/api/users', '/api/reset-db', '/api/content-review'].includes(pathname);
+  const protectedApi = ['/api/publish', '/api/subchapters', '/api/users', '/api/reset-db', '/api/content-review', '/api/analytics'].includes(pathname);
 
   if (login) {
     const bearer = request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
@@ -32,7 +32,7 @@ export const onRequest = defineMiddleware(async ({ url, request, cookies, redire
     const session = await verifyWorkspaceSession(token);
     locals.session = session;
     setWorkspaceSession(cookies, session, token);
-    const adminOnly = pathname.startsWith('/workspace-mc361/management') || ['/api/publish', '/api/users', '/api/reset-db', '/api/content-review'].includes(pathname);
+    const adminOnly = pathname.startsWith('/workspace-mc361/management') || ['/api/publish', '/api/users', '/api/reset-db', '/api/content-review', '/api/analytics'].includes(pathname);
     if (adminOnly && session.role !== 'admin') {
       return protectedApi ? Response.json({ error: 'No tienes permisos de administrador.' }, { status: 403 }) : redirect('/workspace-mc361/content/chapters');
     }
@@ -44,6 +44,7 @@ export const onRequest = defineMiddleware(async ({ url, request, cookies, redire
     if (status === 401 || status === 403) {
       cookies.delete('session_token', { path: '/' });
       cookies.delete('firebase_id_token', { path: '/' });
+      cookies.delete('workspace_audience', { path: '/' });
     }
     if (protectedApi || status === 503) return Response.json({ error: error instanceof Error ? error.message : 'No se pudieron validar los permisos.' }, { status });
     return redirect('/workspace-mc361/login');

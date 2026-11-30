@@ -1,72 +1,286 @@
 # Tablas
 
-Los perfiles normalizados (W, I, canales, ángulos) vienen con sus propiedades ya calculadas. Usar las tablas evita calcular áreas e inercias a mano, pero hay que saber **qué eje es cuál**.
+Propiedades de los perfiles normalizados usados en el capítulo. Usarlas evita calcular áreas e inercias a mano, pero hay que saber **qué eje es cuál**.
 
 ## Cómo leer una tabla
 
-<Definition title="Propiedades de un perfil">
-Cada fila da, para un perfil, su área $A$, sus dimensiones, los momentos de inercia $I$ respecto a los ejes centroidales, el módulo de sección $S$, el radio de giro $r$ y la distancia $c$ del centroide a una cara.
-</Definition>
+- **Ejes $1\text{-}1$ y $2\text{-}2$:** pasan por el centroide y son paralelos a los lados. En perfiles W, HE, IPN y UPN son **ejes principales**. En ángulos **no lo son**.
+- **Ejes $3\text{-}3$ y $4\text{-}4$:** solo aparecen en ángulos y son los **ejes principales**; el $3\text{-}3$ tiene la inercia mínima.
+- $G$: masa por metro; $A$: área; $I$: momento de inercia; $S = I/{c}_{max}$: módulo de sección; $r = \sqrt{I/A}$: radio de giro.
 
-Los ejes se numeran así:
+Para un ángulo, el eje $4\text{-}4$ se obtiene con ${I}_{4\text{-}4} = {I}_{1\text{-}1} + {I}_{2\text{-}2} - {I}_{3\text{-}3}$, porque la suma de inercias no cambia al girar los ejes (subtema 8.2).
 
-- **Ejes $1\text{-}1$ y $2\text{-}2$:** pasan por el centroide y son paralelos a los lados. En perfiles I, W, HE, IPN y canales son **ejes principales**. En ángulos **no lo son**.
-- **Ejes $3\text{-}3$ y $4\text{-}4$:** solo aparecen en ángulos y son los **ejes principales**. El $3\text{-}3$ tiene la inercia mínima.
+**Unidades:** para pasar a $\text{m}^4$, de $\text{cm}^4$ se multiplica por $10^{-8}$ y de $\text{mm}^4$ por $10^{-12}$.
 
-Para un ángulo, el eje $4\text{-}4$ se obtiene con:
+## Perfiles W de acero (unidades SI)
 
-$$
-I_{4\text{-}4} = I_{1\text{-}1} + I_{2\text{-}2} - I_{3\text{-}3}
-$$
+Eje $X$-$X$: eje fuerte; eje $Y$-$Y$: eje débil. Designación: W(peralte nominal en mm) × (masa en kg/m).
 
-Donde todas las inercias están en $\text{cm}^4$. Sale de que la suma $I_{1\text{-}1} + I_{2\text{-}2}$ no cambia al girar los ejes (subtema 8.2).
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986406/z6xekuhwdemlc4zgkpr3.svg" alt="Perfil W: peralte d, ancho del ala bf, espesores tf y tw, y ejes X-X e Y-Y por el centroide C" caption="Figura 8.35: Perfil W. Dimensiones de la Tabla 8.1 y ejes X-X (fuerte) e Y-Y (débil)."
+/>
 
-**Unidades:** unas tablas dan $I$ en $\text{cm}^4$, otras en $10^6\text{ mm}^4$ y otras en $\text{in}^4$. Para pasar a $\text{m}^4$: de $\text{cm}^4$ se multiplica por $10^{-8}$ y de $\text{mm}^4$ por $10^{-12}$.
+<Table title="Tabla 8.1: Perfiles W de acero (unidades SI)" align="center" columnWidths="11.5%, 7.0%, 5.8%, 7.0%, 6.3%, 7.0%, 8.5%, 8.5%, 6.3%, 8.5%, 8.5%, 6.3%, 8.5%" minWidth="89rem">
+| Designación | $A$ | $d$ | ${b}_f$ | ${t}_f$ | ${t}_w$ | ${I}_x$ | ${S}_x$ | ${r}_x$ | ${I}_y$ | ${S}_y$ | ${r}_y$ | ${Z}_x$ |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| *Unidades* | *mm²* | *mm* | *mm* | *mm* | *mm* | *10⁶ mm⁴* | *10³ mm³* | *mm* | *10⁶ mm⁴* | *10³ mm³* | *mm* | *10³ mm³* |
+| W920×342 | 43600 | 912 | 418.0 | 32.0 | 19.30 | 6250 | 13700 | 379 | 390 | 1870 | 94.6 | 15400 |
+| W920×223 | 28500 | 911 | 304.0 | 23.9 | 15.90 | 3770 | 8280 | 364 | 112 | 737 | 62.7 | 9540 |
+| W840×299 | 38100 | 855 | 400.0 | 29.2 | 18.20 | 4790 | 11200 | 355 | 312 | 1560 | 90.5 | 12600 |
+| W840×193 | 24700 | 840 | 292.0 | 21.7 | 14.70 | 2780 | 6620 | 335 | 90.3 | 618 | 60.5 | 7620 |
+| W760×257 | 32800 | 773 | 381.0 | 27.1 | 16.60 | 3420 | 8850 | 323 | 250 | 1310 | 87.3 | 9930 |
+| W760×134 | 17000 | 750 | 264.0 | 15.5 | 11.90 | 1500 | 4000 | 297 | 47.7 | 361 | 53.0 | 4630 |
+| W690×217 | 27700 | 695 | 355.0 | 24.8 | 15.40 | 2340 | 6730 | 291 | 185 | 1040 | 81.7 | 7570 |
+| W690×125 | 16000 | 678 | 253.0 | 16.3 | 11.70 | 1190 | 3510 | 273 | 44.1 | 349 | 52.5 | 4010 |
+| W610×140 | 17900 | 617 | 230.0 | 22.2 | 13.10 | 1120 | 3630 | 250 | 45.1 | 392 | 50.2 | 4150 |
+| W610×92 | 11800 | 603 | 179.0 | 15.0 | 10.90 | 646 | 2140 | 234 | 14.4 | 161 | 34.9 | 2510 |
+| W530×150 | 19200 | 543 | 312.0 | 20.3 | 12.70 | 1010 | 3720 | 229 | 103 | 660 | 73.2 | 4150 |
+| W530×109 | 13900 | 539 | 211.0 | 18.8 | 11.60 | 667 | 2470 | 219 | 29.5 | 280 | 46.1 | 2830 |
+| W530×74 | 9490 | 529 | 166.0 | 13.6 | 9.65 | 410 | 1550 | 208 | 10.4 | 125 | 33.1 | 1810 |
+| W460×193 | 24700 | 489 | 283.0 | 30.5 | 17.00 | 1020 | 4170 | 203 | 115 | 813 | 68.2 | 4760 |
+| W460×113 | 14400 | 463 | 280.0 | 17.3 | 10.80 | 556 | 2400 | 196 | 63.3 | 452 | 66.3 | 2670 |
+| W460×74 | 9460 | 457 | 190.0 | 14.5 | 9.02 | 333 | 1460 | 188 | 16.6 | 175 | 41.9 | 1650 |
+| W410×149 | 19000 | 431 | 265.0 | 25.0 | 14.90 | 619 | 2870 | 180 | 77.7 | 586 | 63.9 | 3250 |
+| W410×100 | 12700 | 415 | 260.0 | 16.9 | 10.00 | 398 | 1920 | 177 | 49.5 | 381 | 62.4 | 2130 |
+| W410×74 | 9510 | 413 | 180.0 | 16.0 | 9.65 | 275 | 1330 | 170 | 15.6 | 173 | 40.5 | 1510 |
+| W410×60 | 7600 | 407 | 178.0 | 12.8 | 7.75 | 216 | 1060 | 169 | 12.0 | 135 | 39.7 | 1200 |
+| W360×262 | 33400 | 387 | 398.0 | 33.3 | 21.10 | 894 | 4620 | 164 | 350 | 1760 | 102 | 5260 |
+| W360×179 | 22800 | 368 | 373.0 | 23.9 | 15.00 | 575 | 3130 | 159 | 207 | 1110 | 95.3 | 3480 |
+| W360×122 | 15500 | 363 | 257.0 | 21.7 | 13.00 | 365 | 2010 | 153 | 61.5 | 479 | 63.0 | 2270 |
+| W360×79 | 10100 | 354 | 205.0 | 16.8 | 9.40 | 227 | 1280 | 150 | 24.2 | 236 | 48.9 | 1430 |
+| W360×39 | 4960 | 353 | 128.0 | 10.7 | 6.48 | 102 | 578 | 143 | 3.75 | 58.6 | 27.5 | 661 |
+| W310×226 | 28900 | 348 | 317.0 | 35.6 | 22.10 | 596 | 3430 | 144 | 189 | 1190 | 80.9 | 3980 |
+| W310×143 | 18200 | 323 | 309.0 | 22.9 | 14.00 | 348 | 2150 | 138 | 113 | 731 | 78.8 | 2420 |
+| W310×97 | 12300 | 308 | 305.0 | 15.4 | 9.91 | 222 | 1440 | 134 | 72.9 | 478 | 77.0 | 1590 |
+| W310×74 | 9480 | 310 | 205.0 | 16.3 | 9.40 | 165 | 1060 | 132 | 23.4 | 228 | 49.7 | 1190 |
+| W310×52 | 6670 | 318 | 167.0 | 13.2 | 7.62 | 119 | 748 | 134 | 10.3 | 123 | 39.3 | 841 |
+| W310×33 | 4180 | 313 | 102.0 | 10.8 | 6.60 | 65.0 | 415 | 125 | 1.92 | 37.6 | 21.4 | 480 |
+| W250×89 | 11400 | 260 | 256.0 | 17.3 | 10.70 | 143 | 1100 | 112 | 48.4 | 378 | 65.2 | 1230 |
+| W250×67 | 8560 | 257 | 204.0 | 15.7 | 8.89 | 104 | 809 | 110 | 22.2 | 218 | 50.9 | 901 |
+| W250×45 | 5700 | 266 | 148.0 | 13.0 | 7.62 | 71.1 | 535 | 112 | 7.03 | 95 | 35.1 | 602 |
+| W250×18 | 2280 | 251 | 101.0 | 5.3 | 4.83 | 22.5 | 179 | 99.3 | 0.919 | 18.2 | 20.1 | 208 |
+| W200×71 | 9100 | 216 | 206.0 | 17.4 | 10.20 | 76.6 | 709 | 91.7 | 25.4 | 247 | 52.8 | 803 |
+| W200×59 | 7580 | 210 | 205.0 | 14.2 | 9.14 | 61.2 | 583 | 89.9 | 20.4 | 199 | 51.9 | 653 |
+| W200×52 | 6640 | 206 | 204.0 | 12.6 | 7.87 | 52.7 | 512 | 89.1 | 17.8 | 175 | 51.8 | 569 |
+| W200×31 | 3980 | 210 | 134.0 | 10.2 | 6.35 | 31.3 | 298 | 88.7 | 4.10 | 61.2 | 32.1 | 335 |
+| W200×22 | 2860 | 206 | 102.0 | 8.0 | 6.22 | 20.0 | 194 | 83.6 | 1.42 | 27.8 | 22.3 | 222 |
+| W150×37 | 4730 | 162 | 154.0 | 11.6 | 8.13 | 22.2 | 274 | 68.5 | 7.07 | 91.8 | 38.7 | 310 |
+| W150×24 | 3060 | 160 | 102.0 | 10.3 | 6.60 | 13.4 | 168 | 66.2 | 1.83 | 35.9 | 24.5 | 192 |
+| W150×22 | 2860 | 152 | 152.0 | 6.6 | 5.84 | 12.1 | 159 | 65.0 | 3.87 | 50.9 | 36.8 | 176 |
+</Table>
 
-## Tablas
+## Ángulos de lados iguales (unidades inglesas)
 
-### Perfiles W de acero en unidades SI (1/2)
+Ejes $X$, $Y$: paralelos a las alas. Eje $Z$: eje principal de inercia mínima, ${I}_{min} = A\,{r}_z^2$.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792700677/veuvtpkaff5zb2xx0cii.png"  alt="Tabla de propiedades de perfiles W de acero en unidades SI, con área, peralte, ancho y espesor del ala, espesor del alma, inercias, módulos de sección y radios de giro" caption="Tabla 8.1: Perfiles W de acero, unidades SI (1/2)." />
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986414/l5djchzrfyt8owy48gns.svg" alt="Ángulo de lados iguales en pulgadas: lado b, espesor t, distancias xc e yc del dorso al centroide y ejes x-x, y-y, z-z (mínimo) y w-w" caption="Figura 8.36: Ángulo de lados iguales (unidades inglesas). Dimensiones y ejes de la Tabla 8.2."
+/>
 
-### Perfiles W (2/2)
+<Table title="Tabla 8.2: Ángulos de lados iguales (unidades inglesas)" align="center" columnWidths="11.9%, 7.3%, 7.3%, 7.3%, 7.3%, 7.3%, 7.3%, 7.3%, 7.3%, 7.3%, 7.3%, 7.3%, 7.3%" minWidth="86rem">
+| Designación | Peso | $A$ | ${I}_x$ | ${S}_x$ | ${r}_x$ | ${y}_c$ | ${I}_y$ | ${S}_y$ | ${r}_y$ | ${x}_c$ | ${r}_z$ | $\tan\alpha$ |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| *Unidades* | *lb/ft* | *in²* | *in⁴* | *in³* | *in* | *in* | *in⁴* | *in³* | *in* | *in* | *in* |  |
+| L8×8×1 | 51.0 | 15.0 | 89.0 | 15.8 | 2.44 | 2.37 | 89.0 | 15.8 | 2.44 | 2.37 | 1.56 | 1.000 |
+| L8×8×3/4 | 38.9 | 11.4 | 69.7 | 12.2 | 2.47 | 2.28 | 69.7 | 12.2 | 2.47 | 2.28 | 1.58 | 1.000 |
+| L8×8×1/2 | 26.4 | 7.75 | 48.6 | 8.36 | 2.50 | 2.19 | 48.6 | 8.36 | 2.50 | 2.19 | 1.59 | 1.000 |
+| L6×6×1 | 37.4 | 11.0 | 35.5 | 8.57 | 1.80 | 1.86 | 35.5 | 8.57 | 1.80 | 1.86 | 1.17 | 1.000 |
+| L6×6×3/4 | 28.7 | 8.44 | 28.2 | 6.66 | 1.83 | 1.78 | 28.2 | 6.66 | 1.83 | 1.78 | 1.17 | 1.000 |
+| L6×6×1/2 | 19.6 | 5.75 | 19.9 | 4.61 | 1.86 | 1.68 | 19.9 | 4.61 | 1.86 | 1.68 | 1.18 | 1.000 |
+| L6×6×3/8 | 14.9 | 4.36 | 15.4 | 3.53 | 1.88 | 1.64 | 15.4 | 3.53 | 1.88 | 1.64 | 1.19 | 1.000 |
+| L5×5×7/8 | 27.2 | 7.98 | 17.8 | 5.17 | 1.49 | 1.57 | 17.8 | 5.17 | 1.49 | 1.57 | 0.973 | 1.000 |
+| L5×5×3/4 | 23.6 | 6.94 | 15.7 | 4.53 | 1.51 | 1.52 | 15.7 | 4.53 | 1.51 | 1.52 | 0.975 | 1.000 |
+| L5×5×1/2 | 16.2 | 4.75 | 11.3 | 3.16 | 1.54 | 1.43 | 11.3 | 3.16 | 1.54 | 1.43 | 0.983 | 1.000 |
+| L5×5×3/8 | 12.3 | 3.61 | 8.74 | 2.42 | 1.56 | 1.39 | 8.74 | 2.42 | 1.56 | 1.39 | 0.990 | 1.000 |
+| L4×4×3/4 | 18.5 | 5.44 | 7.67 | 2.81 | 1.19 | 1.27 | 7.67 | 2.81 | 1.19 | 1.27 | 0.778 | 1.000 |
+| L4×4×1/2 | 12.8 | 3.75 | 5.56 | 1.97 | 1.22 | 1.18 | 5.56 | 1.97 | 1.22 | 1.18 | 0.782 | 1.000 |
+| L4×4×3/8 | 9.8 | 2.86 | 4.36 | 1.52 | 1.23 | 1.14 | 4.36 | 1.52 | 1.23 | 1.14 | 0.788 | 1.000 |
+| L4×4×1/4 | 6.6 | 1.94 | 3.04 | 1.05 | 1.25 | 1.09 | 3.04 | 1.05 | 1.25 | 1.09 | 0.795 | 1.000 |
+| L3½×3½×1/2 | 11.1 | 3.25 | 3.64 | 1.49 | 1.06 | 1.06 | 3.64 | 1.49 | 1.06 | 1.06 | 0.683 | 1.000 |
+| L3½×3½×3/8 | 8.5 | 2.48 | 2.87 | 1.15 | 1.07 | 1.01 | 2.87 | 1.15 | 1.07 | 1.01 | 0.687 | 1.000 |
+| L3½×3½×1/4 | 5.8 | 1.69 | 2.01 | 0.794 | 1.09 | 0.968 | 2.01 | 0.794 | 1.09 | 0.968 | 0.694 | 1.000 |
+| L3×3×1/2 | 9.4 | 2.75 | 2.22 | 1.07 | 0.898 | 0.932 | 2.22 | 1.07 | 0.898 | 0.932 | 0.584 | 1.000 |
+| L3×3×3/8 | 7.2 | 2.11 | 1.76 | 0.833 | 0.913 | 0.888 | 1.76 | 0.833 | 0.913 | 0.888 | 0.587 | 1.000 |
+| L3×3×1/4 | 4.9 | 1.44 | 1.24 | 0.577 | 0.930 | 0.842 | 1.24 | 0.577 | 0.930 | 0.842 | 0.592 | 1.000 |
+| L2½×2½×1/2 | 7.7 | 2.25 | 1.23 | 0.724 | 0.739 | 0.806 | 1.23 | 0.724 | 0.739 | 0.806 | 0.487 | 1.000 |
+| L2½×2½×3/8 | 5.9 | 1.73 | 0.984 | 0.566 | 0.753 | 0.762 | 0.984 | 0.566 | 0.753 | 0.762 | 0.487 | 1.000 |
+| L2½×2½×1/4 | 4.1 | 1.19 | 0.703 | 0.394 | 0.769 | 0.717 | 0.703 | 0.394 | 0.769 | 0.717 | 0.491 | 1.000 |
+| L2×2×3/8 | 4.7 | 1.36 | 0.479 | 0.351 | 0.594 | 0.636 | 0.479 | 0.351 | 0.594 | 0.636 | 0.389 | 1.000 |
+| L2×2×1/4 | 3.19 | 0.938 | 0.348 | 0.247 | 0.609 | 0.592 | 0.348 | 0.247 | 0.609 | 0.592 | 0.391 | 1.000 |
+| L2×2×1/8 | 1.65 | 0.484 | 0.190 | 0.131 | 0.626 | 0.546 | 0.190 | 0.131 | 0.626 | 0.546 | 0.398 | 1.000 |
+</Table>
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792700707/nhbx3giihlwef7febotg.png"  alt="Continuación de la tabla de perfiles W de acero en unidades SI, que incluye las series W360, W310, W250, W200 y W150" caption="Tabla 8.2: Perfiles W de acero, unidades SI (2/2). Aquí está el W250×45 del Problema 3." />
+## Perfiles europeos de ala ancha (HE)
 
-### Ángulos en pulgadas
+Los ejes $1\text{-}1$ (fuerte) y $2\text{-}2$ (débil) son ejes principales centroidales.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792700754/khsthg8polxupgjo3sls.png" alt="Tabla de ángulos de lados iguales en unidades inglesas con inercias respecto a los ejes X, Y y Z, y su esquema" caption="Tabla 8.3: Ángulos de lados iguales, unidades inglesas." />
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986423/xukdoaoim39a4ixoxxx8.svg" alt="Perfil HE: altura h, ancho b, espesores tf y tw, y ejes 1-1 y 2-2 por el centroide C" caption="Figura 8.37: Perfil HE. Dimensiones de la Tabla 8.3 y ejes principales 1-1 y 2-2."
+/>
 
-### Perfiles europeos HE
+<Table title="Tabla 8.3: Perfiles europeos de ala ancha (HE)" align="center" columnWidths="12.5%, 6.9%, 7.7%, 6.9%, 6.3%, 6.9%, 6.9%, 8.5%, 7.7%, 7.7%, 7.7%, 7.7%, 6.9%" minWidth="82rem">
+| Designación | $G$ | $A$ | $h$ | $b$ | ${t}_w$ | ${t}_f$ | ${I}_1$ | ${S}_1$ | ${r}_1$ | ${I}_2$ | ${S}_2$ | ${r}_2$ |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| *Unidades* | *kg/m* | *cm²* | *mm* | *mm* | *mm* | *mm* | *cm⁴* | *cm³* | *cm* | *cm⁴* | *cm³* | *cm* |
+| HE 1000 B | 314 | 400 | 1000 | 300 | 19 | 36 | 644700 | 12890 | 40.15 | 16280 | 1085 | 6.38 |
+| HE 900 B | 291 | 371.3 | 900 | 300 | 18.5 | 35 | 494100 | 10980 | 36.48 | 15820 | 1054 | 6.53 |
+| HE 700 B | 241 | 306.4 | 700 | 300 | 17 | 32 | 256900 | 7340 | 28.96 | 14440 | 962.7 | 6.87 |
+| HE 650 B | 225 | 286.3 | 650 | 300 | 16 | 31 | 210600 | 6480 | 27.12 | 13980 | 932.3 | 6.99 |
+| HE 600 B | 212 | 270 | 600 | 300 | 15.5 | 30 | 171000 | 5701 | 25.17 | 13530 | 902 | 7.08 |
+| HE 550 B | 199 | 254.1 | 550 | 300 | 15 | 29 | 136700 | 4971 | 23.2 | 13080 | 871.8 | 7.17 |
+| HE 600 A | 178 | 226.5 | 590 | 300 | 13 | 25 | 141200 | 4787 | 24.97 | 11270 | 751.4 | 7.05 |
+| HE 450 B | 171 | 218 | 450 | 300 | 14 | 26 | 79890 | 3551 | 19.14 | 11720 | 781.4 | 7.33 |
+| HE 550 A | 166 | 211.8 | 540 | 300 | 12.5 | 24 | 111900 | 4146 | 22.99 | 10820 | 721.3 | 7.15 |
+| HE 360 B | 142 | 180.6 | 360 | 300 | 12.5 | 22.5 | 43190 | 2400 | 15.46 | 10140 | 676.1 | 7.49 |
+| HE 450 A | 140 | 178 | 440 | 300 | 11.5 | 21 | 63720 | 2896 | 18.92 | 9465 | 631 | 7.29 |
+| HE 340 B | 134 | 170.9 | 340 | 300 | 12 | 21.5 | 36660 | 2156 | 14.65 | 9690 | 646 | 7.53 |
+| HE 320 B | 127 | 161.3 | 320 | 300 | 11.5 | 20.5 | 30820 | 1926 | 13.82 | 9239 | 615.9 | 7.57 |
+| HE 360 A | 112 | 142.8 | 350 | 300 | 10 | 17.5 | 33090 | 1891 | 15.22 | 7887 | 525.8 | 7.43 |
+| HE 340 A | 105 | 133.5 | 330 | 300 | 9.5 | 16.5 | 27690 | 1678 | 14.4 | 7436 | 495.7 | 7.46 |
+| HE 320 A | 97.6 | 124.4 | 310 | 300 | 9 | 15.5 | 22930 | 1479 | 13.58 | 6985 | 465.7 | 7.49 |
+| HE 260 B | 93 | 118.4 | 260 | 260 | 10 | 17.5 | 14920 | 1148 | 11.22 | 5135 | 395 | 6.58 |
+| HE 240 B | 83.2 | 106 | 240 | 240 | 10 | 17 | 11260 | 938.3 | 10.31 | 3923 | 326.9 | 6.08 |
+| HE 280 A | 76.4 | 97.26 | 270 | 280 | 8 | 13 | 13670 | 1013 | 11.86 | 4763 | 340.2 | 7 |
+| HE 220 B | 71.5 | 91.04 | 220 | 220 | 9.5 | 16 | 8091 | 735.5 | 9.43 | 2843 | 258.5 | 5.59 |
+| HE 260 A | 68.2 | 86.82 | 250 | 260 | 7.5 | 12.5 | 10450 | 836.4 | 10.97 | 3668 | 282.1 | 6.5 |
+| HE 240 A | 60.3 | 76.84 | 230 | 240 | 7.5 | 12 | 7763 | 675.1 | 10.05 | 2769 | 230.7 | 6 |
+| HE 180 B | 51.2 | 65.25 | 180 | 180 | 8.5 | 14 | 3831 | 425.7 | 7.66 | 1363 | 151.4 | 4.57 |
+| HE 160 B | 42.6 | 54.25 | 160 | 160 | 8 | 13 | 2492 | 311.5 | 6.78 | 889.2 | 111.2 | 4.05 |
+| HE 140 B | 33.7 | 42.96 | 140 | 140 | 7 | 12 | 1509 | 215.6 | 5.93 | 549.7 | 78.52 | 3.58 |
+| HE 120 B | 26.7 | 34.01 | 120 | 120 | 6.5 | 11 | 864.4 | 144.1 | 5.04 | 317.5 | 52.92 | 3.06 |
+| HE 140 A | 24.7 | 31.42 | 133 | 140 | 5.5 | 8.5 | 1033 | 155.4 | 5.73 | 389.3 | 55.62 | 3.52 |
+| HE 100 B | 20.4 | 26.04 | 100 | 100 | 6 | 10 | 449.5 | 89.91 | 4.16 | 167.3 | 33.45 | 2.53 |
+| HE 100 A | 16.7 | 21.24 | 96 | 100 | 5 | 8 | 349.2 | 72.76 | 4.06 | 133.8 | 26.76 | 2.51 |
+</Table>
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792700800/iobdwng1mixlvaowclew.png" alt="Tabla F-1 de perfiles europeos de ala ancha HE con el esquema de la sección y sus ejes 1-1 y 2-2" caption="Tabla 8.4: Perfiles europeos de ala ancha (HE). Los ejes 1-1 y 2-2 son principales." />
+## Vigas europeas estándar (IPN)
 
-### Perfiles europeos IPN
+Los ejes $1\text{-}1$ y $2\text{-}2$ son ejes principales centroidales.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792700851/igji7wkyouul2eknyl9l.png" alt="Tabla F-2 de vigas europeas estándar IPN con el esquema de la sección y sus ejes 1-1 y 2-2" caption="Tabla 8.5: Vigas europeas estándar (IPN). Los ejes 1-1 y 2-2 son principales." />
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986431/d0kw2h1fpn9aiqzmciw0.svg" alt="Perfil IPN con alas de cara interior inclinada: altura h, ancho b, espesores tf y tw, y ejes 1-1 y 2-2" caption="Figura 8.38: Perfil IPN. Dimensiones de la Tabla 8.4 y ejes principales 1-1 y 2-2."
+/>
 
-### Canales UPN
+<Table title="Tabla 8.4: Vigas europeas estándar (IPN)" align="center" columnWidths="13.2%, 7.3%, 7.3%, 6.7%, 6.7%, 7.3%, 7.3%, 8.1%, 7.3%, 7.3%, 7.3%, 7.3%, 7.3%" minWidth="78rem">
+| Designación | $G$ | $A$ | $h$ | $b$ | ${t}_w$ | ${t}_f$ | ${I}_1$ | ${S}_1$ | ${r}_1$ | ${I}_2$ | ${S}_2$ | ${r}_2$ |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| *Unidades* | *kg/m* | *cm²* | *mm* | *mm* | *mm* | *mm* | *cm⁴* | *cm³* | *cm* | *cm⁴* | *cm³* | *cm* |
+| IPN 550 | 166 | 212 | 550 | 200 | 19 | 30 | 99180 | 3610 | 21.6 | 3490 | 349 | 4.02 |
+| IPN 500 | 141 | 179 | 500 | 185 | 18 | 27 | 68740 | 2750 | 19.6 | 2480 | 268 | 3.72 |
+| IPN 450 | 115 | 147 | 450 | 170 | 16.2 | 24.3 | 45850 | 2040 | 17.7 | 1730 | 203 | 3.43 |
+| IPN 400 | 92.4 | 118 | 400 | 155 | 14.4 | 21.6 | 29210 | 1460 | 15.7 | 1160 | 149 | 3.13 |
+| IPN 380 | 84 | 107 | 380 | 149 | 13.7 | 20.5 | 24010 | 1260 | 15 | 975 | 131 | 3.02 |
+| IPN 360 | 76.1 | 97 | 360 | 143 | 13 | 19.5 | 19610 | 1090 | 14.2 | 818 | 114 | 2.9 |
+| IPN 340 | 68 | 86.7 | 340 | 137 | 12.2 | 18.3 | 15700 | 923 | 13.5 | 674 | 98.4 | 2.8 |
+| IPN 320 | 61 | 77.7 | 320 | 131 | 11.5 | 17.3 | 12510 | 782 | 12.7 | 555 | 84.7 | 2.67 |
+| IPN 300 | 54.2 | 69 | 300 | 125 | 10.8 | 16.2 | 9800 | 653 | 11.9 | 451 | 72.2 | 2.56 |
+| IPN 280 | 47.9 | 61 | 280 | 119 | 10.1 | 15.2 | 7590 | 542 | 11.1 | 364 | 61.2 | 2.45 |
+| IPN 260 | 41.9 | 53.3 | 260 | 113 | 9.4 | 14.1 | 5740 | 442 | 10.4 | 288 | 51 | 2.32 |
+| IPN 240 | 36.2 | 46.1 | 240 | 106 | 8.7 | 13.1 | 4250 | 354 | 9.59 | 221 | 41.7 | 2.2 |
+| IPN 220 | 31.1 | 39.5 | 220 | 98 | 8.1 | 12.2 | 3060 | 278 | 8.8 | 162 | 33.1 | 2.02 |
+| IPN 200 | 26.2 | 33.4 | 200 | 90 | 7.5 | 11.3 | 2140 | 214 | 8 | 117 | 26 | 1.87 |
+| IPN 180 | 21.9 | 27.9 | 180 | 82 | 6.9 | 10.4 | 1450 | 161 | 7.2 | 81.3 | 19.8 | 1.71 |
+| IPN 160 | 17.9 | 22.8 | 160 | 74 | 6.3 | 9.5 | 935 | 117 | 6.4 | 54.7 | 14.8 | 1.55 |
+| IPN 140 | 14.3 | 18.3 | 140 | 66 | 5.7 | 8.6 | 573 | 81.9 | 5.61 | 35.2 | 10.7 | 1.4 |
+| IPN 120 | 11.1 | 14.2 | 120 | 58 | 5.1 | 7.7 | 328 | 54.7 | 4.81 | 21.5 | 7.41 | 1.23 |
+| IPN 100 | 8.34 | 10.6 | 100 | 50 | 4.5 | 6.8 | 171 | 34.2 | 4.01 | 12.2 | 4.88 | 1.07 |
+| IPN 80 | 5.94 | 7.58 | 80 | 42 | 3.9 | 5.9 | 77.8 | 19.5 | 3.2 | 6.29 | 3 | 0.91 |
+</Table>
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792700896/qc7edjbts4aecjwaucwi.png"  alt="Tabla F-3 de canales europeos estándar UPN con el esquema de la sección, los ejes 1-1 y 2-2 y la distancia c" caption="Tabla 8.6: Canales europeos estándar (UPN). Aquí está el UPN 160 del Problema 4." />
+## Canales europeos estándar (UPN)
 
-### Ángulos de lados iguales
+Los ejes $1\text{-}1$ y $2\text{-}2$ son principales; $c$ es la distancia del dorso del alma al centroide.
 
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986439/p5xgnqtabse6s2n9ogsw.svg" alt="Perfil UPN: altura h, ancho b, espesores tf y tw, distancia c del dorso del alma al eje 2-2, y ejes 1-1 y 2-2" caption="Figura 8.39: Perfil UPN. Dimensiones de la Tabla 8.5, distancia c y ejes principales 1-1 y 2-2."
+/>
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792700935/m2bx98a1erllasmehh39.png" alt="Tabla F-4 de ángulos de lados iguales con los ejes 1-1, 2-2, 3-3 y 4-4 y la distancia c" caption="Tabla 8.7: Ángulos de lados iguales. Aquí está el L150×150×14 del Problema 5." />
+<Table title="Tabla 8.5: Canales europeos estándar (UPN)" align="center" columnWidths="12.3%, 6.8%, 6.8%, 6.2%, 6.2%, 6.8%, 6.8%, 7.6%, 6.8%, 6.8%, 6.8%, 6.8%, 6.8%, 6.8%" minWidth="83rem">
+| Designación | $G$ | $A$ | $h$ | $b$ | ${t}_w$ | ${t}_f$ | ${I}_1$ | ${S}_1$ | ${r}_1$ | ${I}_2$ | ${S}_2$ | ${r}_2$ | $c$ |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| *Unidades* | *kg/m* | *cm²* | *mm* | *mm* | *mm* | *mm* | *cm⁴* | *cm³* | *cm* | *cm⁴* | *cm³* | *cm* | *cm* |
+| UPN 400 | 71.8 | 91.5 | 400 | 110 | 14 | 18 | 20350 | 1020 | 14.9 | 846 | 102 | 3.04 | 2.65 |
+| UPN 380 | 63.1 | 80.4 | 380 | 102 | 13.5 | 16 | 15760 | 829 | 14 | 615 | 78.7 | 2.77 | 2.38 |
+| UPN 350 | 60.6 | 77.3 | 350 | 100 | 14 | 16 | 12840 | 734 | 12.9 | 570 | 75 | 2.72 | 2.4 |
+| UPN 320 | 59.5 | 75.8 | 320 | 100 | 14 | 17.5 | 10870 | 679 | 12.1 | 597 | 80.6 | 2.81 | 2.6 |
+| UPN 300 | 46.2 | 58.8 | 300 | 100 | 10 | 16 | 8030 | 535 | 11.7 | 495 | 67.8 | 2.9 | 2.7 |
+| UPN 280 | 41.8 | 53.3 | 280 | 95 | 10 | 15 | 6280 | 448 | 10.9 | 399 | 57.2 | 2.74 | 2.53 |
+| UPN 260 | 37.9 | 48.3 | 260 | 90 | 10 | 14 | 4820 | 371 | 9.99 | 317 | 47.7 | 2.56 | 2.36 |
+| UPN 240 | 33.2 | 42.3 | 240 | 85 | 9.5 | 13 | 3600 | 300 | 9.22 | 248 | 39.6 | 2.42 | 2.23 |
+| UPN 220 | 29.4 | 37.4 | 220 | 80 | 9 | 12.5 | 2690 | 245 | 8.48 | 197 | 33.6 | 2.3 | 2.14 |
+| UPN 200 | 25.3 | 32.2 | 200 | 75 | 8.5 | 11.5 | 1910 | 191 | 7.7 | 148 | 27 | 2.14 | 2.01 |
+| UPN 180 | 22 | 28 | 180 | 70 | 8 | 11 | 1350 | 150 | 6.95 | 114 | 22.4 | 2.02 | 1.92 |
+| UPN 160 | 18.8 | 24 | 160 | 65 | 7.5 | 10.5 | 925 | 116 | 6.21 | 85.3 | 18.3 | 1.89 | 1.84 |
+| UPN 140 | 16 | 20.4 | 140 | 60 | 7 | 10 | 605 | 86.4 | 5.45 | 62.7 | 14.8 | 1.75 | 1.75 |
+| UPN 120 | 13.4 | 17 | 120 | 55 | 7 | 9 | 364 | 60.7 | 4.62 | 43.2 | 11.1 | 1.59 | 1.6 |
+| UPN 100 | 10.6 | 13.5 | 100 | 50 | 6 | 8.5 | 206 | 41.2 | 3.91 | 29.3 | 8.49 | 1.47 | 1.55 |
+| UPN 80 | 8.64 | 11 | 80 | 45 | 6 | 8 | 106 | 26.5 | 3.1 | 19.4 | 6.36 | 1.33 | 1.45 |
+</Table>
 
-### Ángulos de lados desiguales
+## Ángulos de alas iguales (L)
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792700973/q9klbmxewfir9e4oftsu.png" alt="Tabla F-5 de ángulos de lados desiguales con los ejes 1-1, 2-2, 3-3 y 4-4, las distancias c y d, y el ángulo alfa" caption="Tabla 8.8: Ángulos de lados desiguales. Aquí está el L120×80×12 del Problema 6." />
+$I$, $S$, $r$ valen para los ejes $1\text{-}1$ y $2\text{-}2$ (paralelos a las alas, no principales). $c$: del centroide al dorso del ala. Eje $3\text{-}3$: ${I}_{min} = A\,{r}_{min}^2$; eje $4\text{-}4$: ${I}_{max} = 2I - {I}_{min}$.
 
-## Ejercicio de autoevaluación
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986448/gcixtcv2suu12cd03kp9.svg" alt="Ángulo de alas iguales: ala a, espesor t, distancia c del dorso al centroide y ejes 1-1, 2-2, 3-3 (mínimo) y 4-4 (máximo)" caption="Figura 8.40: Ángulo de alas iguales. Dimensiones de la Tabla 8.6 y ejes 1-1, 2-2, 3-3 y 4-4."
+/>
 
-<Quiz question="En un ángulo de lados iguales, ¿los ejes 1-1 y 2-2 de la tabla son principales?">
-No. Son centroidales y paralelos a las alas, pero el producto de inercia respecto a ellos no es cero. Los principales son $3\text{-}3$ y $4\text{-}4$.
-</Quiz>
+<Table title="Tabla 8.6: Ángulos de alas iguales (L)" align="center" columnWidths="17.1%, 8.1%, 8.8%, 9.9%, 9.9%, 9.9%, 8.8%, 8.8%, 9.9%, 8.8%" minWidth="64rem">
+| Designación | $t$ | $G$ | $A$ | $I$ | $S$ | $r$ | $c$ | ${I}_{min}$ | ${r}_{min}$ |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| *Unidades* | *mm* | *kg/m* | *cm²* | *cm⁴* | *cm³* | *cm* | *cm* | *cm⁴* | *cm* |
+| L 200×200×26 | 26 | 76.6 | 97.59 | 3560 | 252.7 | 6.04 | 5.91 | 1476 | 3.89 |
+| L 200×200×22 | 22 | 65.6 | 83.51 | 3094 | 217.3 | 6.09 | 5.76 | 1273 | 3.9 |
+| L 200×200×19 | 19 | 57.1 | 72.74 | 2726 | 189.9 | 6.12 | 5.64 | 1117 | 3.92 |
+| L 180×180×20 | 20 | 53.7 | 68.35 | 2043 | 159.4 | 5.47 | 5.18 | 841.3 | 3.51 |
+| L 180×180×19 | 19 | 51.1 | 65.14 | 1955 | 152.1 | 5.48 | 5.14 | 803.8 | 3.51 |
+| L 200×200×16 | 16 | 48.5 | 61.79 | 2341 | 161.7 | 6.16 | 5.52 | 957.1 | 3.94 |
+| L 180×180×17 | 17 | 46 | 58.66 | 1775 | 137.2 | 5.5 | 5.06 | 727.8 | 3.52 |
+| L 180×180×15 | 15 | 40.9 | 52.1 | 1589 | 122 | 5.52 | 4.98 | 650.5 | 3.53 |
+| L 160×160×17 | 17 | 40.7 | 51.82 | 1225 | 107.2 | 4.86 | 4.57 | 504.1 | 3.12 |
+| L 160×160×15 | 15 | 36.2 | 46.06 | 1099 | 95.47 | 4.88 | 4.49 | 450.8 | 3.13 |
+| L 180×180×13 | 13 | 35.7 | 45.46 | 1396 | 106.5 | 5.54 | 4.9 | 571.6 | 3.55 |
+| L 150×150×15 | 15 | 33.8 | 43.02 | 898.1 | 83.52 | 4.57 | 4.25 | 368.9 | 2.93 |
+| L 150×150×14 | 14 | 31.6 | 40.31 | 845.4 | 78.33 | 4.58 | 4.21 | 346.8 | 2.93 |
+| L 150×150×12 | 12 | 27.3 | 34.83 | 736.9 | 67.75 | 4.6 | 4.12 | 302 | 2.94 |
+| L 120×120×15 | 15 | 26.6 | 33.93 | 444.9 | 52.43 | 3.62 | 3.51 | 184.1 | 2.33 |
+| L 120×120×13 | 13 | 23.3 | 29.69 | 394 | 46.01 | 3.64 | 3.44 | 162.2 | 2.34 |
+| L 150×150×10 | 10 | 23 | 29.27 | 624 | 56.91 | 4.62 | 4.03 | 256 | 2.96 |
+| L 140×140×10 | 10 | 21.4 | 27.24 | 504.4 | 49.43 | 4.3 | 3.79 | 206.8 | 2.76 |
+| L 120×120×11 | 11 | 19.9 | 25.37 | 340.6 | 39.41 | 3.66 | 3.36 | 139.7 | 2.35 |
+| L 100×100×12 | 12 | 17.8 | 22.71 | 206.7 | 29.12 | 3.02 | 2.9 | 85.42 | 1.94 |
+| L 110×110×10 | 10 | 16.6 | 21.18 | 238 | 29.99 | 3.35 | 3.06 | 97.72 | 2.15 |
+| L 100×100×10 | 10 | 15 | 19.15 | 176.7 | 24.62 | 3.04 | 2.82 | 72.64 | 1.95 |
+| L 90×90×9 | 9 | 12.2 | 15.52 | 115.8 | 17.93 | 2.73 | 2.54 | 47.63 | 1.75 |
+| L 90×90×8 | 8 | 10.9 | 13.89 | 104.4 | 16.05 | 2.74 | 2.5 | 42.87 | 1.76 |
+| L 90×90×7 | 7 | 9.6 | 12.24 | 92.5 | 14.13 | 2.75 | 2.45 | 38.02 | 1.76 |
+</Table>
+
+## Ángulos de alas desiguales (L)
+
+$c$ y $d$: distancias del centroide a los dorsos de las alas. Eje $3\text{-}3$: ${I}_{min} = A\,{r}_{min}^2$; eje $4\text{-}4$: ${I}_{max} = {I}_1 + {I}_2 - {I}_{min}$.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986461/nqhnvgdikf8hpynip5of.svg" alt="Ángulo de alas desiguales: alas a y b, espesor t, distancias d y c al centroide, ejes 1-1, 2-2, 3-3, 4-4 y ángulo α" caption="Figura 8.41: Ángulo de alas desiguales. Dimensiones de la Tabla 8.7, ejes y ángulo α."
+/>
+
+<Table title="Tabla 8.7: Ángulos de alas desiguales (L)" align="center" columnWidths="11.6%, 5.5%, 6.0%, 6.7%, 6.7%, 6.7%, 6.0%, 6.0%, 6.7%, 6.7%, 6.0%, 6.0%, 6.7%, 6.0%, 6.7%" minWidth="94rem">
+| Designación | $t$ | $G$ | $A$ | ${I}_1$ | ${S}_1$ | ${r}_1$ | $d$ | ${I}_2$ | ${S}_2$ | ${r}_2$ | $c$ | ${I}_{min}$ | ${r}_{min}$ | $\tan\alpha$ |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| *Unidades* | *mm* | *kg/m* | *cm²* | *cm⁴* | *cm³* | *cm* | *cm* | *cm⁴* | *cm³* | *cm* | *cm* | *cm⁴* | *cm* |  |
+| L 200×100×14 | 14 | 31.6 | 40.28 | 1654 | 128.4 | 6.41 | 7.12 | 282.2 | 36.08 | 2.65 | 2.18 | 181.7 | 2.12 | 0.261 |
+| L 150×100×14 | 14 | 26.1 | 33.22 | 743.5 | 74.12 | 4.73 | 4.97 | 264.2 | 35.21 | 2.82 | 2.5 | 153 | 2.15 | 0.434 |
+| L 200×100×12 | 12 | 27.3 | 34.8 | 1440 | 111 | 6.43 | 7.03 | 247.2 | 31.28 | 2.67 | 2.1 | 158.5 | 2.13 | 0.263 |
+| L 200×100×10 | 10 | 23 | 29.24 | 1219 | 93.24 | 6.46 | 6.93 | 210.3 | 26.33 | 2.68 | 2.01 | 134.5 | 2.14 | 0.265 |
+| L 150×100×12 | 12 | 22.6 | 28.74 | 649.6 | 64.23 | 4.75 | 4.89 | 231.9 | 30.58 | 2.84 | 2.42 | 133.5 | 2.16 | 0.436 |
+| L 160×80×12 | 12 | 21.6 | 27.54 | 719.5 | 69.98 | 5.11 | 5.72 | 122 | 19.59 | 2.1 | 1.77 | 78.77 | 1.69 | 0.260 |
+| L 150×90×11 | 11 | 19.9 | 25.34 | 580.7 | 58.3 | 4.79 | 5.04 | 158.7 | 22.91 | 2.5 | 2.08 | 95.71 | 1.94 | 0.360 |
+| L 150×100×10 | 10 | 19 | 24.18 | 551.7 | 54.08 | 4.78 | 4.8 | 197.8 | 25.8 | 2.86 | 2.34 | 113.5 | 2.17 | 0.439 |
+| L 150×90×10 | 10 | 18.2 | 23.15 | 533.1 | 53.29 | 4.8 | 5 | 146.1 | 20.98 | 2.51 | 2.04 | 87.93 | 1.95 | 0.361 |
+| L 160×80×10 | 10 | 18.2 | 23.18 | 611.3 | 58.94 | 5.14 | 5.63 | 104.4 | 16.55 | 2.12 | 1.69 | 67.01 | 1.7 | 0.262 |
+| L 120×80×12 | 12 | 17.8 | 22.69 | 322.8 | 40.37 | 3.77 | 4 | 114.3 | 19.14 | 2.24 | 2.03 | 66.46 | 1.71 | 0.432 |
+| L 120×80×10 | 10 | 15 | 19.13 | 275.5 | 34.1 | 3.8 | 3.92 | 98.11 | 16.21 | 2.26 | 1.95 | 56.6 | 1.72 | 0.435 |
+| L 130×65×10 | 10 | 14.6 | 18.63 | 320.5 | 38.39 | 4.15 | 4.65 | 54.2 | 10.73 | 1.71 | 1.45 | 35.02 | 1.37 | 0.259 |
+| L 120×80×8 | 8 | 12.2 | 15.49 | 225.7 | 27.63 | 3.82 | 3.83 | 80.76 | 13.17 | 2.28 | 1.87 | 46.39 | 1.73 | 0.438 |
+| L 130×65×8 | 8 | 11.8 | 15.09 | 262.5 | 31.1 | 4.17 | 4.56 | 44.77 | 8.72 | 1.72 | 1.37 | 28.72 | 1.38 | 0.262 |
+</Table>
 
 <Summary title="Resumen">
-- Las tablas dan $A$, las inercias y la distancia $c$ de cada perfil.
-- En perfiles I, W, HE, IPN y canales los ejes $1\text{-}1$ y $2\text{-}2$ son principales; en ángulos son los $3\text{-}3$ y $4\text{-}4$.
-- En un ángulo, $I_{4\text{-}4} = I_{1\text{-}1} + I_{2\text{-}2} - I_{3\text{-}3}$.
-- Hay que revisar las unidades de la tabla antes de calcular.
+- Las tablas dan $A$, las inercias, los módulos de sección y los radios de giro de cada perfil.
+- En perfiles W, HE, IPN y UPN los ejes $1\text{-}1$ y $2\text{-}2$ son principales; en ángulos lo son $3\text{-}3$ y $4\text{-}4$.
+- En un ángulo: ${I}_{3\text{-}3} = A\,{r}_{min}^2$ e ${I}_{4\text{-}4} = {I}_{1\text{-}1} + {I}_{2\text{-}2} - {I}_{3\text{-}3}$.
+- Antes de calcular hay que revisar las unidades de la tabla.
 </Summary>

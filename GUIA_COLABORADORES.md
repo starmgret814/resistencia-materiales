@@ -8,6 +8,14 @@ Esta guía rápida contiene todo lo necesario para redactar, estructurar y envia
 
 ## Novedades para colaboradores
 
+### 29 de noviembre de 2026 · Validación y ajustes de analítica
+
+Se corrigen filtros de fecha en móvil, unidades legibles y fechas de proveedor sin hora. Las pruebas locales no generan visitas reales; las instrucciones de aprobación se conservan en la guía privada. [Medición y privacidad](#guia-privacidad-analitica).
+
+### 29 de noviembre de 2026 · Nueva analítica de crecimiento y recursos
+
+La administración dispone de una nueva sección de crecimiento y consumo. La medición opcional solicita permiso y permite rechazarlo o cambiar la elección; las estadísticas se presentan agregadas, sin nombres ni correos. [Medición y privacidad](#guia-privacidad-analitica).
+
 ¿Ya conoces la guía? Revisa los cambios recientes y abre solo las instrucciones que necesites. [Ir a la guía completa](#guia-completa).
 
 <!-- Añadir las próximas actualizaciones arriba, con fecha y enlaces a las instrucciones. Conservar las entradas anteriores y actualizar también la guía web. -->
@@ -45,6 +53,14 @@ Esta guía rápida contiene todo lo necesario para redactar, estructurar y envia
 Puedes incorporar estas opciones al adaptar tu capítulo; no necesitas reescribir todo el material. La autoría de las presentaciones originales corresponde al **Ing. Eden Angel Molina Capcha**.
 
 ---
+
+<a id="guia-privacidad-analitica"></a>
+
+## Medición de visitas y privacidad
+
+Cuando la medición esté habilitada, puedes permitirla o rechazarla y cambiar la elección desde **Medición de visitas** en las páginas públicas. Puedes seguir leyendo y colaborando si la rechazas. Google Analytics solo carga tras el permiso; revocarlo elimina sus cookies accesibles y recarga la página.
+
+Se consultan estadísticas agregadas de rutas, dispositivos, fuentes y ubicación aproximada. No se envían nombre, correo, búsquedas, formularios ni direcciones con parámetros. Google puede procesar datos de conexión y un identificador de navegador de hasta siete días. Se desactiva la personalización publicitaria y no se miden páginas del workspace. Un contexto temporal de acceso agrupa visitas públicas y de colaboradores sin identificar personas; las cifras no se utilizan para evaluar individualmente al equipo.
 
 <a id="guia-completa"></a>
 

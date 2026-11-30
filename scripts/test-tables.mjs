@@ -18,12 +18,16 @@ function compile(file, name, replacements = []) {
 try {
   compile('lib/utils.ts', 'utils.mjs')
   compile('lib/content-context.tsx', 'context.mjs')
+  compile('lib/use-modal-focus.ts', 'modal-focus.mjs')
+  compile('lib/table-tools.ts', 'table-tools.mjs')
   compile('lib/course-markdown.ts', 'markdown.mjs')
   compile('lib/remark-number-headings.ts', 'headings.mjs')
   compile('lib/table-snippets.ts', 'snippets.mjs')
   compile('lib/exam-authoring.ts', 'exams.mjs', [["'./table-snippets'", "'./snippets.mjs'"]])
-  compile('components/mdx-components.tsx', 'components.mjs', [["'@/lib/utils'", "'./utils.mjs'"], ["'@/lib/content-context'", "'./context.mjs'"]])
+  compile('components/mdx-components.tsx', 'components.mjs', [["'@/lib/utils'", "'./utils.mjs'"], ["'@/lib/content-context'", "'./context.mjs'"], ["'@/lib/use-modal-focus'", "'./modal-focus.mjs'"]])
   compile('components/content-renderer.tsx', 'renderer.mjs', [
+    ["'@/lib/use-modal-focus'", "'./modal-focus.mjs'"],
+    ["'@/lib/table-tools'", "'./table-tools.mjs'"],
     ["'@/lib/remark-number-headings'", "'./headings.mjs'"], ["'@/lib/course-markdown'", "'./markdown.mjs'"],
     ["'@/components/mdx-components'", "'./components.mjs'"], ["import { Tool } from '@/components/interactive-tools'", 'const Tool = () => null'],
   ])
@@ -33,6 +37,25 @@ try {
   const { normalizeLegacyMdx } = await load('markdown.mjs')
   const { imageTableSnippet } = await load('snippets.mjs')
   const { examSnippets } = await load('exams.mjs')
+  const { tablePageSlices, buildTablePdf } = await load('table-tools.mjs')
+  assert.deepEqual(tablePageSlices([30, 80, 130, 180], 180, 100, 30), [{ start: 30, end: 130 }, { start: 130, end: 180 }])
+  assert.deepEqual(tablePageSlices([30, 500, 550], 550, 100, 30), [{ start: 30, end: 500 }, { start: 500, end: 550 }], 'Oversized rows stay whole on a separately scaled page.')
+  assert.deepEqual(tablePageSlices([80], 80, 100), [{ start: 0, end: 80 }])
+  assert.throws(() => tablePageSlices([], 100, 0))
+  const previousDocument = globalThis.document
+  try {
+    // Exercise real PDF generation with a deterministic image; browser capture is checked separately.
+    const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC'
+    const draws = []
+    globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage: (...args) => draws.push(args) }), toDataURL: () => pixel }) }
+    const pdf = await buildTablePdf({ width: 1000, height: 1800 }, 'Reglas de operación', 100, [100, 600, 1100, 1800], 'https://example.com/curso')
+    assert.equal(pdf.getNumberOfPages(), 3)
+    const bytes = pdf.output()
+    assert(bytes.startsWith('%PDF-'))
+    assert(bytes.includes('/Subtype /Image'))
+    assert(bytes.includes('https://example.com/curso'))
+    assert.equal(draws.length, 6, 'Every PDF page includes the repeated header and its complete body rows.')
+  } finally { globalThis.document = previousDocument }
   const render = (contentMarkdown, slug = 'capitulo/seccion') => renderToStaticMarkup(React.createElement(ContentProvider, { slug }, React.createElement(ContentRenderer, { document: { contentMarkdown } })))
   const cells = html => [...html.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(match => match[1])
 
@@ -95,6 +118,30 @@ try {
   assert(outside.includes('<figure'))
   assert(outside.includes('course-figure my-8'))
   assert(!outside.includes('course-table-image'))
+  const smallTable = '| A | B |\n| --- | --- |\n| 1 | 2 |'
+  const natural = render(smallTable)
+  assert(natural.includes('Ampliar tabla'), 'Plain Markdown tables must also offer the viewer.')
+  for (const action of ['Más opciones', 'Descargar PDF', 'Descargar PNG', 'Abrir por separado', 'Copiar enlace']) assert(natural.includes(action), `Missing table action: ${action}`)
+  assert(!natural.includes('role="dialog"'), 'The viewer stays closed during initial rendering.')
+  assert(natural.includes('class="course-table-shell" style="width:100%"'))
+  assert(natural.includes('<table style="width:100%'))
+  assert(!natural.includes('min-width:100%'))
+  for (const content of [
+    `<Table tableWidth="320px" minWidth="900px">\n\n${smallTable}\n\n</Table>`,
+    `::::table{tableWidth="320px" minWidth="900px"}\n\n${smallTable}\n\n::::`,
+  ]) {
+    const fixed = render(content)
+    assert(fixed.includes('width:320px'))
+    assert(fixed.includes('min-width:320px'))
+    assert(fixed.includes('table-layout:fixed'))
+    assert(!fixed.includes('900px'))
+  }
+  const percentage = render(`<Table tableWidth="60%">\n\n${smallTable}\n\n</Table>`)
+  assert.match(percentage, /<table\b[^>]*style="width:60%/)
+  const titled = render(`<Table title="Reglas de operación">\n\n${smallTable}\n\n</Table>`)
+  assert.equal((titled.match(/class="course-table-title"/g) || []).length, 1, 'The card owns the title; no duplicate heading is rendered.')
+  const standaloneImage = render('<Image src="figura.png" caption="Leyenda conservada" />')
+  assert(standaloneImage.includes('Leyenda conservada'), 'Standalone image directives must render without a missing caption reference.')
   const invalid = render(custom.replace('width="180px"', 'width="calc(100% + 999px)"').replace('imageWidth="220px"', 'imageWidth="invalid"'))
   assert(!invalid.includes('calc('))
   assert(invalid.includes('width:240px'))

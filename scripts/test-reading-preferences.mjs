@@ -10,11 +10,13 @@ vm.runInNewContext(ts.transpileModule(source, {
 }).outputText, { exports })
 
 const defaults = exports.parseReadingPreferences(null)
-assert.deepEqual({ ...defaults }, { fontSize: 20, leading: 1.8, width: 840 })
+assert.deepEqual({ ...defaults }, { fontSize: 18, leading: 1.8, width: 940 })
+assert.deepEqual({ ...exports.readSavedReadingPreferences({ fontSize: 20, leading: 1.8, width: 840 }) }, { ...defaults })
+assert.deepEqual({ ...exports.parseReadingPreferences({ fontSize: 20, leading: 1.8, width: 840 }) }, { fontSize: 20, leading: 1.8, width: 840 }, 'The previous defaults remain valid when explicitly chosen during reading.')
 assert.deepEqual({ ...exports.parseReadingPreferences({ fontSize: 25, leading: 1.95, width: 1040 }) }, { fontSize: 25, leading: 1.95, width: 1040 })
 assert.deepEqual({ ...exports.parseReadingPreferences({ fontSize: 100, leading: 3, width: 200 }) }, { fontSize: 26, leading: 2.1, width: 680 })
 assert.deepEqual({ ...exports.parseReadingPreferences({ fontSize: 'larger', leading: 'compact', width: 'wide' }) }, { fontSize: 24, leading: 1.65, width: 980 })
-assert.deepEqual({ ...exports.readingPreferenceStyle(defaults) }, { '--reader-font-size': '20px', '--reader-line-height': '1.8', '--reader-width': '840px' })
+assert.deepEqual({ ...exports.readingPreferenceStyle(defaults) }, { '--reader-font-size': '18px', '--reader-line-height': '1.8', '--reader-width': '940px' })
 assert.deepEqual({ ...exports.readingPreferenceStyle({ fontSize: 25, leading: 1.95, width: 1040 }) }, { '--reader-font-size': '25px', '--reader-line-height': '1.95', '--reader-width': '1040px' })
 
 const layout = fs.readFileSync(new URL('../components/textbook-layout.tsx', import.meta.url), 'utf8')

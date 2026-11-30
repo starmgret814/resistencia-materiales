@@ -58,6 +58,8 @@ export function setWorkspaceSession(cookies: AstroCookies, session: WorkspaceSes
   cookies.set('firebase_id_token', idToken, options)
   // Display data only: authorization always verifies the token and current Firestore record.
   cookies.set('session_token', JSON.stringify(session), options)
+  // Aggregate analytics context only; this cookie never authorizes access.
+  cookies.set('workspace_audience', 'colaborador', { ...options, httpOnly: false, maxAge: 3600 })
 }
 
 export function canEditChapter(session: WorkspaceSession, chapter: string) {

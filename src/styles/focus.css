@@ -1,0 +1,39 @@
+/* One visible keyboard focus, drawn inside the control instead of outside it. */
+:root { --control-focus-color: #8b0000; }
+.dark { --control-focus-color: #fca5a5; }
+.focus-on-color { --control-focus-color: #fff5ec; }
+.home-primary { --control-focus-color: #fff5ec; }
+.study-control[aria-pressed="true"] { --control-focus-color: var(--study-control-on-active); }
+
+:where(a[href], button, summary, input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="option"]):focus {
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+:where(a[href], button, summary, input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="option"]):focus-visible {
+  outline: 2px solid var(--control-focus-color) !important;
+  outline-offset: -2px !important;
+  /* Keyboard position changes immediately, independently of hover transitions. */
+  transition-property: background-color, color, border-color, opacity, transform !important;
+}
+
+/* Composite fields own the focus border; their inner input must not draw another. */
+:is(.editor-document-search, .course-search-field):focus-within {
+  outline: none !important;
+  border-color: var(--control-focus-color);
+  box-shadow: inset 0 0 0 1px var(--control-focus-color);
+}
+:is(.editor-document-search, .course-search-field) input:is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.workspace-switch-input:focus-visible + .workspace-switch-track {
+  outline: 2px solid var(--control-focus-color);
+  outline-offset: -2px;
+}
+label:has(input.sr-only:focus-visible) {
+  outline: 2px solid var(--control-focus-color) !important;
+  outline-offset: -2px !important;
+}
+@media (forced-colors: active) {
+  :root, .dark, .focus-on-color { --control-focus-color: Highlight; }
+}

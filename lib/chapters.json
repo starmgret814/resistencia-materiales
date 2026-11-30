@@ -127,38 +127,43 @@
     "sections": [
       {
         "id": "8.1",
-        "title": "8.1 Doble simetría",
+        "title": "Doble simetría",
         "slug": "08-flexion-asimetrica/subtema-inicial"
       },
       {
         "id": "8.2",
-        "title": "8.2 Ejes principales",
+        "title": "Ejes principales",
         "slug": "08-flexion-asimetrica/8-2-ejes-principales"
       },
       {
         "id": "8.3",
-        "title": "8.3 Círculo de Mohr",
+        "title": "Círculo de Mohr",
         "slug": "08-flexion-asimetrica/8-3-circulo-de-mohr"
       },
       {
         "id": "8.4",
-        "title": "8.4 Vigas no simétricas: ejes principales",
+        "title": "Vigas no simétricas: ejes principales",
         "slug": "08-flexion-asimetrica/8-3-primer-metodo"
       },
       {
         "id": "8.5",
-        "title": "8.5 Vigas no simétricas: ejes centroidales",
+        "title": "Vigas no simétricas: ejes centroidales",
         "slug": "08-flexion-asimetrica/8-4-segundo-metodo"
       },
       {
         "id": "8.6",
-        "title": "Problemas para practicar",
+        "title": "Problemas",
         "slug": "08-flexion-asimetrica/problemas-para-practicar"
       },
       {
         "id": "8.7",
         "title": "Tablas",
         "slug": "08-flexion-asimetrica/tablas"
+      },
+      {
+        "id": "8.8",
+        "title": "Formulario",
+        "slug": "08-flexion-asimetrica/formulario"
       }
     ]
   },
@@ -168,8 +173,43 @@
     "sections": [
       {
         "id": "9.1",
-        "title": "Subtema inicial",
+        "title": "Introducción y comportamiento físico",
         "slug": "09-deflexion-integracion/subtema-inicial"
+      },
+      {
+        "id": "9.2",
+        "title": "Fundamentos Matemáticos y Deducción de la Curva Elástica",
+        "slug": "09-deflexion-integracion/9-2-fundamentos-matematicos-y-deduccion-de-la-curva-elastica"
+      },
+      {
+        "id": "9.3",
+        "title": "Métodos de integración directa (2° y 4° orden )",
+        "slug": "09-deflexion-integracion/metodos-de-integracion-directa--2--y-4--orden--"
+      },
+      {
+        "id": "9.4",
+        "title": "Funciones de discontinuidad y singularidad (Método de Macaulay)",
+        "slug": "09-deflexion-integracion/funciones-de-discontinuidad-y-singularidad--metodo-de-macaulay-"
+      },
+      {
+        "id": "9.5",
+        "title": "Vigas hiperestáticas y principio de superposición",
+        "slug": "09-deflexion-integracion/vigas-hiperestaticas-y-principio-de-superposicion"
+      },
+      {
+        "id": "9.6",
+        "title": "Tablas de referencia",
+        "slug": "09-deflexion-integracion/formulario"
+      },
+      {
+        "id": "9.7",
+        "title": "Formulario",
+        "slug": "09-deflexion-integracion/formulario-2"
+      },
+      {
+        "id": "9.8",
+        "title": "Resolución de problemas",
+        "slug": "09-deflexion-integracion/resolucion-de-problemas"
       }
     ]
   },

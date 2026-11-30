@@ -224,6 +224,7 @@ function uiHarness(initialBaseline) {
     '@/lib/content-review-editor': diffSettings, '@/lib/content-context': { ContentProvider: 'content-provider' },
     '@/components/review-source-pane': { default: 'independent-pane' },
     '@/components/preview-error-boundary': { default: 'boundary' },
+    '@/components/course-preview-frame': { default: 'preview-frame' },
   }, { window: { matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) } })
   const props = { candidate: currentCandidate, onClose: () => closes++, onPublish: async () => { publications++; if (publishFailure) throw publishFailure; if (pendingPublish) await pendingPublish }, onReloadDraft: document => { reloads++; currentCandidate = document } }
   function render() { cursor = 0; props.candidate = currentCandidate; const tree = Review(props); effects.splice(0).forEach(effect => effect()); return tree }
@@ -235,7 +236,8 @@ function find(node, predicate) {
   if (predicate(node)) return node
   for (const child of [node.props?.children].flat(Infinity)) { const found = find(child, predicate); if (found) return found }
 }
-const button = (tree, label) => find(tree, node => node.type === 'button' && [node.props.children].flat().includes(label))
+const textOf = node => Array.isArray(node) ? node.map(textOf).join('') : typeof node === 'string' ? node : node && typeof node === 'object' ? textOf(node.props?.children) : ''
+const button = (tree, label) => find(tree, node => node.type === 'button' && textOf(node.props.children) === label)
 const settle = () => new Promise(resolve => setImmediate(resolve))
 const ui = uiHarness(baseline)
 assert(button(ui.render(), 'Aprobar y publicar').props.disabled)
@@ -244,8 +246,11 @@ let tree = ui.render()
 assert.equal(ui.counts().publications, 0, 'Opening the review never publishes')
 assert.equal(tree.type, 'section', 'Review is a normal workspace view, not a dialog overlay')
 assert.equal(find(tree, node => node.props?.['aria-modal']), undefined)
-assert(find(tree, node => node.props?.title === 'Publicado · antes' && node.props.document === baseline.published), 'The rendered page comparison is the default review')
+assert.equal(button(tree, 'Leer propuesta').props['aria-pressed'], true, 'Review starts with a full-width reading view of the proposed page.')
+assert.equal(find(tree, node => node.props?.title === 'Publicado · antes'), undefined)
 assert(find(tree, node => node.props?.title === 'Propuesta · después'))
+button(tree, 'Vista de la página').props.onClick(); tree = ui.render()
+assert(find(tree, node => node.props?.title === 'Publicado · antes' && node.props.document === baseline.published), 'The published/proposed comparison remains available.')
 button(tree, 'Cambios resaltados').props.onClick(); tree = ui.render()
 const diff = find(tree, node => node.type === 'diff-editor')
 assert.equal(diff.props.original, record.publishedContent)
@@ -307,6 +312,8 @@ finish(); await settle()
 const parentSlots = [], parentEffects = []
 let parentCursor = 0, currentRemoteBaseline = baseline, parentWrites = 0, backups = 0, acknowledgements = 0, expectedPublicationText = candidate.contentMarkdown
 let uploadCalls = 0, uploadFailure = false, heldUpload = null
+let navigationSaveFailure = false
+const navigationDestinations = []
 const uploadedImage = 'https://res.cloudinary.com/example/image/upload/diagram.svg'
 const parentReact = {
   useState(initial) { const i = parentCursor++; if (!(i in parentSlots)) parentSlots[i] = typeof initial === 'function' ? initial() : initial; return [parentSlots[i], value => { parentSlots[i] = typeof value === 'function' ? value(parentSlots[i]) : value }] },
@@ -319,6 +326,11 @@ const parentReact = {
 }
 const { default: ContentEditor } = load('components/content-editor.tsx', {
   react: parentReact, 'react/jsx-runtime': jsx, 'lucide-react': icons,
+  'react-dom': { createPortal: element => element },
+  '@/lib/use-modal-focus': { useModalFocus() {} },
+  '@/lib/content-context': { ContentProvider: 'content-provider' },
+  '@/components/course-preview-frame': { default: 'preview-frame' },
+  '@/components/editor-navigation': { default: 'editor-navigation' },
   '@/lib/firebase': { db: {} }, 'firebase/firestore': { doc: () => '01_normal', getDoc: async () => ({ exists: () => true, data: () => structuredClone(record) }) },
   '@/lib/workspace-api': { workspaceFetch: async () => { backups++; return new Response('{}') } },
   '@/lib/workspace-controls': load('lib/workspace-controls.ts'),
@@ -327,7 +339,7 @@ const { default: ContentEditor } = load('components/content-editor.tsx', {
   '@/lib/image-upload': { uploadCourseImage: async () => { uploadCalls++; if (heldUpload) return heldUpload; if (uploadFailure) throw new Error('La imagen no se pudo subir'); return uploadedImage } },
   '@/lib/content-review-client': { loadContentReview: async () => { if (currentRemoteBaseline instanceof Error) throw currentRemoteBaseline; return currentRemoteBaseline } },
   '@/lib/content-review': review,
-  '@/lib/content-publication': { publishReviewedContent: async document => { parentWrites++; assert.equal(document.contentMarkdown, expectedPublicationText) }, saveDraftPreservingPublication: async () => {} },
+  '@/lib/content-publication': { publishReviewedContent: async document => { parentWrites++; assert.equal(document.contentMarkdown, expectedPublicationText) }, saveDraftPreservingPublication: async () => { if (navigationSaveFailure) throw new Error('Sin conexión') } },
   '@/lib/content-schema': load('lib/content-schema.ts'),
   '@/lib/course-data': { chapters: catalog }, '@/lib/course-structure-store': { loadCourseCatalog: async () => catalog },
   '@/lib/course-titles': load('lib/course-titles.ts'),
@@ -337,7 +349,7 @@ const { default: ContentEditor } = load('components/content-editor.tsx', {
   '@/components/local-draft-notice': { LocalDraftStatus: 'local-status', LocalDraftNotice: 'local-notice' },
   '@/components/markdown-editor': { default: 'markdown-editor' }, '@/lib/markdown-editor-theme': {},
   '@/lib/editor-history': load('lib/editor-history.ts'), '@/components/preview-error-boundary': { default: 'boundary' },
-}, { structuredClone, window: { location: { search: '?from=requests' } }, setTimeout: () => 1, fetch: async () => Response.json({ offset: 2 }) })
+}, { structuredClone, window: { document: { body: {}, addEventListener() {}, removeEventListener() {} }, addEventListener() {}, removeEventListener() {}, location: { search: '?from=requests', assign: href => navigationDestinations.push(href) } }, setTimeout: () => 1, fetch: async () => Response.json({ offset: 2 }) })
 function renderParent(role = 'admin') { parentCursor = 0; const result = ContentEditor({ session: { ...admin, role }, initialChapter: '01', initialSlug: 'normal' }); parentEffects.splice(0).forEach(effect => effect()); return result }
 renderParent(); await settle(); renderParent(); await settle(); tree = renderParent()
 let reviewWindow = find(tree, node => node.type === 'content-review')
@@ -355,6 +367,21 @@ assert.equal(backups, 0, 'A stale review must never start the GitHub backup')
 reviewWindow.props.onClose(); tree = renderParent()
 assert(button(tree, 'Revisar cambios'))
 assert(button(tree, 'Publicar'), 'Direct publication remains an independent action')
+let sharedActions = find(tree, node => node.props?.['aria-label'] === 'Acciones del documento')
+assert(button(sharedActions, 'Guardar Avance'), 'Saving stays available in Reading mode.')
+assert(button(sharedActions, 'Publicar'), 'Admins can publish from the shared toolbar.')
+assert.equal(button(sharedActions, 'Solicitar Revisión'), undefined)
+button(tree, 'Editar').props.onClick(); tree = renderParent()
+assert(button(tree, 'Editar').props['aria-pressed'])
+button(tree, 'Vista dividida').props.onClick(); tree = renderParent()
+assert(button(tree, 'Vista dividida').props['aria-pressed'])
+button(tree, 'Lectura').props.onClick(); tree = renderParent('editor')
+sharedActions = find(tree, node => node.props?.['aria-label'] === 'Acciones del documento')
+assert(button(sharedActions, 'Guardar Avance'))
+assert(button(sharedActions, 'Solicitar Revisión'), 'Collaborators can send for review from Reading mode.')
+assert.equal(button(tree, 'Publicar'), undefined, 'Collaborators do not receive the admin publish action.')
+assert.equal(button(tree, 'Revisar cambios'), undefined)
+tree = renderParent()
 assert.equal(find(tree, node => node.type === 'markdown-editor').props.documentId, editorBefore.props.documentId)
 button(tree, 'Revisar cambios').props.onClick(); tree = renderParent()
 assert(find(tree, node => node.type === 'content-review'))
@@ -381,7 +408,9 @@ assert.equal(backups, 1)
 assert.equal(acknowledgements, 1)
 tree = renderParent()
 assert.equal(find(tree, node => node.type === 'content-review'), undefined, 'Successful publication closes the review')
-tree = renderParent('editor')
+// Successful publication stays busy until redirect; start a fresh collaborator session.
+parentSlots.forEach(slot => slot?.cleanup?.()); parentSlots.length = 0; parentEffects.length = 0
+renderParent('editor'); await settle(); renderParent('editor'); await settle(); tree = renderParent('editor')
 assert.equal(find(tree, node => node.type === 'content-review'), undefined, 'Editors do not receive the approval dialog')
 assert(button(tree, 'Solicitar Revisión'))
 assert.equal(button(tree, 'Publicar'), undefined, 'Editors cannot use direct publication')
@@ -440,5 +469,24 @@ assert.equal(imageEdits, 2)
 assert.equal(undoStops, 4, 'Both URL and image-block insertions remain undoable editor operations.')
 assert(inserted.includes(`<Image src="${uploadedImage}"`))
 assert(!inserted.includes('<Table'))
+tree = renderParent('editor')
+const navigation = find(tree, node => node.type === 'editor-navigation')
+assert(navigation.props.dirty)
+assert.equal(navigation.props.disabled, false)
+navigation.props.onNavigate('/workspace-mc361/content/chapters/02/edit?slug=otro')
+tree = renderParent('editor')
+assert(find(tree, node => node.props?.['aria-modal'] === 'true'), 'Dirty documents ask how to proceed before changing sections.')
+assert.equal(navigationDestinations.length, 0)
+navigationSaveFailure = true
+await button(tree, 'Guardar y continuar').props.onClick()
+tree = renderParent('editor')
+assert.equal(navigationDestinations.length, 0, 'A failed cloud save must never leave the current document.')
+assert(find(tree, node => node.props?.['aria-modal'] === 'true'))
+assert(find(tree, node => node.props?.role === 'alert' && String(node.props.children).includes('No se pudo guardar el borrador')), 'Save failures are visible inside the navigation dialog.')
+navigationSaveFailure = false
+await button(tree, 'Guardar y continuar').props.onClick()
+assert.deepEqual(navigationDestinations, ['/workspace-mc361/content/chapters/02/edit?slug=otro'])
+assert.equal(parentWrites, writesBeforeUpload, 'Navigating can save a draft but cannot publish it.')
+console.log('PASS: unsaved navigation guard, canceled navigation after failed saves and save-before-navigation without publishing.')
 console.log('PASS: image-link toolbar, cancellation, duplicate blocking, URL insertion at cursor, failed retry and undoable image insertion.')
 console.log('PASS: synchronized/independent readonly scrolling, retained diff highlighting, position restoration, equal pane layout, full-width review, direct publication and atomic conflict protection. All writes are isolated test doubles.')

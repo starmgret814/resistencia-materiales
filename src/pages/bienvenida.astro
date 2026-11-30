@@ -13,7 +13,7 @@ const goals = [
 ];
 ---
 
-<Layout title="Bienvenida al curso | Resistencia de Materiales — UNI" description="Presentación y orientación para estudiar Resistencia de Materiales en la plataforma MC361.">
+<Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters, variant: 'welcome' }} title="Bienvenida al curso | Resistencia de Materiales — UNI" description="Presentación y orientación para estudiar Resistencia de Materiales en la plataforma MC361.">
   <TextbookLayout activeSlug={null} variant="welcome" customChapters={liveChapters} client:load>
     <div class="course-welcome">
       <header class="welcome-intro">

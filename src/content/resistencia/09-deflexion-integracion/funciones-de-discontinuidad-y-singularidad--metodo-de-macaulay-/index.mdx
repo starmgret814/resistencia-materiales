@@ -8,10 +8,9 @@ Con cargas puntuales, momentos concentrados o cargas distribuidas parciales, $M(
 Función que vale cero a la izquierda del punto $a$ y toma el valor $(x-a)^{n}$ a partir de él. Se denota $\langle x-a\rangle^{n}$.
 </Definition>
 
-<Formula label="Definición por tramos">
+<Formula number="1" label="Definición por tramos" boxed="true">
 $$
-\footnotesize
-\langle x-a\rangle^{n} =
+ \langle x-a\rangle^{n} =
 \begin{cases}
 (x-a)^{n}, & \text{si } x \geq a \\
 0, & \text{si } x < a
@@ -20,24 +19,24 @@ $$
 </Formula>
 
 - **Significado de $a$:** es el punto donde empieza a actuar la carga. El término vale cero a la izquierda de $a$ y empieza a actuar desde $a$.
-- **Para $n \geq 0$:** $n=0$ es un escalón de valor 1 que empieza en $a$, $n=1$ es una rampa y $n=2$ es una parábola que parte de cero en $a$.
+- **Para $n \geq 0$:** $n=0$ es un <Term definition="Función que vale 0 antes de x = a y salta a un valor constante 1 a partir de x = a.">escalón</Term> de valor 1 que empieza en $a$, $n=1$ es una <Term definition="Función que vale 0 antes de x = a y crece linealmente como (x - a) a partir de x = a.">rampa</Term> y $n=2$ es una parábola que parte de cero en $a$.
 - **Al evaluar en un punto $x$:** se descartan los términos con $x < a$, porque valen $0$.
 
 <Image
   src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792815205/gwbdisiyh418ariovd4z.png"
   alt="Gráficas de la función de Macaulay para n = 0, 1 y 2: escalón, rampa y parábola que comienzan en x = a"
+  number="1"
   caption="Figura 1. Función de Macaulay para n = 0, 1 y 2."
   size="large"
 />
 
 ### Funciones de singularidad (n negativo)
 
-Cuando $n < 0$, las funciones se llaman **funciones de singularidad**: valen cero en todo punto salvo en $x=a$ y representan acciones concentradas.
+Cuando $n < 0$, las funciones se llaman <Term definition="Funciones de Macaulay con exponente negativo que valen cero en todo punto excepto en x = a, usadas para modelar fuerzas y momentos concentrados.">**funciones de singularidad**</Term>: valen cero en todo punto salvo en $x=a$ y representan acciones concentradas.
 
-<Formula label="Fuerza concentrada (n = -1)">
+<Formula number="2" label="Fuerza concentrada (n = -1)" boxed="true">
 $$
-\footnotesize
-w = P\langle x-a\rangle^{-1} =
+ w = P\langle x-a\rangle^{-1} =
 \begin{cases}
 0, & x \neq a \\
 P, & x = a
@@ -45,9 +44,8 @@ P, & x = a
 $$
 </Formula>
 
-<Formula label="Momento concentrado (n = -2)">
+<Formula number="3" label="Momento concentrado (n = -2)" boxed="true">
 $$
-\footnotesize
 w = M_{0}\langle x-a\rangle^{-2} =
 \begin{cases}
 0, & x \neq a \\
@@ -63,6 +61,7 @@ Una carga distribuida $w = \frac{P}{\varepsilon}$ sobre un ancho $\varepsilon$ q
 <Image
   src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1793593921/ujydrjwgfsougmjfsir1.png"
   alt="Carga distribuida w = P/ε sobre un ancho ε que tiende a cero"
+  number="2"
   caption="Figura 2. Carga distribuida que equivale a una fuerza concentrada P."
   size="medium"
 />
@@ -72,15 +71,16 @@ Un par de fuerzas opuestas equivale al momento concentrado $M_{0}$, con $w = \fr
 <Image
   src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1793593841/utqmdgqhvljwjhctqn70.png"
   alt="Par de cargas distribuidas opuestas equivalente a un momento concentrado M0"
+  number="3"
   caption="Figura 3. Par de fuerzas opuestas que equivale a un momento concentrado M0."
   size="medium"
 />
 
 ## Reglas de integración y derivación
 
-<Table title="Reglas para las funciones de Macaulay" width="100%" columnWidths="20%, 55%, 25%">
+<Table align="center" width="800px" columnWidths="22%, 56%, 22%">
 
-| Operación | Regla | Válida para |
+| **Operación** | **Regla** | **Válida para** |
 |:---|:---:|:---:|
 | Integración | $\displaystyle \int \langle x - a \rangle^{n}\,dx = \frac{1}{n+1}\langle x - a \rangle^{n+1}$ | $n \geq 0$ |
 | Integración | $\displaystyle \int \langle x - a \rangle^{n}\,dx = \langle x - a \rangle^{n+1}$ | $n = -1,\ -2$ |
@@ -90,9 +90,16 @@ Un par de fuerzas opuestas equivale al momento concentrado $M_{0}$, con $w = \fr
 
 ## Representación unificada de cargas mediante funciones de singularidad
 
+<Table title="Cargas básicas y sus funciones de singularidad" align="center" width = "100%" tableWidth="900px" columnWidths="20%, 20%, 20%, 20%, 20">
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794100267/rtnxopkqwt17ogjc8ije.jpg" alt="Descripción de la imagen" caption="Figura" />
+| **Nombre de la carga** | **Carga (diagrama)** | **Función de carga** | **Cortante** | **Momento** |
+|:---:|:---:|:---:|:---:|:---:|
+| **Momento concentrado $\mathbf{M_o}$** | ![Viga con momento concentrado M0 aplicado a una distancia a del origen](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795387182/zwvhinoyeew1oibinhga.jpg) | $\begin{array}{c} w = M_0\langle x-a\rangle^{-2} \end{array}$ | $\begin{array}{c} V = M_0\langle x-a\rangle^{-1} \end{array}$ | $\begin{array}{c} M = M_0\langle x-a\rangle^{0} \end{array}$ |
+| **Carga puntual P** | ![Viga con carga puntual P hacia arriba a una distancia a del origen](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795387196/pxkk6kjaxzgmfasscapa.jpg) | $\begin{array}{c} w = P\langle x-a\rangle^{-1} \end{array}$ | $\begin{array}{c} V = P\langle x-a\rangle^{0} \end{array}$ | $\begin{array}{c} M = P\langle x-a\rangle^{1} \end{array}$ |
+| **Carga uniforme $\mathbf{w_0}$** | ![Viga con carga uniforme w0 que empieza a una distancia a del origen](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795387208/xjf2zdnlkthmyyh9rqps.jpg) | $\begin{array}{c} w = w_0\langle x-a\rangle^{0} \end{array}$ | $\begin{array}{c} V = w_0\langle x-a\rangle^{1} \end{array}$ | $\begin{array}{c} M = \dfrac{w_0}{2}\langle x-a\rangle^{2} \end{array}$ |
+| **Carga triangular (rampa de pendiente m)** | ![Viga con carga en rampa de pendiente m que empieza a una distancia a del origen](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795387226/nhejaqcww3a5tn0thwvu.jpg) | $\begin{array}{c} w = m\langle x-a\rangle^{1} \end{array}$ | $\begin{array}{c} V = \dfrac{m}{2}\langle x-a\rangle^{2} \end{array}$ | $\begin{array}{c} M = \dfrac{m}{6}\langle x-a\rangle^{3} \end{array}$ |
 
+</Table>
 
 <Summary title="Resumen">
 - La función de Macaulay $\langle x-a\rangle^{n}$ vale cero para $x<a$ y $(x-a)^{n}$ para $x \geq a$, lo que permite una sola expresión de $M(x)$ para toda la viga.
@@ -100,4 +107,3 @@ Un par de fuerzas opuestas equivale al momento concentrado $M_{0}$, con $w = \fr
 - Para $n=-1$ y $n=-2$ son funciones de singularidad: representan una fuerza concentrada $P$ y un momento concentrado $M_{0}$.
 - Se integra con $\frac{1}{n+1}\langle x-a\rangle^{n+1}$ si $n \geq 0$, y con $\langle x-a\rangle^{n+1}$ si $n=-1,-2$.
 </Summary>
-

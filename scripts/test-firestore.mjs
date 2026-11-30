@@ -111,12 +111,22 @@ try {
   if (concurrent[0].title !== 'Concurrent chapter rename' || concurrent[26].sections.length !== 3) throw new Error('Concurrent transactions lost a course update.');
   await assertSucceeds(getDoc(doc(editor, 'drafts', '27_seccion-concurrente')));
 
+  const aggregate = { payload: JSON.stringify({ visitors: 42 }) };
+  await assertSucceeds(setDoc(doc(admin, 'platformAnalytics', 'test-cache'), aggregate));
+  await assertSucceeds(getDoc(doc(admin, 'platformAnalytics', 'test-cache')));
+  await assertFails(getDoc(doc(editor, 'platformAnalytics', 'test-cache')));
+  await assertFails(getDoc(doc(anonymous, 'platformAnalytics', 'test-cache')));
+  await assertFails(setDoc(doc(editor, 'platformAnalytics', 'test-cache'), aggregate));
+  await assertFails(setDoc(doc(admin, 'platformAnalytics', 'invalid'), { payload: 'x', extra: true }));
+  await assertFails(setDoc(doc(admin, 'platformAnalytics', 'too-large'), { payload: 'x'.repeat(800001) }));
+
   // Keep the exact same authenticated client after revoking permissions.
   await assertSucceeds(updateDoc(doc(admin, 'users', 'editor@example.invalid'), { assignedChapters: [] }));
   await assertFails(updateDoc(doc(editor, 'drafts', '01_topic'), { contentMarkdown: '# Unauthorized' }));
   await assertSucceeds(updateDoc(doc(admin, 'users', 'admin@example.invalid'), { role: 'editor', assignedChapters: [] }));
   await assertFails(deleteDoc(doc(admin, 'users', 'victim@example.invalid')));
   await assertFails(updateDoc(doc(admin, 'users', 'admin@example.invalid'), { role: 'admin' }));
+  await assertFails(getDoc(doc(admin, 'platformAnalytics', 'test-cache')));
   await environment.withSecurityRulesDisabled((context) => deleteDoc(doc(context.firestore(), 'users', 'editor@example.invalid')));
   await assertSucceeds(getDoc(doc(editor, 'users', 'editor@example.invalid'))); // deletion listener
   await assertSucceeds(getDoc(doc(editor, 'course', 'chapters'))); // public catalog remains readable

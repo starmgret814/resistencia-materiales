@@ -12,6 +12,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 El plan se encuentra en `docs/plan-mejoras-plataforma.md`. El usuario quiere discutir qué mejoras se aceptan, ajustan, posponen o descartan antes de implementarlas. La presencia de una idea en el plan no autoriza su implementación. Cuando se acuerde trabajar en un paso, actualizar su decisión y estado; resolver autónomamente los detalles rutinarios dentro del alcance aprobado.
 
+## Novedades en las guías de uso
+
+Cada cambio nuevo debe registrarse en la guía correspondiente según quién lo utilice, además de actualizar sus instrucciones de uso:
+
+- **Cambios para todos o para colaboradores**: registrarlos en la sección «Novedades para colaboradores» de `src/pages/guia-colaboradores.astro`. No incluir en esta guía funciones o detalles exclusivos de administración.
+- **Cambios exclusivos para administradores**: registrarlos en `GUIA_ADMINISTRADORES.md` (visible en `src/pages/workspace-mc361/management/guide.astro`), en su sección de novedades correspondiente.
+
+En ambos casos, añadir las entradas más recientes arriba, con la fecha del cambio, una explicación clara y enlaces a las secciones pertinentes; conservar las entradas anteriores y distinguir las funciones nuevas de las correcciones y de la documentación de funciones que ya existían.
+
 ## Documentación funcional para el docente
 
 Cuando el usuario pida documentación después de una mejora importante, requiere un informe de lo realizado en esa jornada o etapa para presentarlo a un profesor sin conocimientos de programación.

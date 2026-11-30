@@ -1,5 +1,9 @@
 import type { ComponentProps, ComponentPropsWithoutRef, ReactNode } from 'react'
-import { createContext, memo, useContext } from 'react'
+import { createContext, memo, useContext, useEffect, useId, useRef, useState } from 'react'
+import { Maximize2, MoreHorizontal, Download, ExternalLink, Link2 } from 'lucide-react'
+import { downloadTableImage, downloadTablePdf, openTableDocument } from '@/lib/table-tools'
+import { createPortal } from 'react-dom'
+import { useModalFocus } from '@/lib/use-modal-focus'
 import ReactMarkdown from 'react-markdown'
 import remarkDirective from 'remark-directive'
 import remarkNumberHeadings from '@/lib/remark-number-headings'
@@ -8,11 +12,11 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { visit } from 'unist-util-visit'
-import { Image, ImageGrid, Definition, Formula, Example, Problem, Solution, Summary, Table, Term } from '@/components/mdx-components'
+import { Image, ImageGrid, Definition, Formula, Example, Problem, Solution, Summary, Term } from '@/components/mdx-components'
 import type { CourseDocument } from '@/lib/content-schema'
 import { Tool } from '@/components/interactive-tools'
 
-type TableOptions = { title?: string; align?: 'left' | 'center' | 'right'; minWidth?: string; columnWidths?: string[]; imageWidth?: string; imageHeight?: string }
+type TableOptions = { title?: string; align?: 'left' | 'center' | 'right'; tableWidth?: string; minWidth?: string; columnWidths?: string[]; imageWidth?: string; imageHeight?: string }
 const TableContext = createContext<TableOptions>({})
 const TableCellContext = createContext(false)
 
@@ -34,20 +38,132 @@ function tableLength(value: string): string | undefined {
 }
 
 function MarkdownTable({ children }: { children?: ReactNode }) {
-  const { title, align, minWidth, columnWidths } = useContext(TableContext)
-  return <div role="region" aria-label={title || 'Tabla de contenido'} tabIndex={0} className="course-table-scroll my-6 max-w-full overflow-x-auto rounded-lg border border-[#e3caca] dark:border-[#382022] bg-white dark:bg-[#1a0f10] shadow-sm" style={{ width: '100%', marginInline: 'auto' }}>
-    <table aria-label={title} style={{ width: '100%', minWidth, textAlign: align || 'left', tableLayout: columnWidths?.length ? 'fixed' : undefined }}>
+  const { title, align, tableWidth, minWidth, columnWidths } = useContext(TableContext)
+  const [open, setOpen] = useState(false)
+  const [zoom, setZoom] = useState(1)
+  const [naturalWidth, setNaturalWidth] = useState(1)
+  const [fit, setFit] = useState(false)
+  const [status, setStatus] = useState('')
+  useEffect(() => {
+    if (!status) return
+    const timeout = window.setTimeout(() => setStatus(''), 5000)
+    return () => window.clearTimeout(timeout)
+  }, [status])
+  const [busy, setBusy] = useState(false)
+  const [stickyHead, setStickyHead] = useState(false)
+  const [stickyColumn, setStickyColumn] = useState(false)
+  const [overflow, setOverflow] = useState(false)
+  const tableId = `tabla-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`
+  const label = title || 'Tabla de contenido'
+  const original = useRef<HTMLDivElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (menu.current?.open && event.target instanceof Node && !menu.current.contains(event.target)) menu.current.open = false
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [])
+  useModalFocus(open, dialog, () => setOpen(false))
+  useEffect(() => {
+    const region = original.current
+    if (!region) return
+    const measure = () => setOverflow(region.scrollWidth > region.clientWidth + 2)
+    const observer = new ResizeObserver(measure)
+    observer.observe(region)
+    if (region.firstElementChild) observer.observe(region.firstElementChild)
+    measure()
+    return () => observer.disconnect()
+  }, [children])
+  useEffect(() => {
+    if (!open || !fit || !canvas.current) return
+    const region = canvas.current
+    const resize = () => setZoom(Math.min(3, Math.max(.1, (region.clientWidth - 48) / naturalWidth)))
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(region)
+    return () => observer.disconnect()
+  }, [open, fit, naturalWidth])
+  const table = (expanded = false) => <table aria-label={title} style={{ width: expanded ? naturalWidth : tableWidth || '100%', marginInline: 'auto', minWidth: expanded ? naturalWidth : tableWidth ? (tableWidth.endsWith('%') ? undefined : tableWidth) : minWidth, textAlign: align || 'left', tableLayout: tableWidth || columnWidths?.length ? 'fixed' : undefined }}>
       {columnWidths?.length ? <colgroup>{columnWidths.map((value, index) => <col key={index} style={{ width: tableLength(value) }} />)}</colgroup> : null}
       {children}
     </table>
-  </div>
+  const changeZoom = (value: number) => { setFit(false); setZoom(Math.min(3, Math.max(.1, value))) }
+  const run = (action: (element: HTMLTableElement) => void | Promise<void>) => {
+    const element = original.current?.querySelector('table')
+    if (!element) return
+    setStatus('')
+    try {
+      const result = action(element)
+      if (result instanceof Promise) {
+        setBusy(true)
+        void result.catch(error => setStatus(error instanceof Error ? error.message : 'No se pudo completar la acción. Prueba guardar como PDF.')).finally(() => setBusy(false))
+      }
+    } catch (error) { setStatus(error instanceof Error ? error.message : 'No se pudo completar la acción.') }
+  }
+  const actions = <>
+    <button type="button" disabled={busy} onClick={() => run(async element => { await downloadTablePdf(element, label); setStatus('PDF descargado.') })}><Download size={15} />{busy ? 'Preparando descarga…' : 'Descargar PDF'}</button>
+    <button type="button" disabled={busy} onClick={() => run(async element => { await downloadTableImage(element, label); setStatus('Imagen descargada.') })}>{busy ? 'Preparando imagen…' : 'Descargar PNG'}</button>
+    <button type="button" onClick={() => run(element => openTableDocument(element, label))}><ExternalLink size={15} />Abrir por separado</button>
+    <button type="button" onClick={() => run(async () => {
+      const url = new URL(window.location.href)
+      url.hash = tableId
+      await navigator.clipboard.writeText(url.href)
+      setStatus('Enlace copiado.')
+    })}><Link2 size={15} />Copiar enlace</button>
+  </>
+  return <>
+    <div id={tableId} className="course-table-shell" style={{ width: '100%' }}>
+    <div className="course-table-card-header">
+    <p className="course-table-title">{label}</p>
+    <div className="course-table-actions"><button className="course-table-expand" type="button" aria-label="Ampliar tabla" title="Ampliar tabla" onClick={() => {
+      const element = original.current?.querySelector('table')
+      setNaturalWidth(Math.max(1, element?.scrollWidth || 0, element?.getBoundingClientRect().width || 0))
+      setZoom(1); setFit(false); setOpen(true)
+    }}><Maximize2 size={17} aria-hidden="true" /></button><details ref={menu} className="course-table-menu" onKeyDown={event => {
+      if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus() }
+    }}><summary aria-label="Más opciones de la tabla" title="Más opciones de la tabla"><MoreHorizontal size={19} aria-hidden="true" /></summary><div onClick={event => {
+      if ((event.target as Element).closest('button') && menu.current) menu.current.open = false
+    }}>{actions}</div></details></div>
+    </div>
+    <div ref={original} role="region" aria-label={title || 'Tabla de contenido'} tabIndex={0} className="course-table-scroll max-w-full overflow-x-auto" style={{ width: '100%' }}>{table()}</div>
+    </div>
+    {!open && status && createPortal(<div role="status" className="course-table-toast">{status}</div>, document.body)}
+    {overflow && <p className="course-table-scroll-hint">↔ Hay más columnas: desliza la tabla o pulsa Ampliar tabla.</p>}
+    {open && createPortal(<div className="course-table-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false) }}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label={`Tabla ampliada: ${title || 'Tabla de contenido'}`} tabIndex={-1} className="course-table-viewer">
+        <div className="course-table-viewer-toolbar">
+          <strong>{title || 'Tabla de contenido'}</strong>
+          <div className="course-table-viewer-controls">
+            <button type="button" aria-label="Alejar tabla" disabled={zoom <= .1} onClick={() => changeZoom(zoom - .1)}>−</button>
+            <output aria-live="polite">{Math.round(zoom * 100)} %</output>
+            <button type="button" aria-label="Acercar tabla" disabled={zoom >= 3} onClick={() => changeZoom(zoom + .1)}>+</button>
+            <button type="button" aria-pressed={fit} onClick={() => setFit(true)}>Ajustar al ancho</button>
+            <button type="button" aria-pressed={!fit && zoom === 1} onClick={() => changeZoom(1)}>Tamaño original (100 %)</button>
+            <button type="button" data-modal-autofocus onClick={() => setOpen(false)}>Cerrar</button>
+          </div>
+        </div>
+        <div className="course-table-secondary">{actions}<div className="course-table-toggles" role="group" aria-label="Referencias fijas al desplazar">
+          <button type="button" role="switch" aria-checked={stickyHead} className="course-table-toggle" onClick={() => setStickyHead(value => !value)}><span className="course-table-toggle-track" aria-hidden="true"><span /></span>Cabecera fija</button>
+          <button type="button" role="switch" aria-checked={stickyColumn} className="course-table-toggle" onClick={() => setStickyColumn(value => !value)}><span className="course-table-toggle-track" aria-hidden="true"><span /></span>Primera columna fija</button>
+        </div></div>
+        <p className="course-table-viewer-help">{fit ? 'Ajuste al ancho disponible (máximo 300 %).' : 'Tamaño original = 100 %. Usa el zoom para leer los detalles.'} Desplázate para recorrer la tabla. Escape para cerrar.</p>
+        {status && <div role="status" className="course-table-toast">{status}</div>}
+        <div ref={canvas} className="course-table-viewer-canvas" tabIndex={0} role="region" aria-label="Contenido de la tabla ampliada">
+          <div className="course-table-viewer-stage"><article className="mdx-content course-reading-defaults" data-sticky-head={stickyHead} data-sticky-column={stickyColumn} style={{ width: naturalWidth, zoom }}>{table(true)}</article></div>
+        </div>
+      </div>
+    </div>, document.body)}
+  </>
 }
 
 function MarkdownCell({ header, children, style, align: columnAlign }: ComponentPropsWithoutRef<'td'> & { header?: boolean }) {
   const { align } = useContext(TableContext)
   const Tag = header ? 'th' : 'td'
   const cellAlign = columnAlign === 'left' || columnAlign === 'center' || columnAlign === 'right' ? columnAlign : undefined
-  return <Tag scope={header ? 'col' : undefined} style={{ ...style, textAlign: style?.textAlign || cellAlign || align || 'left', overflowWrap: 'anywhere', verticalAlign: 'middle' }}><TableCellContext.Provider value={true}>{children}</TableCellContext.Provider></Tag>
+  return <Tag scope={header ? 'col' : undefined} style={{ ...style, textAlign: style?.textAlign || cellAlign || align || 'left', overflowWrap: 'break-word', wordBreak: 'normal', verticalAlign: 'middle' }}><TableCellContext.Provider value={true}>{children}</TableCellContext.Provider></Tag>
 }
 
 function MarkdownImage({ inline = false, ...props }: ComponentProps<typeof Image> & { inline?: boolean }) {
@@ -124,6 +240,7 @@ function remarkCourseDirectives({ chapterNumber, problemOffset = 0 }: { chapterN
         'data-course-question': node.attributes?.question || '',
         'data-course-column-widths': node.attributes?.columnWidths || '',
         'data-course-table-min-width': node.attributes?.minWidth || '',
+        'data-course-table-width': node.attributes?.tableWidth || '',
         'data-course-table-image-width': node.attributes?.imageWidth || '',
         'data-course-table-image-height': node.attributes?.imageHeight || '',
         'data-course-columns': node.attributes?.columns || '',
@@ -167,6 +284,7 @@ function CourseDirective({
   src,
   alt,
   caption,
+  tableWidth,
   width,
   height,
   size,
@@ -193,6 +311,7 @@ function CourseDirective({
   columns?: string;
   columnWidths?: string;
   minWidth?: string;
+  tableWidth?: string;
   tableImageWidth?: string;
   tableImageHeight?: string;
   position?: string;
@@ -249,16 +368,17 @@ function CourseDirective({
   }
   if (kind === 'table') {
     const options: TableOptions = {
-      title,
-      align: align === 'left' || align === 'right' ? align : 'center',
-      minWidth: minWidth ? tableLength(minWidth) : undefined,
-      imageWidth: tableImageWidth ? tableLength(tableImageWidth) : undefined,
-      imageHeight: tableImageHeight ? tableLength(tableImageHeight) : undefined,
-      columnWidths: columnWidths ? columnWidths.split(',').map(value => value.trim()) : undefined,
+        title,
+        align: align === 'left' || align === 'right' ? align : 'center',
+        tableWidth: tableWidth ? tableLength(tableWidth) : undefined,
+        minWidth: minWidth ? tableLength(minWidth) : undefined,
+        imageWidth: tableImageWidth ? tableLength(tableImageWidth) : undefined,
+        imageHeight: tableImageHeight ? tableLength(tableImageHeight) : undefined,
+        columnWidths: columnWidths ? columnWidths.split(',').map(value => value.trim()) : undefined,
     }
     return <TableContext.Provider value={options}>
       <div className="course-table-block min-w-0 max-w-full" style={{ width: width ? tableLength(width) : '100%', marginLeft: position === 'left' ? 0 : 'auto', marginRight: position === 'right' ? 0 : 'auto' }}>
-        <Table title={title}>{children}</Table>
+        {children}
       </div>
     </TableContext.Provider>
   }
@@ -285,7 +405,8 @@ function DirectiveDiv(props: ComponentPropsWithoutRef<'div'> & { node?: unknown 
   const width = String(rest['data-course-width' as keyof typeof rest] || '')
   const height = String(rest['data-course-height' as keyof typeof rest] || '')
   const size = String(rest['data-course-size' as keyof typeof rest] || '')
-  const align = String(rest['data-course-align' as keyof typeof rest] || '')
+  const align = String(rest['data-course-align' as keyof typeof rest] || '');
+  const tableWidth = String(rest['data-course-table-width' as keyof typeof rest] || '');
   return (
     <CourseDirective
       kind={kind}
@@ -318,6 +439,7 @@ function DirectiveDiv(props: ComponentPropsWithoutRef<'div'> & { node?: unknown 
       height={height}
       size={size}
       align={align}
+      tableWidth={tableWidth}
     >
       {children}
     </CourseDirective>

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { DiffEditor, type MonacoDiffEditor } from '@monaco-editor/react'
-import { ArrowLeft, CheckCircle2, Columns2, FileDiff, Loader2, RefreshCw } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Columns2, Eye, FileDiff, Loader2, RefreshCw } from 'lucide-react'
+import CoursePreviewFrame from '@/components/course-preview-frame'
 import type { CourseDocument } from '@/lib/content-schema'
 import { reviewHasChanges, type ContentReviewBaseline } from '@/lib/content-review'
 import { loadContentReview } from '@/lib/content-review-client'
@@ -28,7 +29,7 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
   const [error, setError] = useState('')
   const [publishing, setPublishing] = useState(false)
   const [retry, setRetry] = useState(0)
-  const [view, setView] = useState<'changes' | 'page'>('page')
+  const [view, setView] = useState<'changes' | 'page' | 'reading'>('reading')
   const [wide, setWide] = useState(false)
   const [wrap, setWrap] = useState(true)
   const [syncScroll, setSyncScroll] = useState(true)
@@ -148,17 +149,18 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
     editor.onDidDispose(() => { updates.dispose(); if (diffEditor.current === editor) diffEditor.current = null })
   }
 
-  return <section ref={region} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} tabIndex={-1} className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#fbf7f4] text-[#3b2022]">
-      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[#e3caca] bg-white px-4 py-3 sm:px-6">
+  return <section ref={region} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} tabIndex={-1} className="content-review flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#fbf7f4] text-[#3b2022]">
+      <header className="content-review-header flex shrink-0 items-start justify-between gap-3 border-b border-[#e3caca] bg-white px-4 py-3 sm:px-6">
         <div className="min-w-0"><h1 id={`${id}-title`} className="text-lg font-bold">Revisar cambios</h1><p id={`${id}-description`} className="mt-1 break-words text-sm text-[#765e5e]">Capítulo {candidate.chapterId} · {candidate.title}</p></div>
         <button type="button" disabled={publishing} onClick={onClose} className={workspaceButtonClass()}><ArrowLeft className="size-4" aria-hidden="true" />Volver al editor</button>
       </header>
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#e3caca] px-4 py-3 sm:px-6">
+      <div className="content-review-toolbar flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#e3caca] px-4 py-3 sm:px-6">
         <div role="group" aria-label="Forma de comparar" className="flex flex-wrap gap-2">
+          <button type="button" disabled={publishing} aria-pressed={view === 'reading'} onClick={() => setView('reading')} className={`${workspaceButtonClass()} aria-pressed:bg-[#f1dddd]`}><Eye className="size-4" aria-hidden="true" />Leer propuesta</button>
           <button type="button" disabled={publishing} aria-pressed={view === 'changes'} onClick={() => setView('changes')} className={`${workspaceButtonClass()} aria-pressed:bg-[#f1dddd]`}><FileDiff className="size-4" aria-hidden="true" />Cambios resaltados</button>
           <button type="button" disabled={publishing} aria-pressed={view === 'page'} onClick={() => setView('page')} className={`${workspaceButtonClass()} aria-pressed:bg-[#f1dddd]`}><Columns2 className="size-4" aria-hidden="true" />Vista de la página</button>
           {view === 'changes' && <WorkspaceSwitch label="Ajustar líneas" checked={wrap} disabled={publishing} onCheckedChange={setWrap} />}
-          {wide && <WorkspaceSwitch label="Sincronizar desplazamiento" checked={syncScroll} disabled={publishing} onCheckedChange={changeScrollMode} />}
+          {wide && view !== 'reading' && <WorkspaceSwitch label="Sincronizar desplazamiento" checked={syncScroll} disabled={publishing} onCheckedChange={changeScrollMode} />}
         </div>
         <div className="flex flex-wrap items-center gap-3"><span className="text-sm font-semibold" role="status">{loading ? 'Consultando publicación…' : kind}</span><button type="button" disabled={loading || publishing} onClick={() => setRetry(value => value + 1)} className={workspaceButtonClass()}><RefreshCw className="size-4" aria-hidden="true" />Actualizar comparación</button></div>
       </div>
@@ -184,13 +186,13 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
                 {(['original', 'modified'] as const).map(side => <ReviewSourcePane key={`${baseline.revision}-${side}`} side={side} value={side === 'original' ? baseline.published?.contentMarkdown || '' : candidate.contentMarkdown} path={`inmemory://mc361/review/${encodeURIComponent(id)}/independent-${side}.md`} changes={lineChanges} wrap={wrap} position={positions.current[side]} onScroll={position => { positions.current[side] = position; lastScrolled.current = side }} />)}
               </div>}
             </div>
-          </div> : <div className="grid min-h-[24rem] flex-1 items-stretch gap-4 overflow-visible px-3 pb-5 lg:grid-cols-2 lg:overflow-hidden sm:px-6">
-            <ReviewPage title="Publicado · antes" document={baseline.published} baseline={baseline} attempt={previewAttempt} onRetry={() => setPreviewAttempt(value => value + 1)} scrollRef={publishedPage} onScroll={() => handlePageScroll('original')} />
+          </div> : <div className={`grid min-h-[24rem] flex-1 items-stretch gap-4 overflow-visible px-3 pb-5 lg:overflow-hidden sm:px-6 ${view === 'page' ? 'lg:grid-cols-2' : ''}`}>
+            {view === 'page' && <ReviewPage title="Publicado · antes" document={baseline.published} baseline={baseline} attempt={previewAttempt} onRetry={() => setPreviewAttempt(value => value + 1)} scrollRef={publishedPage} onScroll={() => handlePageScroll('original')} />}
             <ReviewPage title="Propuesta · después" document={candidate} baseline={baseline} attempt={previewAttempt} onRetry={() => setPreviewAttempt(value => value + 1)} scrollRef={proposedPage} onScroll={() => handlePageScroll('modified')} />
           </div>}
         </>}
       </div>
-      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#e3caca] bg-white px-4 py-3 sm:px-6">
+      <footer className="content-review-footer flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#e3caca] bg-white px-4 py-3 sm:px-6">
         <p className="max-w-2xl text-xs leading-5 text-[#765e5e]">Revisar no guarda ni publica. Si el borrador o la publicación cambian, actualiza la comparación antes de aprobar.</p>
         <button type="button" disabled={!baseline || loading || publishing || needsRefresh || !candidate.contentMarkdown.trim()} onClick={() => void confirm()} className={workspaceButtonClass('success')}><CheckCircle2 className="size-4" aria-hidden="true" />{publishing ? 'Publicando…' : 'Aprobar y publicar'}</button>
       </footer>
@@ -200,7 +202,7 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
 function ReviewPage({ title, document, baseline, attempt, onRetry, scrollRef, onScroll }: { title: string; document: CourseDocument | null; baseline: ContentReviewBaseline; attempt: number; onRetry: () => void; scrollRef: RefObject<HTMLDivElement>; onScroll: () => void }) {
   return <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-[#dcc3c3] bg-[#FCF9F7]">
     <h3 className="border-b border-[#e3caca] bg-[#f8efed] px-4 py-3 text-sm font-semibold">{title}</h3>
-    {!document ? <p className="p-6 text-sm text-[#765e5e]">Esta sección todavía no tenía contenido publicado.</p> : <div ref={scrollRef} className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#FCF9F7] p-4 sm:p-6" onScroll={onScroll} onClickCapture={event => {
+    {!document ? <p className="p-6 text-sm text-[#765e5e]">Esta sección todavía no tenía contenido publicado.</p> : <div ref={scrollRef} className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#fbf7f4]" onScroll={onScroll} onClickCapture={event => {
       // Hash links stay inside their own pane rather than jumping to the other copy.
       const link = (event.target as HTMLElement).closest('a')
       const href = link?.getAttribute('href')
@@ -209,7 +211,7 @@ function ReviewPage({ title, document, baseline, attempt, onRetry, scrollRef, on
       const target = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[id]')).find(element => `#${element.id}` === href)
       target?.scrollIntoView({ block: 'nearest' })
     }}>
-      <ContentProvider slug={baseline.fullSlug}><PreviewErrorBoundary key={attempt} resetKey={document.contentMarkdown} onRetry={onRetry}><Suspense fallback={<p role="status" className="text-sm">Preparando vista de la página…</p>}><ContentRenderer document={document} headingPrefix={baseline.headingPrefix} problemOffset={baseline.problemOffset} /></Suspense></PreviewErrorBoundary></ContentProvider>
+      <CoursePreviewFrame><ContentProvider slug={baseline.fullSlug}><PreviewErrorBoundary key={attempt} resetKey={document.contentMarkdown} onRetry={onRetry}><Suspense fallback={<p role="status" className="text-sm">Preparando vista de la página…</p>}><ContentRenderer document={document} headingPrefix={baseline.headingPrefix} problemOffset={baseline.problemOffset} /></Suspense></PreviewErrorBoundary></ContentProvider></CoursePreviewFrame>
     </div>}
   </section>
 }

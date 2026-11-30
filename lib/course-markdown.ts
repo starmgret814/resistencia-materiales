@@ -95,7 +95,7 @@ export function normalizeLegacyMdx(markdown: string): string {
 
   normalized = normalized.replace(/<Table([^>]*)>\s*([\s\S]*?)\s*<\/Table>/gi, (_match, attrs, body) => {
     const title = attribute(attrs, 'title') || attribute(attrs, 'caption')
-    const options = { title, align: attribute(attrs, 'align'), width: attribute(attrs, 'width'), columnWidths: attribute(attrs, 'columnWidths'), position: attribute(attrs, 'position'), imageWidth: attribute(attrs, 'imageWidth'), imageHeight: attribute(attrs, 'imageHeight'), minWidth: attribute(attrs, 'minWidth') }
+    const options = { title, align: attribute(attrs, 'align'), width: attribute(attrs, 'width'), tableWidth: attribute(attrs, 'tableWidth'), columnWidths: attribute(attrs, 'columnWidths'), position: attribute(attrs, 'position'), imageWidth: attribute(attrs, 'imageWidth'), imageHeight: attribute(attrs, 'imageHeight'), minWidth: attribute(attrs, 'minWidth') }
     const properties = Object.entries(options).filter(([, value]) => value).map(([key, value]) => `${key}="${value.replace(/"/g, '&quot;')}"`).join(' ')
     return `\n\n::::table{${properties}}\n\n${body.trim()}\n\n::::\n\n`
   })

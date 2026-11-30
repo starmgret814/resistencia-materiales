@@ -21,7 +21,7 @@ export function reviewSourceOptions(wrap: boolean) {
   return {
     readOnly: true, automaticLayout: true,
     wordWrap, wordWrapOverride1: wordWrap, wordWrapOverride2: wordWrap,
-    minimap: { enabled: false }, fontSize: 14, lineHeight: 24,
+    minimap: { enabled: false }, fontSize: 18, lineHeight: 30,
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
     scrollBeyondLastLine: false,
     scrollbar: { horizontal: 'auto' as const, vertical: 'auto' as const },

@@ -24,7 +24,8 @@ const isolatedViteCache = {
 
 export default defineConfig({
   output: 'server',
-  adapter: vercel(),
+  // Cold analytics syncs read several providers; ordinary requests still finish normally.
+  adapter: vercel({ maxDuration: 60 }),
   integrations: [react(), mdx(), isolatedViteCache],
   markdown: {
     remarkPlugins: [remarkGfm, remarkMath],

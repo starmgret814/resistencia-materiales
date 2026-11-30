@@ -2,18 +2,23 @@
 import { ViewTransitions } from 'astro:transitions';
 import 'katex/dist/katex.min.css';
 import '../styles/globals.css';
+import '../styles/editor.css';
+import '../styles/focus.css';
+import CourseNavigation, { type CourseNavigationProps } from '@/components/course-navigation';
+import AnalyticsConsent from '@/src/components/AnalyticsConsent.astro';
 
 interface Props {
   title: string;
   description?: string;
+  courseNavigation?: CourseNavigationProps;
 }
 
-const { title, description } = Astro.props;
+const { title, description, courseNavigation } = Astro.props;
 const workspace = Astro.url.pathname === '/workspace-mc361' || Astro.url.pathname.startsWith('/workspace-mc361/');
 ---
 
 <!doctype html>
-<html lang="es" class:list={['scroll-smooth', 'light']}>
+<html lang="es" class:list={['scroll-smooth', 'light']} transition:animate={courseNavigation ? 'none' : 'fade'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -114,6 +119,8 @@ const workspace = Astro.url.pathname === '/workspace-mc361' || Astro.url.pathnam
       document.addEventListener('astro:after-swap', finishNavProgress);
       document.addEventListener('astro:page-load', finishNavProgress);
     </script>
+    {courseNavigation && <CourseNavigation {...courseNavigation} client:load transition:persist="course-navigation" />}
     <slot />
+    {!workspace && <AnalyticsConsent />}
   </body>
 </html>

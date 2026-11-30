@@ -19,3 +19,6 @@ out/
 # Local Firebase emulator diagnostics
 firebase-debug.log
 firestore-debug.log
+
+# Local validation, screenshots and portable test runtimes
+.tmp/

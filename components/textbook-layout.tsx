@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils'
 import { chapters, type Chapter } from '@/lib/course-data'
 import CourseSearch from '@/components/course-search'
 import { useModalFocus } from '@/lib/use-modal-focus'
-import { defaultReadingPreferences, parseReadingPreferences, readingPreferenceStyle, READING_PREFERENCES_KEY, type ReadingPreferences } from '@/lib/reading-preferences'
+import { defaultReadingPreferences, readSavedReadingPreferences, readingPreferenceStyle, READING_PREFERENCES_KEY, type ReadingPreferences } from '@/lib/reading-preferences'
 
 // ─── Logo ──────────────────────────────────────────────────────────────
 function LogoMark() {
@@ -94,13 +94,11 @@ function Header({ onMenu, onSearch, menuOpen }: { onMenu: () => void; onSearch: 
 }
 
 // ─── Sidebar ───────────────────────────────────────────────────────────
-function Sidebar({
+export function Sidebar({
   open,
   onClose,
   activeSlug,
   customChapters,
-  navigatingSlug,
-  onNavigate,
   examsActive,
   homeActive,
   welcomeActive,
@@ -110,8 +108,6 @@ function Sidebar({
   onClose: () => void
   activeSlug: string | null
   customChapters?: Chapter[]
-  navigatingSlug?: string | null
-  onNavigate?: (slug: string) => void
   examsActive: boolean
   homeActive: boolean
   welcomeActive: boolean
@@ -142,7 +138,17 @@ function Sidebar({
   }, [activeSlug, customChapters])
   useEffect(() => {
     if (mobile && !open) return
-    asideRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+    // Scroll only the menu: scrollIntoView also moves the document during navigation.
+    const menu = asideRef.current?.querySelector<HTMLElement>('.course-sidebar-scroll')
+    const selected = menu?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!menu || !selected || selected.closest('[hidden]')) return
+    const menuBounds = menu.getBoundingClientRect()
+    const selectedBounds = selected.getBoundingClientRect()
+    // Keep comfortable context around the selection instead of exposing only its edge.
+    const margin = menu.clientHeight * 0.2
+    if (selectedBounds.top < menuBounds.top + margin || selectedBounds.bottom > menuBounds.top + menu.clientHeight - margin) {
+      menu.scrollTop += selectedBounds.top - menuBounds.top - (menu.clientHeight - selectedBounds.height) / 2
+    }
   }, [expanded, mobile, open, activeSlug])
 
   /** Total section count for the subtitle. */
@@ -181,7 +187,6 @@ function Sidebar({
                 <div id={`chapter-${chapter.number}`} hidden={!isExpanded} className="ml-8 border-l border-[#e5c6c4] dark:border-[#3d2224] pb-1 pl-3">
                   {chapter.sections.map((section) => {
                     const isActive = section.slug === activeSlug
-                    const isNavigating = navigatingSlug === section.slug
                     const href = section.slug ? `/curso/${section.slug}` : '#'
                     return (
                       <a
@@ -196,9 +201,6 @@ function Sidebar({
                             e.preventDefault()
                             return
                           }
-                          if (section.slug !== activeSlug && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
-                            onNavigate?.(section.slug)
-                          }
                           onClose()
                         }}
                         className={cn(
@@ -210,11 +212,7 @@ function Sidebar({
                               : 'cursor-default text-[#b8a0a0] dark:text-[#684f50]'
                         )}
                       >
-                        {isNavigating ? (
-                          <span className="inline-block animate-spin size-2.5 mr-1.5 border-2 border-[#8B0000] dark:border-[#fca5a5] border-t-transparent rounded-full align-middle" />
-                        ) : (
-                          <span className="mr-1.5 text-[10px] text-[#b28a8a] dark:text-[#9c7878]">{section.id}</span>
-                        )}
+                        <span className="mr-1.5 text-[10px] text-[#b28a8a] dark:text-[#9c7878]">{section.id}</span>
                         <span className="min-w-0 break-words">{section.title}</span>
                       </a>
                     )
@@ -367,7 +365,7 @@ export default function TextbookLayout({
   useEffect(() => {
     try {
       const saved = localStorage.getItem(READING_PREFERENCES_KEY)
-      if (saved) setReadingPreferences(parseReadingPreferences(JSON.parse(saved)))
+      if (saved) setReadingPreferences(readSavedReadingPreferences(JSON.parse(saved)))
     } catch {}
     setPreferencesLoaded(true)
   }, [])
@@ -376,6 +374,7 @@ export default function TextbookLayout({
     try { localStorage.setItem(READING_PREFERENCES_KEY, JSON.stringify(readingPreferences)) } catch {}
   }, [preferencesLoaded, readingPreferences])
   useEffect(() => {
+    document.dispatchEvent(new CustomEvent('course:focus-mode', { detail: focusMode }))
     if (!focusMode) return
     setSidebarOpen(false)
     const exit = (event: KeyboardEvent) => { if (event.key === 'Escape') setFocusMode(false) }
@@ -386,12 +385,16 @@ export default function TextbookLayout({
   useEffect(() => {
     setNavigatingSlug(null)
   }, [activeSlug])
-
   useEffect(() => {
     if (!navigatingSlug) return
     const timeout = window.setTimeout(() => setNavigatingSlug(null), 8000)
     return () => window.clearTimeout(timeout)
   }, [navigatingSlug])
+  useEffect(() => {
+    const sync = (event: Event) => setSidebarOpen((event as CustomEvent<boolean>).detail)
+    document.addEventListener('course:menu-state', sync)
+    return () => document.removeEventListener('course:menu-state', sync)
+  }, [])
   useEffect(() => {
     const closeMenuForSearch = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') setSidebarOpen(false)
@@ -407,28 +410,17 @@ export default function TextbookLayout({
   return (
     <div className={cn('textbook-shell min-h-screen bg-[#fbf7f4] dark:bg-[#140b0c] text-[#3b2022] dark:text-[#f3e6e4] transition-colors duration-200', variant === 'course' && 'reading-preferences-active', focusMode && 'reading-focus-mode')} style={variant === 'course' ? readingPreferenceStyle(readingPreferences) : undefined}>
       <a href="#main-content" className="skip-to-content">Saltar al contenido</a>
-      <Header menuOpen={sidebarOpen} onMenu={() => setSidebarOpen(true)} onSearch={() => {
+      <Header menuOpen={sidebarOpen} onMenu={() => document.dispatchEvent(new Event('course:open-menu'))} onSearch={() => {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
       }} />
       <CourseSearch courseChapters={courseChapters} />
       {variant === 'course' && activeSlug && <ReadingPosition key={activeSlug} />}
       <div className="mx-auto flex max-w-[1600px]">
-        {!focusMode && <Sidebar
-          open={sidebarOpen} 
-          onClose={() => setSidebarOpen(false)} 
-          activeSlug={activeSlug} 
-          customChapters={customChapters}
-          navigatingSlug={navigatingSlug}
-          onNavigate={setNavigatingSlug}
-          examsActive={variant === 'archive' || variant === 'exam'}
-          homeActive={variant === 'home'}
-          welcomeActive={variant === 'welcome'}
-          aboutActive={variant === 'about'}
-        />}
+        {!focusMode && <div aria-hidden="true" className="hidden w-[292px] shrink-0 lg:block" />}
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
           <div className="flex justify-center">
             {/* ─── Content area ─── */}
-            <article className={cn('textbook-reading-column mx-auto w-full min-w-0 px-5 pb-20 pt-8 sm:px-8 sm:pt-12 lg:px-10', variant === 'archive' ? 'max-w-[1100px]' : 'max-w-[840px]')}>
+            <article className={cn('textbook-reading-column mx-auto w-full min-w-0 px-5 pb-20 pt-8 sm:px-8 sm:pt-12 lg:px-10', variant === 'archive' ? 'max-w-[1100px]' : 'max-w-[940px]')}>
               {/* Breadcrumb */}
               {chapterNumber && chapterTitle && (
                 <div className="chapter-context mb-7">

@@ -228,7 +228,7 @@ export function Image({
         />
         <span className="course-figure-zoom-hint" aria-hidden="true"><ZoomIn className="size-4" />Ampliar</span>
       </button>
-      {(caption || number) && <figcaption className="mt-2 text-center text-xs text-[#765e5e] dark:text-[#bca4a3]">{number && <><a className="course-reference" href={`#${anchor}`}>Figura {number}</a>{caption ? '. ' : ''}</>}{caption}</figcaption>}
+      {(caption || number) && <figcaption className="course-figure-caption">{number && <><a className="course-reference" href={`#${anchor}`}>Figura {number}</a>{caption ? '. ' : ''}</>}{caption}</figcaption>}
       {expanded && createPortal(<div className="course-lightbox" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setExpanded(false) }}>
         <div ref={dialog} role="dialog" aria-modal="true" aria-label={`Vista ampliada: ${alt}`} tabIndex={-1} className="course-lightbox-dialog">
           <div className="course-lightbox-toolbar font-sans">

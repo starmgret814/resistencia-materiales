@@ -161,6 +161,10 @@ El cierre de desarrollo no sustituye esta aceptación visual. Cualquier defecto 
 
 **Objetivo:** facilitar sesiones de estudio prolongadas y adaptar la lectura a las preferencias del estudiante.
 
+**Ajuste solicitado el 29/11/2026:** ampliar y centrar los pies de figura y las descripciones de ecuaciones y justificar el texto académico de los capítulos. Implementado mediante estilos compartidos: leyendas con fuente y tamaño de lectura heredados; párrafos y listas justificados con última línea al inicio. Se conserva la alineación específica de títulos, ecuaciones, tablas y controles. La página pública, la vista previa y la revisión comparten el ajuste. Compilación y pruebas de matemáticas, tablas y preferencias aprobadas. Muestra local comprobada en navegador a 18 y 24 px, claro y oscuro: leyendas centradas, prosa justificada, sin desbordamiento y con la alineación propia de títulos y tablas. Pendiente aceptación visual del usuario; sin publicación.
+
+**Corrección solicitada de fracciones (29/11/2026):** reproducida en navegador la herencia de `text-align-last: start` desde la prosa hacia las filas de KaTeX, que desplazaba los denominadores. Se retiran las declaraciones de `text-align-last` de prosa y leyendas y se conservan sus alineaciones habituales mediante el valor inicial. La importación local y la versión compartida 0.16.47 son correctas. No se modifica contenido académico ni se añaden reglas `!important`. Compilación y pruebas de matemáticas, tablas y preferencias aprobadas. La prueba de geometría falló antes del arreglo y pasó después, con referencia al CSS original de KaTeX: `frac`, `dfrac`, anidadas, `aligned`, bloques, texto, definiciones, tablas y fórmulas, límites e índices, claro y oscuro. Se conservan justificación y centrado de leyendas. Sin publicación.
+
 | Paso | Propuesta | Qué discutir | Esfuerzo | Estado |
 | --- | --- | --- | --- | --- |
 | 2.1 | Comparar muestras de tipografía, tamaño e interlineado en un tema con ecuaciones y figuras. | Comparar la fuente actual (STIX Two Text, con Times New Roman de respaldo) con Times New Roman, y evaluar tamaño e interlineado antes de aplicarlos al curso. | Medio | Implementado: formato elegido aplicado al contenido; revisión visual final pendiente |
@@ -192,7 +196,7 @@ Ya existen guardado manual, recuperación local e historial de deshacer. Esta et
 
 | Paso | Propuesta | Qué discutir | Esfuerzo | Estado |
 | --- | --- | --- | --- | --- |
-| 4.1 | Distinguir cambios pendientes, guardando, guardado y error de guardado. Revisar avisos al abandonar una página con trabajo pendiente. | Dónde mostrar los estados y en qué acciones conviene advertir. | Medio | Por discutir |
+| 4.1 | Distinguir cambios pendientes, guardando, guardado y error de guardado. Revisar avisos al abandonar una página con trabajo pendiente. | Aprobado el ajuste de etiquetas de texto y guardado y la organización del editor; conservar avisos de salida. Las ampliaciones del seguimiento de errores quedan por discutir. | Medio | Ajuste visual implementado; revisión del usuario pendiente; ampliaciones por discutir |
 | 4.2 | Mejorar la biblioteca de bloques insertables con ejemplos y previsualización. | Qué bloques se utilizan más y qué opciones necesitan. | Medio | Por discutir |
 | 4.3 | Detectar problemas de formato, referencias e imágenes cuando sea posible. | Qué observaciones deben avisar y cuáles impedirían publicar. | Alto | Por discutir |
 | 4.4 | Comparar un borrador con la versión publicada antes de aprobarlo. | Aprobado: diferencias resaltadas y vista de la página antes/después, incluido contenido nuevo; aprobación explícita y control de cambios concurrentes. | Alto | Implementado y comprobado automáticamente; revisión visual pendiente |
@@ -356,6 +360,48 @@ Para cada decisión posterior, añadir una fila con el identificador del paso. S
 - **Estado de publicación:**
 
 ## 8. Referencias del proyecto
+
+### Mejora aprobada: experiencia del editor para ambos roles (29/11/2026)
+
+- **Decisión:** el usuario solicita eliminar la navegación de temas redundante, compactar la parte superior y mejorar estados y controles de anterior/siguiente, extendiendo el ajuste al editor de administradores y colaboradores.
+- **Alcance:** una sola lista de temas con filtro de capítulo y búsqueda, acceso desde el tema actual, navegación directa protegida por el aviso de cambios, etiquetas de estado con icono, controles agrupados y barra de vistas y acciones compartida. Importar, exportar y ayuda pasan a Más acciones. El administrador comienza en Lectura; el colaborador, en Editar. Se conservan las funciones de revisión, publicación, permisos, borrador local e historial de edición.
+- **Desarrollo:** implementado localmente. Sustituye los dos selectores y la apertura explícita del ajuste anterior, conforme a la nueva solicitud del usuario.
+- **Refinamiento visual solicitado:** reducir el espacio superior y los marcos, mejorar el conjunto de edición y revisión y sustituir los anillos exteriores por un foco interior. Se compacta la cabecera del editor; una barra reúne tema, navegación, vistas y acciones en escritorio y se adapta a varias filas cuando falta espacio. El documento de lectura queda centrado, sin cabecera redundante, y las superficies de edición y revisión se unifican. Un estilo común de foco conserva la señal de teclado dentro del control y evita el doble contorno de los buscadores. En pantallas pequeñas, Guardar y Revisar cambios usan sus iconos conservando nombre accesible. Las muestras con estilos y controles reales, datos simulados y las comprobaciones de navegador de desbordamiento y foco pasaron en escritorio y ancho reducido. No equivalen a una sesión real con datos guardados en la plataforma.
+- **Verificación:** compilación final de producción aprobada. Pruebas de filtrado, búsqueda, navegación, estados, acciones por rol y por vista, guardado antes de salir, revisión, respaldo local e historial aprobadas. Se revisaron capturas locales de las vistas de lectura, dividida y navegación con datos simulados; no equivalen a una prueba con cuentas reales. La interacción manual con cuentas de ambos roles y la revisión del usuario siguen pendientes.
+- **Publicación:** sin publicar. Los otros pasos de la etapa 4 no quedan aprobados por esta decisión.
+
+### Mejora aprobada: lectura y revisión del editor (24/11/2026)
+
+- **Ajuste solicitado tras probarlo:** acceso visible «Ir a capítulo o tema» con selectores y apertura explícita; explicación del estado del texto. Títulos de tablas en granate y 21 px para distinguirlos de encabezados de sección y celdas. Implementado localmente; revisión visual pendiente.
+
+- **Decisión y alcance:** solicitud del usuario de usar 940 px y 18 px por defecto, mejorar navegación entre capítulos y subtemas y acercar la vista previa a la página pública para facilitar la revisión docente.
+- **Implementación:** valores de lectura compartidos; migración de antiguos valores predeterminados; código a 18 px; buscador y anterior/siguiente dentro de los permisos; protección de cambios pendientes; modos Editar, Vista dividida y Lectura; lectura completa de la propuesta antes de comparar; contexto de imágenes y marco de vista previa compartidos.
+- **Desarrollo:** terminado localmente. No se cambian permisos de acceso ni se publica contenido automáticamente.
+- **Verificación:** pruebas automáticas de preferencias, navegación, guardado antes de salir, fallo de guardado, comparación e historial; pendiente revisión visual en navegador con cuenta docente y colaboradora.
+- **Publicación:** sin publicar. No autoriza otros pasos del plan.
+
+### Mejora puntual aprobada: visor de tablas (24/11/2026)
+
+- **Decisión:** implementar una primera versión para que el usuario la pruebe y solicite ajustes.
+- **Alcance:** ampliar tablas, zoom, ajustar al ancho, restablecer tamaño y cierre accesible con recuperación del foco. Ampliación aprobada tras la revisión del usuario: centrado, controles visuales, impresión/guardar PDF desde el navegador, descarga PNG, apertura por separado, copia de enlace, cabecera y primera columna fijas y aviso de desplazamiento.
+- **Desarrollo:** implementado localmente.
+- **Ampliación solicitada:** PDF descargable generado directamente con paginación por filas y cabeceras repetidas; título gris cálido e interruptores accesibles para las referencias fijas. Implementado localmente, con revisión visual pendiente.
+- **Ajuste visual solicitado:** tarjeta de fondo suave según la referencia del usuario, con título e iconos en la misma cabecera, línea divisoria y tabla debajo. Se elimina el título exterior duplicado. Implementado localmente; revisión visual del usuario pendiente.
+- **Verificación:** pruebas automáticas de renderizado de tablas aprobadas; revisión visual e interacción en navegador pendientes.
+- **Publicación:** sin publicar.
+- **Verificación de la ampliación:** pendiente de revisión visual y de las exportaciones en navegador; el acceso automatizado al navegador no pudo identificar con seguridad la URL de Brave.
+
+### Mejora aprobada: Analítica y recursos (29/11/2026)
+
+- **Continuación autorizada:** activación y validación por etapas, revisando primero credenciales existentes; sin publicación ni contratación de planes de pago.
+- **Segunda etapa:** Cloudinary conectado y comprobado mediante API real. Añadidas lectura automática de almacenamiento y elegibilidad de Firestore, descubrimiento acotado de identificadores, diagnóstico sin secretos, invalidación de caché al cambiar credenciales y escrituras atómicas con precondiciones estructuradas.
+- **Comprobaciones nuevas:** reglas aprobadas con Java portátil; integración REST y bloqueo entre instancias aprobados en emulador de demostración. La prueba de guías ya pasa. Chromium recorrió cinco módulos a 1280, 768 y 390 px con una instantánea auténtica de API; se ajustaron fechas móviles y precisión de datos. Queda pendiente completar credenciales de Google/GA4 y Vercel y verificar una sesión administrativa integrada con fuentes reales. No se publicaron reglas ni cambios del sitio.
+
+- **Decisión:** implementar la sección administrativa solicitada por el usuario, con sus cinco módulos, privacidad, cuotas reales y alternativas explícitas para APIs incompletas. No autoriza otras ideas del plan.
+- **Desarrollo:** integrado localmente: dashboard, GA4, Monitoring para Firestore, Cloudinary, plan, despliegue y consumos/cargos FOCUS de Vercel, registros manuales, contratos, caché compartida, historial acotado, simulación y alertas. No se inventan consumos, costos o planes contratados.
+- **Verificación:** pruebas de cálculos, intervalos y horario del Pacífico, API, caché, validación, consentimiento, alcance FOCUS, renderizado de cinco módulos y compilación aprobadas. Emulador de reglas pendiente por falta de Java; revisión visual pendiente porque el control nativo del navegador no está disponible. La prueba de guías tiene un fallo previo por instrucciones administrativas que ya estaban en la guía pública.
+- **Publicación:** sin publicar. Pendiente configurar credenciales, confirmar planes/costos, publicar reglas y verificar con cuentas reales. La recopilación opcional solo se habilita en producción con permiso del visitante.
+- **Límites:** cuotas o consumos no disponibles en FOCUS y familias no conectadas de Firebase requieren registro oficial manual. Disponibilidad continua y correos no implementados; capacidad y agotamiento se calculan solo con recursos e intervalos compatibles. [Configuración y arquitectura](analitica-recursos.md).
 
 - [Arquitectura del contenido y del editor](arquitectura-contenido.md).
 - [Informe de mejoras del 18 de noviembre de 2026](informes/2026-11-18-mejoras-plataforma.md).

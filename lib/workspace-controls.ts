@@ -10,6 +10,7 @@ const buttonColors: Record<ButtonVariant, string> = {
 
 export function workspaceButtonClass(variant: ButtonVariant = 'secondary', iconOnly = false) {
   return [
+    variant === 'primary' || variant === 'success' ? 'focus-on-color' : '',
     'inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border py-2 text-sm font-semibold leading-5 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000] disabled:cursor-not-allowed disabled:opacity-40',
     iconOnly ? 'w-11 px-0' : 'px-3',
     buttonColors[variant],

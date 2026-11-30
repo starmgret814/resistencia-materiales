@@ -1,6 +1,11 @@
 'use client'
 
 import { lazy, Suspense, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ContentProvider } from '@/lib/content-context'
+import { useModalFocus } from '@/lib/use-modal-focus'
+import CoursePreviewFrame from '@/components/course-preview-frame'
+import EditorNavigation from '@/components/editor-navigation'
 import {
   Bold,
   Pencil,
@@ -16,7 +21,7 @@ import {
   Link,
   List,
   ListOrdered,
-  Maximize2,
+  MoreHorizontal,
   PanelLeftOpen,
   Redo2,
   Sigma,
@@ -65,8 +70,32 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   const guide = workspaceGuide(session?.role)
   const [document, setDocument] = useState<CourseDocument>(() => ({ ...structuredClone(starterDocument), chapterId: initialChapter, slug: initialSlug }))
   const deferredDocument = useDeferredValue(document)
-  const [previewExpanded, setPreviewExpanded] = useState(false)
+  const [previewExpanded, setPreviewExpanded] = useState(session?.role === 'admin')
+  const [editorOnly, setEditorOnly] = useState(false)
+  const [savedMarkdown, setSavedMarkdown] = useState<string | null>(null)
+  const [navigationTarget, setNavigationTarget] = useState<string | null>(null)
+  const [navigationError, setNavigationError] = useState('')
+  const navigationDialog = useRef<HTMLDivElement>(null)
+  const allowedNavigation = useRef(false)
+  useModalFocus(Boolean(navigationTarget), navigationDialog, () => { if (!isSaving) setNavigationTarget(null) })
+  const dirty = savedMarkdown !== null && document.contentMarkdown !== savedMarkdown
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => { if (!allowedNavigation.current) { event.preventDefault(); event.returnValue = '' } }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
   const [mobilePane, setMobilePane] = useState<'edit' | 'preview'>('edit')
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const wide = window.matchMedia('(min-width: 1280px)')
+    const update = () => {
+      if (!wide.matches && !previewExpanded && !editorOnly) { setEditorOnly(true); setMobilePane('edit') }
+    }
+    update()
+    wide.addEventListener('change', update)
+    return () => wide.removeEventListener('change', update)
+  }, [previewExpanded, editorOnly])
   const [previewAttempt, setPreviewAttempt] = useState(0)
   const ContentRenderer = useMemo(() => lazy(() => import('@/components/content-renderer')), [previewAttempt])
   const validation = useMemo(() => validateCourseDocument(document), [document])
@@ -82,6 +111,14 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   const [isRenaming, setIsRenaming] = useState(false)
   const [reviewDocument, setReviewDocument] = useState<CourseDocument | null>(null)
   const reviewButton = useRef<HTMLButtonElement>(null)
+  const moreActions = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (moreActions.current?.open && event.target instanceof Node && !moreActions.current.contains(event.target)) moreActions.current.open = false
+    }
+    window.document.addEventListener('pointerdown', close)
+    return () => window.document.removeEventListener('pointerdown', close)
+  }, [])
   const publicationInFlight = useRef(false)
   const automaticallyReviewed = useRef('')
   const titleEditCancelled = useRef(false)
@@ -173,9 +210,11 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
           } catch { /* Preserve the original draft when the source cannot load. */ }
         }
         setDocument(withSubtopicTitle(loaded, currentTitle));
+        setSavedMarkdown(withSubtopicTitle(loaded, currentTitle).contentMarkdown);
       } else {
         // No hay borrador ni versión en Firestore -> Subtema nuevo en blanco
         const initialTitle = currentTitle || 'Subtema';
+        setSavedMarkdown(`# ${initialTitle}\n\nEscribe el contenido del subtema aquí...`);
         setDocument({
           schemaVersion: 2,
           title: initialTitle,
@@ -213,8 +252,8 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   }
 
   const saveDraft = async (status: 'draft' | 'pending_approval', silent = false) => {
-    if (localBackup.pending) return;
-    if (!session?.email) return showToast('No tienes sesión activa.', 'error');
+    if (localBackup.pending) return false;
+    if (!session?.email) { showToast('No tienes sesión activa.', 'error'); return false; }
     try {
       setIsSaving(true);
       const currentTitle = await loadSubtopicTitle(document.chapterId, document.slug);
@@ -222,11 +261,14 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
       await saveDraftPreservingPublication(currentDocument, status, session);
 
       setDocument(currentDocument);
+      setSavedMarkdown(currentDocument.contentMarkdown);
       localBackup.acknowledge({ contentMarkdown: currentDocument.contentMarkdown });
       if (!silent) showToast(status === 'draft' ? 'Borrador guardado exitosamente.' : 'Enviado para revisión del administrador.', 'success');
+      return true;
     } catch (e: any) {
       console.error(e);
       if (!silent) showToast('Error guardando en la nube: ' + (e.message || ''), 'error');
+      return false;
     } finally {
       setIsSaving(false);
     }
@@ -246,6 +288,8 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
       if (candidate.title !== current.sectionTitle) throw new Error('El nombre de la sección cambió. Vuelve al editor y carga el nombre actual antes de aprobar.');
       const currentDocument = { ...candidate, chapterId: current.chapterId, slug: current.slug };
       await publishReviewedContent(currentDocument, current.revision, session);
+      setSavedMarkdown(currentDocument.contentMarkdown);
+      allowedNavigation.current = true;
 
       localBackup.acknowledge({ contentMarkdown: currentDocument.contentMarkdown });
       setReviewDocument(null);
@@ -425,7 +469,23 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
         updateMarkdown(model.getValue())
         showToast('Enlace insertado en el documento.', 'success')
       } else {
-        insertMarkdown('\n<Image src="', '" alt="Descripción de la imagen" caption="Figura" />\n', url)
+        const editor = editorRef.current
+        const model = editor?.getModel()
+        if (!editor || !model || model.isDisposed()) {
+          showToast('La imagen se subió, pero no se pudo insertar en el editor.', 'error')
+          return
+        }
+        const snippet = `\n<Image src="${url}" alt="Descripción de la imagen" caption="Figura" />\n`
+        const range = uploadSelection.current ?? editor.getSelection()
+        if (range) {
+          editor.updateOptions({ readOnly: isSaving || Boolean(localBackup.pending) })
+          insertEditorTextAtRange(editor, range, snippet, 'image-upload')
+          updateMarkdown(model.getValue())
+        } else {
+          showToast('La imagen se subió, pero no se pudo insertar en el editor.', 'error')
+          return
+        }
+        showToast('Imagen insertada en el documento.', 'success')
       }
 
     } catch (err) {
@@ -447,10 +507,16 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   }
 
   const toolClass = 'editor-toolbar-icon inline-flex shrink-0 items-center justify-center rounded-md text-[#6f5050] hover:bg-[#f1dddd] hover:text-[#7f0303] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000] disabled:cursor-not-allowed disabled:opacity-40'
+  const navigateTo = (href: string) => { allowedNavigation.current = true; window.location.assign(href) }
+  const requestNavigation = (href: string) => {
+    if (isSaving || isUploading || isImporting || isRenaming || isEditingTitle || localBackup.pending) return
+    if (dirty) { setNavigationError(''); setNavigationTarget(href) }
+    else navigateTo(href)
+  }
 
   if (!isLoaded || loadError) {
     return (
-      <div className="flex h-[calc(100dvh-4rem)] items-center justify-center bg-[#f8f5f4]">
+      <div className="content-editor editor-loading">
         <div className="flex flex-col items-center gap-3">
           {loadError ? <div role="alert" className="max-w-md space-y-4 p-5 text-center text-sm"><p>{loadError}</p><button type="button" onClick={() => void loadDraft(initialChapter, initialSlug)} className={workspaceButtonClass()}>Reintentar carga</button></div> : <><Loader2 className="w-8 h-8 animate-spin text-[#8B0000]" /><p className="text-sm font-semibold text-[#8b6d6d] animate-pulse">Cargando documento...</p></>}
         </div>
@@ -458,8 +524,14 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     );
   }
 
-  return <div className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-[#f3ece8] text-[#3b2022]">
-    {session?.role === 'admin' && reviewDocument && <Suspense fallback={<div role="status" className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 bg-[#fbf7f4]"><p>Abriendo revisión…</p><button type="button" onClick={closeReview} className={workspaceButtonClass()}>Volver al editor</button></div>}><ContentReview candidate={reviewDocument} onClose={closeReview} onPublish={publishDraft} onReloadDraft={current => { if (editorRef.current) replaceEditorText(editorRef.current, current.contentMarkdown, 'review-reload', true); setDocument(current); setReviewDocument({ ...current }); localBackup.acknowledge({ contentMarkdown: current.contentMarkdown }) }} /></Suspense>}
+  return <div className="content-editor">
+
+    {navigationTarget && createPortal(<div className="editor-navigation-backdrop"><div ref={navigationDialog} role="dialog" aria-modal="true" aria-labelledby="editor-navigation-title" tabIndex={-1} className="editor-navigation-dialog">
+      <h2 id="editor-navigation-title">Tienes cambios sin guardar</h2><p>Guarda el borrador antes de abrir otro subtema. Guardar no publica ni envía el contenido a revisión.</p>
+      {navigationError && <p role="alert" className="mt-3 text-[#8b2020]">{navigationError}</p>}
+      <div><button type="button" disabled={isSaving} onClick={() => setNavigationTarget(null)} data-modal-autofocus className={workspaceButtonClass()}>Seguir editando</button><button type="button" disabled={isSaving} onClick={() => navigateTo(navigationTarget)} className={workspaceButtonClass('quiet')}>Salir sin guardar en la nube</button><button type="button" disabled={isSaving} onClick={async () => { const destination = navigationTarget; setNavigationError(''); if (await saveDraft('draft', true)) navigateTo(destination); else setNavigationError('No se pudo guardar el borrador. Revisa tu conexión o sesión e inténtalo de nuevo. Tu documento sigue abierto.'); }} className={workspaceButtonClass('primary')}>{isSaving ? 'Guardando…' : 'Guardar y continuar'}</button></div>
+    </div></div>, window.document.body)}
+    {session?.role === 'admin' && reviewDocument && <Suspense fallback={<div role="status" className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 bg-[#fbf7f4]"><p>Abriendo revisión…</p><button type="button" onClick={closeReview} className={workspaceButtonClass()}>Volver al editor</button></div>}><ContentReview candidate={reviewDocument} onClose={closeReview} onPublish={publishDraft} onReloadDraft={current => { if (editorRef.current) replaceEditorText(editorRef.current, current.contentMarkdown, 'review-reload', true); setDocument(current); setSavedMarkdown(current.contentMarkdown); setReviewDocument({ ...current }); localBackup.acknowledge({ contentMarkdown: current.contentMarkdown }) }} /></Suspense>}
     {localBackup.pending && <div className="shrink-0 px-4 pt-3 sm:px-6"><LocalDraftNotice savedAt={localBackup.pending.savedAt} content={localBackup.pending.values.contentMarkdown} onRecover={() => { const recovered = localBackup.recover(); if (recovered) updateMarkdown(recovered.contentMarkdown) }} onDiscard={localBackup.discard} /></div>}
     {toast && (
       <div className={`fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-xl shadow-[#4b1719]/10 border flex items-center gap-3 z-50 animate-in slide-in-from-bottom-5 fade-in duration-300 ${toast.type === 'success' ? 'bg-[#f4fbf7] border-[#d1e8da] text-[#1c663b]' : 'bg-[#fdf6f6] border-[#f1dada] text-[#8B0000]'}`}>
@@ -470,29 +542,88 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
 
     <div hidden={Boolean(reviewDocument)} className={reviewDocument ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}>
-    <div className="flex shrink-0 gap-2 border-b border-[#ddcaca] bg-white px-4 py-2 xl:hidden" role="group" aria-label="Vista del editor">
-      <button type="button" aria-pressed={mobilePane === 'edit' && !previewExpanded} onClick={() => { setMobilePane('edit'); setPreviewExpanded(false) }} className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold ${mobilePane === 'edit' && !previewExpanded ? 'bg-[#f1dddd] text-[#7f0303]' : 'text-[#765e5e]'}`}><Pencil className="size-4" aria-hidden="true" />Editar</button>
-      <button type="button" aria-pressed={mobilePane === 'preview' || previewExpanded} onClick={() => setMobilePane('preview')} className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold ${mobilePane === 'preview' || previewExpanded ? 'bg-[#f1dddd] text-[#7f0303]' : 'text-[#765e5e]'}`}><Eye className="size-4" aria-hidden="true" />Vista previa</button>
+    <div className="editor-command-bar">
+    <EditorNavigation chapters={courseChapters.filter(chapter => session?.role === 'admin' || session?.assignedChapters?.includes(chapter.number))} chapter={document.chapterId} slug={document.slug} disabled={isSaving || isUploading || isImporting || isRenaming || isEditingTitle || Boolean(localBackup.pending)} dirty={dirty} saving={isSaving && !publicationInFlight.current} onNavigate={requestNavigation} />
+    <div className="editor-workspace-bar">
+      <div className="editor-view-modes" role="group" aria-label="Vista del editor">
+      <button type="button" aria-pressed={editorOnly && !previewExpanded} onClick={() => { setMobilePane('edit'); setPreviewExpanded(false); setEditorOnly(true) }} className="editor-view-button"><Pencil className="size-4" aria-hidden="true" />Editar</button>
+      <button type="button" aria-pressed={previewExpanded} onClick={() => { setMobilePane('preview'); setPreviewExpanded(true); setEditorOnly(false) }} className="editor-view-button"><Eye className="size-4" aria-hidden="true" />Lectura</button>
+      <button type="button" aria-pressed={!previewExpanded && !editorOnly} onClick={() => { setPreviewExpanded(false); setMobilePane('preview'); setEditorOnly(false) }} className="editor-view-button editor-split-button"><PanelLeftOpen className="size-4" aria-hidden="true" />Vista dividida</button>
+      {session?.role === 'admin' && (
+              <button
+                ref={reviewButton}
+                type="button"
+                onClick={() => setReviewDocument({ ...document })}
+                disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)}
+                className="editor-view-button editor-review-button"
+                title="Comparar con la versión publicada"
+              >
+                <FileDiff className="w-4 h-4" aria-hidden="true" />
+                <span className="editor-action-label">Revisar cambios</span>
+              </button>
+      )}
+      </div>
+      <div className="editor-document-actions" role="group" aria-label="Acciones del documento">
+
+             <button
+              onClick={() => saveDraft('draft')}
+              disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)}
+              className={workspaceButtonClass()}
+              title="Guardar progreso en la nube (borrador)"
+            >
+              <Cloud className="w-4 h-4" />
+              <span className="editor-action-label">{isSaving ? 'Guardando...' : 'Guardar Avance'}</span>
+            </button>
+            {session?.role === 'admin' ? (
+              <>
+              <button type="button" onClick={publishDirectly} disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)} className={workspaceButtonClass('success')} title="Publicar el texto actual sin abrir la comparación"><CheckCircle2 className="size-4" aria-hidden="true" />{publicationInFlight.current ? 'Publicando…' : 'Publicar'}</button>
+              </>
+            ) : (
+              <button
+                onClick={() => {
+                  if (!document.contentMarkdown.trim()) {
+                    return showToast('El contenido no puede estar vacío.', 'error');
+                  }
+                  saveDraft('pending_approval');
+                }}
+                disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)}
+                className={workspaceButtonClass('primary')}
+                title="Enviar a revisión del administrador"
+              >
+                <Send className="w-4 h-4" />
+                Solicitar Revisión
+              </button>
+            )}
+      <details ref={moreActions} className="editor-more-actions" onBlur={event => { if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus() } }}>
+        <summary aria-label="Más acciones del documento" title="Más acciones"><MoreHorizontal size={18} aria-hidden="true" /></summary>
+        <div className="editor-more-actions-panel" onClick={event => { if ((event.target as HTMLElement).closest('button, a')) event.currentTarget.closest('details')?.removeAttribute('open') }}>
+            <button type="button" onClick={importProjectMarkdown} disabled={isSaving || isImporting || isEditingTitle} className={workspaceButtonClass()} title="Cargar el archivo MDX del proyecto; no guarda ni publica automáticamente">
+              {isImporting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileInput className="size-4" aria-hidden="true" />}
+              {isImporting ? 'Importando…' : 'Importar del proyecto'}
+            </button>
+          <button type="button" onClick={downloadMarkdown} className={workspaceButtonClass()} aria-label="Descargar Markdown"><Download size={16} aria-hidden="true" />Exportar Markdown</button>
+            <a
+              href={guide.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={workspaceButtonClass()}
+              title={`Abrir ${guide.label.toLowerCase()} en una nueva pestaña`}
+              aria-label={`Abrir ${guide.label.toLowerCase()} en una nueva pestaña`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Guía de uso</span>
+            </a>
+        </div>
+      </details>
+      </div>
     </div>
 
-    <div className={`mx-auto grid w-full max-w-[1800px] flex-1 min-h-0 grid-rows-[minmax(0,1fr)] gap-5 p-3 sm:p-6 ${previewExpanded ? 'grid-cols-1' : 'xl:grid-cols-2'}`}>
-      <section className={`min-w-0 flex-col space-y-4 min-h-0 ${previewExpanded ? 'hidden' : mobilePane === 'edit' ? 'flex' : 'hidden xl:flex'}`}>
+    </div>
+    <div className={`editor-canvas ${previewExpanded ? 'editor-canvas-reading' : editorOnly ? 'editor-canvas-writing' : 'editor-canvas-split'}`}>
+      <section className={`editor-writing-pane min-w-0 flex-col min-h-0 ${previewExpanded ? 'hidden' : mobilePane === 'edit' ? 'flex' : 'hidden xl:flex'}`}>
         {/* Document Header Info */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-5 py-3 rounded-xl border border-[#ddcaca] shadow-sm">
-          <div className="min-w-0 flex-1 basis-64">
-            <div className="flex items-center gap-1.5 text-xs text-[#8b6d6d]">
-              <span className="font-semibold uppercase tracking-wider text-[10px] text-[#9c4d4d]">
-                Capítulo {document.chapterId}
-              </span>
-              {currentChapter?.title && (
-                <>
-                  <span className="text-[#c5a8a8]">·</span>
-                  <span className="font-medium text-[#7d6060] truncate max-w-[280px] sm:max-w-md">
-                    {currentChapter.title}
-                  </span>
-                </>
-              )}
-            </div>
+        <div className="editor-pane-heading">
+          <div className="min-w-0 flex-1">
             {isEditingTitle ? (
               <div className="mt-1 flex items-center gap-2">
                 {currentSection?.id && (
@@ -520,13 +651,13 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
                 {isRenaming && <Loader2 className="size-4 shrink-0 animate-spin text-[#8B0000]" aria-label="Guardando nombre" />}
               </div>
             ) : (
-              <div className="mt-1 flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 {currentSection?.id && (
                   <span className="inline-flex shrink-0 items-center justify-center rounded-md bg-[#8B0000]/10 px-2 py-0.5 font-mono text-xs font-bold text-[#8B0000] border border-[#8B0000]/20">
                     {currentSection.id}
                   </span>
                 )}
-                <h2 className="min-w-0 break-words font-sans text-lg font-bold text-[#4b1719]">{document.title}</h2>
+                <h2 className="min-w-0 truncate font-sans text-sm font-semibold text-[#4b1719]">{document.title}</h2>
                 <button
                   type="button"
                   disabled={isSaving}
@@ -544,66 +675,10 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
               </div>
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={importProjectMarkdown} disabled={isSaving || isImporting || isEditingTitle} className={workspaceButtonClass()} title="Cargar el archivo MDX del proyecto; no guarda ni publica automáticamente">
-              {isImporting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileInput className="size-4" aria-hidden="true" />}
-              {isImporting ? 'Importando…' : 'Importar del proyecto'}
-            </button>
-            <a
-              href={guide.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={workspaceButtonClass()}
-              title={`Abrir ${guide.label.toLowerCase()} en una nueva pestaña`}
-              aria-label={`Abrir ${guide.label.toLowerCase()} en una nueva pestaña`}
-            >
-              <BookOpen className="w-4 h-4" />
-              <span className="hidden sm:inline">Guía</span>
-            </a>
-             <button
-              onClick={() => saveDraft('draft')}
-              disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)}
-              className={workspaceButtonClass()}
-              title="Guardar progreso en la nube (borrador)"
-            >
-              <Cloud className="w-4 h-4" />
-              {isSaving ? 'Guardando...' : 'Guardar Avance'}
-            </button>
-            {session?.role === 'admin' ? (
-              <>
-              <button
-                ref={reviewButton}
-                type="button"
-                onClick={() => setReviewDocument({ ...document })}
-                disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)}
-                className={workspaceButtonClass()}
-                title="Comparar con la versión publicada"
-              >
-                <FileDiff className="w-4 h-4" aria-hidden="true" />
-                Revisar cambios
-              </button>
-              <button type="button" onClick={publishDirectly} disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)} className={workspaceButtonClass('success')} title="Publicar el texto actual sin abrir la comparación"><CheckCircle2 className="size-4" aria-hidden="true" />{publicationInFlight.current ? 'Publicando…' : 'Publicar'}</button>
-              </>
-            ) : (
-              <button
-                onClick={() => {
-                  if (!document.contentMarkdown.trim()) {
-                    return showToast('El contenido no puede estar vacío.', 'error');
-                  }
-                  saveDraft('pending_approval');
-                }}
-                disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)}
-                className={workspaceButtonClass('primary')}
-                title="Enviar a revisión del administrador"
-              >
-                <Send className="w-4 h-4" />
-                Solicitar Revisión
-              </button>
-            )}
-          </div>
+
         </div>
 
-        <div className="flex flex-1 min-h-0 flex-col rounded-xl border border-[#ddcaca] bg-white shadow-sm">
+        <div className="editor-source-surface">
           <fieldset disabled={isSaving || Boolean(localBackup.pending)} onMouseDown={(event) => { if ((event.target as HTMLElement).closest('button')) event.preventDefault() }} className="editor-toolbar min-w-0 shrink-0 flex items-center gap-2 border-b border-[#eadada] bg-[#fbf7f4] p-2 rounded-t-xl">
             <div role="group" aria-label="Formato del texto" className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto p-1.5">
             <button type="button" className={toolClass} title="Deshacer" aria-label="Deshacer" onClick={() => execCommand('undo')}><Undo2 className="size-4" /></button>
@@ -663,8 +738,8 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
                 lineNumbers: 'on',
                 wordWrap: 'on',
                 minimap: { enabled: false },
-                fontSize: 14.5,
-                lineHeight: 28,
+                fontSize: 18,
+                lineHeight: 30,
                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
                 padding: { top: 24, bottom: 24 },
                 scrollBeyondLastLine: false,
@@ -681,39 +756,22 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
         </div>
       </section>
 
-      <aside className={`min-w-0 flex-col min-h-0 ${mobilePane === 'preview' || previewExpanded ? 'flex' : 'hidden xl:flex'}`}>
-        <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#d8c2c2] bg-white shadow-lg shadow-[#4b1719]/5">
-          <div className="flex flex-wrap shrink-0 items-center justify-between gap-2 border-b border-[#eadada] bg-[#fbf7f4] px-4 py-3">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-[#765e5e]">
-              <Eye className="size-4 text-[#7f0303]" />Vista previa en vivo
-            </p>
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              {document.contentMarkdown.trim() !== '' && (
-                <span
-                  title={validation.errors.join(' | ')}
-                  className={`max-w-full break-words rounded-full px-2.5 py-1 text-xs font-semibold ${validation.success ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}
-                >
-                  {validation.success ? 'Markdown válido' : (validation.errors[0] || 'Observación')}
-                </span>
-              )}
-              <button type="button" onClick={downloadMarkdown} className={workspaceButtonClass()} title="Descargar como archivo Markdown" aria-label="Descargar Markdown">
-                <Download className="size-3.5" />
-                <span className="hidden sm:inline">Exportar MD</span>
-              </button>
-              <button type="button" onClick={() => setPreviewExpanded((expanded) => !expanded)} className={workspaceButtonClass()} aria-label={previewExpanded ? 'Mostrar editor Markdown' : 'Expandir vista previa'}>
-                {previewExpanded ? <PanelLeftOpen className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-                <span className="hidden sm:inline">{previewExpanded ? 'Volver a editar' : 'Vista completa'}</span>
-              </button>
-            </div>
-          </div>
-          <div className="flex-1 min-h-0 overflow-y-auto bg-[#fbf7f4] p-5 sm:p-8 [&::-webkit-scrollbar]:w-[14px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-transparent group-hover:[&::-webkit-scrollbar-thumb]:bg-[rgba(100,100,100,0.4)] [&::-webkit-scrollbar-thumb:hover]:!bg-[rgba(100,100,100,0.7)] [&::-webkit-scrollbar-thumb:active]:!bg-[rgba(100,100,100,0.9)]">
-            <div className="editor-preview-content mx-auto max-w-[760px]">
+      <aside className={`editor-preview-pane min-w-0 flex-col min-h-0 ${editorOnly ? 'hidden' : mobilePane === 'preview' || previewExpanded ? 'flex' : 'hidden xl:flex'}`}>
+        <div className="editor-reading-surface">
+          {!validation.success && document.contentMarkdown.trim() !== '' && <p role="status" className="editor-format-notice">{validation.errors[0] || 'Revisa el formato del documento.'}</p>}
+          <div className="flex-1 min-h-0 overflow-auto bg-[#fbf7f4]">
+            <CoursePreviewFrame>
+            <div className="editor-preview-content">
+              {currentChapter && <div className="chapter-context mb-7"><div className="chapter-context-title"><span className="chapter-context-number">{currentChapter.number}</span><div><p className="chapter-context-label">Capítulo</p><p className="chapter-context-name">{currentChapter.title}</p></div></div></div>}
+              <ContentProvider slug={currentSection?.slug || document.slug}>
               <PreviewErrorBoundary key={previewAttempt} resetKey={deferredDocument.contentMarkdown} onRetry={() => setPreviewAttempt(value => value + 1)}>
               <Suspense fallback={<p role="status" className="text-sm text-[#8b6d6d]">Cargando vista previa...</p>}>
                 {problemOffset !== null ? <ContentRenderer document={deferredDocument} headingPrefix={findSubtopicNumber(courseChapters, deferredDocument.chapterId, deferredDocument.slug)} problemOffset={problemOffset} /> : problemNumberError ? <p role="alert" className="text-sm text-[#8b2020]">No se pudo comprobar la numeración del capítulo. <button type="button" onClick={() => setNumberingRetry(value => value + 1)} className="underline">Reintentar</button></p> : <p role="status" className="text-sm">Calculando numeración de problemas…</p>}
               </Suspense>
               </PreviewErrorBoundary>
+              </ContentProvider>
             </div>
+            </CoursePreviewFrame>
           </div>
         </div>
       </aside>
@@ -785,7 +843,7 @@ function ToolbarSelect({ onChange }: { onChange: (value: string) => void }) {
         className="editor-toolbar-trigger inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#d8c1c1] bg-white px-2.5 text-xs font-semibold leading-5 text-[#6a2022] hover:bg-[#f8eaea] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000]"
       >
         <Plus className="size-3.5" aria-hidden="true" />
-        <span>Insertar componente</span>
+        <span className="editor-blocks-full-label">Insertar componente</span><span className="editor-blocks-short-label">Bloques</span>
         <ChevronDown className="size-3.5" aria-hidden="true" />
       </button>
 
