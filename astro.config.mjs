@@ -16,7 +16,11 @@ const isolatedViteCache = {
       // Astro check/sync starts a temporary Vite server. Its optimized files
       // must never replace dependencies served by an already running dev server.
       updateConfig({
-        vite: { cacheDir: fileURLToPath(new URL(`./node_modules/.vite/mc361-${command}/`, import.meta.url)) },
+        vite: {
+          cacheDir: fileURLToPath(new URL(`./node_modules/.vite/mc361-${command}/`, import.meta.url)),
+          // A literal build flag keeps local CLI renewal out of production bundles.
+          define: { __MC361_ANALYTICS_DEV__: JSON.stringify(command === 'dev') },
+        },
       });
     },
   },

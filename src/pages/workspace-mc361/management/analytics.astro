@@ -5,6 +5,7 @@ import WorkspaceHeader from '@/src/components/WorkspaceHeader.astro';
 import AnalyticsDashboard from '@/components/analytics-dashboard';
 import '@/src/styles/analytics.css';
 const session = Astro.locals.session;
+// The shared cache is private; access still requires the current admin role.
 if (!session) return Astro.redirect('/workspace-mc361/login');
 if (session.role !== 'admin') return Astro.redirect('/workspace-mc361/content/chapters');
 Astro.response.headers.set('Cache-Control', 'private, no-store');

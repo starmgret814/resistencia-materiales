@@ -8,7 +8,11 @@ export async function billingRows(env: AnalyticsEnv, start: string, end: string)
   const url = new URL('https://api.vercel.com/v1/billing/charges')
   url.search = new URLSearchParams({ teamId: env.ANALYTICS_VERCEL_TEAM_ID!, from: start, to: end }).toString()
   const response = await fetch(url, { headers: { Authorization: `Bearer ${env.ANALYTICS_VERCEL_TOKEN}`, Accept: 'application/x-ndjson' }, signal: AbortSignal.timeout(20_000), cache: 'no-store' })
-  if (!response.ok) throw new Error(`Consumo de Vercel no disponible (HTTP ${response.status}). Revisa el rol del token o registra Usage manualmente.`)
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    if (response.status === 404 && error?.error?.code === 'costs_not_found') throw new Error('FOCUS no encontró cargos para este equipo en el intervalo consultado. Esto no confirma consumo cero ni ofrece las cantidades usadas; consulta Usage para comprobar su cobertura.')
+    throw new Error(`Consumo de Vercel no disponible (HTTP ${response.status}). Revisa el alcance y los permisos de facturación.`)
+  }
   if (!response.body) throw new Error('Vercel no entregó un informe de cargos.')
   const reader = response.body.getReader()
   const decoder = new TextDecoder()

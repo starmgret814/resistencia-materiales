@@ -7,8 +7,8 @@ export async function firebaseMetadata(env: AnalyticsEnv, previous?: Service['fi
   const token = await googleToken(env, 'metadata')
   const headers = { Authorization: `Bearer ${token}` }
   const [database, billing] = await Promise.allSettled([
-    fetchJSON('https://firestore.googleapis.com/v1/projects/resistencia-materiales/databases/(default)', { headers }),
-    fetchJSON('https://cloudbilling.googleapis.com/v1/projects/resistencia-materiales/billingInfo', { headers }),
+    fetchJSON(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(env.GCP_PROJECT_ID!)}/databases/(default)`, { headers }),
+    fetchJSON(`https://cloudbilling.googleapis.com/v1/projects/${encodeURIComponent(env.GCP_PROJECT_ID!)}/billingInfo`, { headers }),
   ])
   const notes: string[] = []
   if (database.status === 'rejected') notes.push('No se pudo verificar freeTier: la cuenta necesita datastore.databases.get sobre los metadatos de la base; no necesita leer documentos.')
@@ -20,9 +20,9 @@ export function applyFreeAllowance(resources: Resource[], info: Service['firebas
   if (info?.freeTier !== true) return resources
   return resources.map(resource => FREE_ALLOWANCE[resource.id] === undefined ? resource : { ...resource, limit: FREE_ALLOWANCE[resource.id], limitOrigin: 'documented' as const, sourceNote: 'Franquicia gratuita documentada por Firebase, con elegibilidad freeTier confirmada por API. Superarla puede generar cargos si la facturación está habilitada; no es un límite de capacidad técnica.' })
 }
-export async function firestoreStorage(token: string): Promise<Resource> {
+export async function firestoreStorage(token: string, project: string): Promise<Resource> {
   const now = new Date()
-  const url = new URL('https://monitoring.googleapis.com/v3/projects/resistencia-materiales/timeSeries')
+  const url = new URL(`https://monitoring.googleapis.com/v3/projects/${encodeURIComponent(project)}/timeSeries`)
   url.search = new URLSearchParams({ filter: 'metric.type="firestore.googleapis.com/storage/data_and_index_storage_bytes" AND resource.type="firestore.googleapis.com/Database" AND resource.labels.database_id="(default)"', 'interval.startTime': new Date(now.getTime() - 48 * 3_600_000).toISOString(), 'interval.endTime': now.toISOString(), 'aggregation.alignmentPeriod': '3600s', 'aggregation.perSeriesAligner': 'ALIGN_NEXT_OLDER', 'aggregation.crossSeriesReducer': 'REDUCE_SUM', view: 'FULL', pageSize: '100' }).toString()
   const data = await fetchJSON(url, { headers: { Authorization: `Bearer ${token}` } })
   if (data.nextPageToken) throw new Error('La serie de almacenamiento está incompleta.')

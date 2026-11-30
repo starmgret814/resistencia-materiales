@@ -20,13 +20,16 @@ await build({ stdin: { contents: "import React from 'react'; import {createRoot}
 const assets = path.join(root, '.vercel/output/static/_astro')
 const styles = fs.readdirSync(assets).filter(name => name.endsWith('.css')).map(name => `<link rel="stylesheet" href="/_astro/${name}">`).join('')
 const empty = { data: null, syncedAt: null, nextSyncAt: null, stale: false, note: null }
+let realtimeRequests = 0
+const settingsWrites = []
 const payload = { revision: 'isolated-browser-test', traffic: { ...empty, data: snapshot.traffic, syncedAt: snapshot.traffic?.syncedAt || null }, resources: { ...empty, syncedAt: snapshot.checkedAt, data: { services: snapshot.services, history: [{ at: snapshot.checkedAt, services: snapshot.services }] } }, settings: { contracts: [], imports: [] }, configured: { google: snapshot.services.find(item => item.id === 'firebase')?.connection === 'connected', traffic: !!snapshot.traffic, cloudinary: snapshot.services.find(item => item.id === 'cloudinary')?.connection === 'connected', vercel: snapshot.services.find(item => item.id === 'vercel')?.connection === 'connected' } }
 const server = createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost')
   response.setHeader('Cache-Control', 'no-store')
+  if (url.pathname === '/api/analytics-realtime') { realtimeRequests++; response.setHeader('Content-Type','application/json'); response.end(JSON.stringify({data:snapshot.realtime||null,syncedAt:snapshot.realtime?.syncedAt||null,nextSyncAt:new Date(Date.now()+60000).toISOString(),stale:false,note:snapshot.realtimeError||null})); return }
   if (url.pathname === '/api/analytics') {
     response.setHeader('Content-Type', 'application/json')
-    if (request.method === 'POST') { response.writeHead(409); response.end(JSON.stringify({ error: 'Conflicto de prueba: recarga antes de guardar.' })); return }
+    if (request.method === 'POST') { let body=''; request.on('data',chunk=>{body+=chunk}); request.on('end',()=>{if(request.headers['if-match']!==payload.revision){response.writeHead(409);response.end(JSON.stringify({error:'Revision conflict'}));return}const settings=JSON.parse(body);settingsWrites.push(settings);payload.settings=settings;payload.revision='isolated-'+settingsWrites.length;response.end(JSON.stringify({ok:true}));});return }
     response.end(JSON.stringify(payload)); return
   }
   if (url.pathname === '/ui-test.js') { response.setHeader('Content-Type', 'text/javascript'); response.end(fs.readFileSync(path.join(output, 'ui-test.js'))); return }
@@ -80,16 +83,25 @@ try {
   for (const width of [1280, 768, 390]) {
     await command('Emulation.setDeviceMetricsOverride', { width, height: 1100, deviceScaleFactor: 1, mobile: width < 500 })
     await command('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/` })
-    await waitFor('document.querySelectorAll("[role=tab]").length === 5')
-    assert(await evaluate("[...document.querySelectorAll('.an-filters input[type=date]')].every(input => input.getBoundingClientRect().width >= 120)"), `Date filters are clipped at ${width}px`)
-    for (let tab = 0; tab < 5; tab++) {
+    await waitFor('document.querySelectorAll("[role=tab]").length === 3')
+    assert.equal(await evaluate("document.querySelector('#an-realtime-title')"), null, 'Realtime must not appear on main Traffic tab.')
+    const dateWidths = await evaluate("[...document.querySelectorAll('.an-filters input[type=date]')].map(input => input.getBoundingClientRect().width)")
+    if (dateWidths.some(value => value < 120)) {
+      const screenshot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
+      fs.writeFileSync(path.join(output, 'date-filter-failure.png'), Buffer.from(screenshot.data, 'base64'))
+    }
+    assert(dateWidths.every(value => value >= 120), `Date filters are clipped at ${width}px: ${dateWidths.join(', ')}`)
+    for (let tab = 0; tab < 3; tab++) {
       await evaluate(`document.querySelectorAll('[role=tab]')[${tab}].click()`)
       await waitFor(`document.querySelector('[role=tab][aria-selected=true]').id === 'an-tab-${tab}'`)
       const dimensions = await evaluate(`({width:innerWidth,body:document.documentElement.scrollWidth,panel:document.querySelector('[role=tabpanel]').getBoundingClientRect().width})`)
       assert(dimensions.body <= width + 1, `Horizontal document overflow at ${width}px, tab ${tab}: ${dimensions.body}`)
       assert(dimensions.panel <= width, 'The active panel must fit the viewport.')
+      if (tab === 1 && snapshot.services.some(service => service.resources.some(resource => resource.used === null && resource.limit !== null))) {
+        assert(await evaluate("document.querySelector('[role=tabpanel]').textContent.includes('50,000')"), 'Documented quotas must remain visible when usage is unmeasured.')
+      }
       measurements.push({ viewport: width, tab, ...dimensions })
-      if (width === 1280 || (width === 390 && [0, 2, 3].includes(tab))) {
+      if (width === 1280 || (width === 390 && [0, 1, 2].includes(tab))) {
         const screenshot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
         fs.writeFileSync(path.join(output, `${width}-${tab}.png`), Buffer.from(screenshot.data, 'base64'))
       }
@@ -98,17 +110,38 @@ try {
     await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 })
     await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 })
     await waitFor("document.activeElement.id === 'an-tab-1' && document.activeElement.getAttribute('aria-selected') === 'true'")
-    await evaluate("document.querySelector('.an-config').open = true")
-    const afterOpen = await evaluate('document.documentElement.scrollWidth')
-    assert(afterOpen <= width + 1, `Configuration overflows at ${width}px`)
   }
-  await evaluate("document.querySelectorAll('[role=tab]')[3].click()")
+  await evaluate("document.querySelectorAll('[role=tab]')[1].click()")
+  for (const [index, paid] of ['Blaze', 'Plus', 'Pro', 'Analytics 360'].entries()) {
+    await evaluate("document.querySelectorAll('.an-provider header button')[" + index + "].click()")
+    await waitFor("document.querySelector('dialog[open]') !== null")
+    assert(await evaluate("document.querySelector('dialog').scrollWidth <= innerWidth"), 'Settings dialog must fit the viewport.')
+    await evaluate("(()=>{const select=document.querySelector('dialog form select');select.value=" + JSON.stringify(paid) + ";select.dispatchEvent(new Event('change',{bubbles:true}));})()")
+    await waitFor("[...document.querySelectorAll('.an-settings-tabs button')].some(button=>button.textContent==='Tarifas')")
+    await evaluate("document.querySelector('dialog form button[type=submit],dialog form footer button').click()")
+    await waitFor("document.querySelector('dialog [role=status]')?.textContent.includes('Registro guardado')")
+    assert.equal(settingsWrites.at(-1).contracts.find(contract => contract.provider === ['firebase', 'cloudinary', 'vercel', 'ga4'][index]).plan, paid)
+    await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    await waitFor("document.querySelector('dialog') === null")
+  }
+  await evaluate("document.querySelectorAll('[role=tab]')[2].click()")
   await waitFor("document.querySelector('[role=tabpanel] input[type=number]') !== null")
   await evaluate("(()=>{const field=document.querySelector('[role=tabpanel] input[type=number]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,'1000');field.dispatchEvent(new Event('input',{bubbles:true}));})()")
   await waitFor("document.querySelector('[role=tabpanel] input[type=number]').value === '1000'")
+  assert.equal(realtimeRequests, 0, 'Realtime must not auto-poll when opening the dashboard.')
+  await evaluate("document.querySelector('.an-actions button[aria-label=\"Configuración y diagnóstico\"]').click()")
+  await waitFor("document.querySelector('dialog[open] #an-realtime-title') !== null")
+  assert.equal(realtimeRequests, 0, 'Realtime diagnostic must wait for manual click.')
+  await evaluate("document.querySelector('dialog[open] .an-diagnostic button').click()")
+  await waitFor("document.querySelector('dialog[open] .an-diagnostic-kpis') !== null")
+  assert.equal(realtimeRequests, 1, 'Manual diagnostic click must query realtime once.')
+  await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  await waitFor("document.querySelector('dialog') === null")
   assert.equal(errors.length, 0, errors.join('\n'))
   fs.writeFileSync(path.join(output, 'browser-results.json'), JSON.stringify({ source: 'real API snapshot; unknown metrics remain null', checkedAt: new Date().toISOString(), measurements, keyboardTabs: 'passed', simulatorInput: 'passed', javascriptErrors: errors }, null, 2))
-  console.log('PASS: real dashboard in Chromium, 5 tabs at 1280/768/390px, no document overflow, keyboard tab navigation, configuration layout and simulator input; screenshots in .tmp/analytics-validation/.')
+  console.log('PASS: real dashboard in Chromium, 3 tabs at 1280/768/390px and four provider dialogs, no document overflow, keyboard tab navigation, configuration layout and simulator input; screenshots in .tmp/analytics-validation/.')
 } finally {
   socket?.close()
   browser?.kill()

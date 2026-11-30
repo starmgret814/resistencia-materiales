@@ -8,6 +8,10 @@ Esta guía rápida contiene todo lo necesario para redactar, estructurar y envia
 
 ## Novedades para colaboradores
 
+### 30 de noviembre de 2026 · Corrección de la medición al volver a una página pública
+
+Con consentimiento, volver desde el workspace a una página pública vuelve a registrar esa visita una sola vez. Las páginas privadas continúan excluidas. No necesitas cambiar tu elección. [Medición y privacidad](#guia-privacidad-analitica).
+
 ### 29 de noviembre de 2026 · Validación y ajustes de analítica
 
 Se corrigen filtros de fecha en móvil, unidades legibles y fechas de proveedor sin hora. Las pruebas locales no generan visitas reales; las instrucciones de aprobación se conservan en la guía privada. [Medición y privacidad](#guia-privacidad-analitica).
@@ -59,6 +63,8 @@ Puedes incorporar estas opciones al adaptar tu capítulo; no necesitas reescribi
 ## Medición de visitas y privacidad
 
 Cuando la medición esté habilitada, puedes permitirla o rechazarla y cambiar la elección desde **Medición de visitas** en las páginas públicas. Puedes seguir leyendo y colaborando si la rechazas. Google Analytics solo carga tras el permiso; revocarlo elimina sus cookies accesibles y recarga la página.
+
+Al volver desde el workspace, la medición opcional se reanuda solo en la página pública y conserva tu elección anterior.
 
 Se consultan estadísticas agregadas de rutas, dispositivos, fuentes y ubicación aproximada. No se envían nombre, correo, búsquedas, formularios ni direcciones con parámetros. Google puede procesar datos de conexión y un identificador de navegador de hasta siete días. Se desactiva la personalización publicitaria y no se miden páginas del workspace. Un contexto temporal de acceso agrupa visitas públicas y de colaboradores sin identificar personas; las cifras no se utilizan para evaluar individualmente al equipo.
 

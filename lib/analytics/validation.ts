@@ -7,20 +7,20 @@ const text = (value: unknown, max = 160): string => typeof value === 'string' &&
 const finite = (value: unknown): number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1e16 ? value : fail('Las cantidades deben ser números no negativos y finitos.')
 const timestamp = (value: unknown): string => { const date = new Date(text(value)); return Number.isFinite(date.getTime()) && date.getTime() <= Date.now() + 60_000 ? date.toISOString() : fail('La fecha de observación o confirmación no es válida.') }
 const futureTimestamp = (value: unknown): string => { const date = new Date(text(value)); return Number.isFinite(date.getTime()) ? date.toISOString() : fail('Fecha de fin no válida.') }
-const provider = (value: unknown): ProviderId => ['firebase', 'cloudinary', 'vercel'].includes(String(value)) ? value as ProviderId : fail('Proveedor no admitido.')
+const provider = (value: unknown): ProviderId => ['firebase', 'cloudinary', 'vercel', 'ga4'].includes(String(value)) ? value as ProviderId : fail('Proveedor no admitido.')
 const period = (value: unknown): QuotaPeriod => ['day', 'month', 'rolling30', 'stock'].includes(String(value)) ? value as QuotaPeriod : fail('Periodo de cuota no admitido.')
 const identifier = (value: unknown): string => /^[a-z][a-z0-9_-]{0,49}$/.test(String(value)) ? value as string : fail('Identificador de recurso no válido.')
 const unique = <T>(items: T[], key: (item: T) => string) => { if (new Set(items.map(key)).size !== items.length) fail('No repitas proveedores o recursos.'); return items }
 export function validateSettings(input: unknown): Settings {
   if (!input || typeof input !== 'object') fail('Configuración no válida.')
   const data = input as any
-  const contracts: Contract[] = unique(list(data.contracts, 3).map((item: any) => {
+  const contracts: Contract[] = unique(list(data.contracts, 4).map((item: any) => {
     const result: Contract = { provider: provider(item.provider), plan: text(item.plan, 100), confirmedAt: timestamp(item.confirmedAt), monthlyCost: item.monthlyCost === null ? null : finite(item.monthlyCost), currency: 'USD', costNote: text(item.costNote, 300), limits: unique(list(item.limits, 20).map((limit: any) => ({ resource: identifier(limit.resource), limit: finite(limit.limit), period: period(limit.period) })), item => item.resource) }
     if (item.currency !== 'USD') fail('Esta versión compara costos en USD; convierte e indica la fuente antes de registrar otra moneda.')
     if (item.paid) result.paid = { name: text(item.paid.name, 100), monthlyBase: finite(item.paid.monthlyBase), rates: unique(list(item.paid.rates, 20).map((rate: any) => ({ resource: identifier(rate.resource), included: finite(rate.included), perUnit: finite(rate.perUnit) })), item => item.resource) }
     return result
   }), item => item.provider)
-  const imports: Service[] = unique(list(data.imports, 3).map((item: any) => {
+  const imports: Service[] = unique(list(data.imports, 4).map((item: any) => {
     const id = provider(item.id)
     const observedAt = timestamp(item.observedAt)
     const note = text(item.sourceNote, 300)
@@ -40,7 +40,7 @@ export function validateSettings(input: unknown): Settings {
       }
       return result
     }), resource => resource.id)
-    return { id, name: ({ firebase: 'Firebase', cloudinary: 'Cloudinary', vercel: 'Vercel' })[id], plan: item.plan ? text(item.plan, 100) : null, syncedAt: observedAt, connection: 'manual' as const, availability: 'Registro manual; disponibilidad no medida', notes: [`Registro manual: ${note}`], resources }
+    return { id, name: ({ firebase: 'Firebase', cloudinary: 'Cloudinary', vercel: 'Vercel', ga4: 'Google Analytics' })[id], plan: item.plan ? text(item.plan, 100) : null, syncedAt: observedAt, connection: 'manual' as const, availability: 'Registro manual; disponibilidad no medida', notes: [`Registro manual: ${note}`], resources }
   }), item => item.id)
   return { contracts, imports }
 }

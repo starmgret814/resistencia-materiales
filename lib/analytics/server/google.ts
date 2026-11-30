@@ -1,28 +1,92 @@
-import { importPKCS8, SignJWT } from 'jose'
+import { getVercelOidcToken } from '@vercel/oidc'
+import { IdentityPoolClient, type BaseExternalAccountClient } from 'google-auth-library'
+declare const __MC361_ANALYTICS_DEV__: boolean
+
+// Astro 4 exposes private .env values in import.meta.env, not process.env.
+// Bootstrap the LOCAL FILE LOCATION once, outside request handling. The official
+// helper still reads the rotating token itself; production request context wins.
+const localOidc = __MC361_ANALYTICS_DEV__ ? import('./local-oidc').then(helpers => {
+  helpers.initializeLocalOidc(import.meta.env)
+  return helpers
+}) : undefined
 
 export type AnalyticsEnv = Record<string, string | undefined>
-const credentialCache = new Map<string, { key: string; token: string; expires: number }>()
+export const googleConfigKeys = ['GCP_PROJECT_ID', 'GCP_PROJECT_NUMBER', 'GCP_SERVICE_ACCOUNT_EMAIL', 'GCP_WORKLOAD_IDENTITY_POOL_ID', 'GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID', 'ANALYTICS_VERCEL_TEAM_SLUG', 'ANALYTICS_VERCEL_PROJECT_NAME'] as const
+const clients = new Map<string, BaseExternalAccountClient>()
+const pending = new Map<string, Promise<string>>()
+
 export async function fetchJSON(url: string | URL, init: RequestInit = {}): Promise<any> {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(12_000), cache: 'no-store' })
-  // Provider errors may contain identifiers or credentials. Never send their bodies to the browser.
-  if (!response.ok) throw new Error(`El proveedor rechazó la consulta (HTTP ${response.status}).`)
+  if (!response.ok) {
+    if (response.status === 403 && new URL(url).hostname === 'monitoring.googleapis.com') {
+      const body = await response.json().catch(() => null)
+      if (/requires billing to be enabled/i.test(body?.error?.message || '')) throw new Error('Cloud Monitoring exige facturación habilitada para esta consulta. Se mantiene deshabilitada; revisa el consumo en la consola de Firebase. No se interpreta como consumo cero.')
+    }
+    throw new Error(`El proveedor rechazó la consulta (HTTP ${response.status}).`)
+  }
   return response.json()
 }
-export function hasGoogle(env: AnalyticsEnv) { return !!(env.ANALYTICS_GOOGLE_CLIENT_EMAIL && env.ANALYTICS_GOOGLE_PRIVATE_KEY) }
+export function hasGoogle(env: AnalyticsEnv) { return googleConfigKeys.every(key => !!env[key]) }
+
+// Early configuration guard only. Google STS verifies signatures, provider CEL and
+// audience; IAM verifies impersonation rights. No unverified JWT grants access.
+export function validateOidcClaims(token: string, env: AnalyticsEnv) {
+  try {
+    const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'))
+    const owner = env.ANALYTICS_VERCEL_TEAM_SLUG
+    const project = env.ANALYTICS_VERCEL_PROJECT_NAME
+    const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud]
+    if (claims.iss !== `https://oidc.vercel.com/${owner}` || !audiences.includes(`https://vercel.com/${owner}`) || claims.owner !== owner || claims.project !== project || !['production', 'development'].includes(claims.environment) || claims.sub !== `owner:${owner}:project:${project}:environment:${claims.environment}` || !Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now()) throw new Error()
+  } catch { throw new Error('Identidad OIDC inválida, expirada o fuera de los entornos autorizados (production/development).') }
+}
+
 export async function googleToken(env: AnalyticsEnv, purpose: 'metrics' | 'metadata' = 'metrics') {
-  const email = env.ANALYTICS_GOOGLE_CLIENT_EMAIL
-  const privateKey = env.ANALYTICS_GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n')
-  if (!email || !privateKey) throw new Error('Falta configurar la cuenta de lectura de Google.')
-  const key = `${email}:${privateKey}`
-  const cached = credentialCache.get(purpose)
-  if (cached?.key === key && cached.expires > Date.now()) return cached.token
-  // IAM on the service account remains read-only; metadata never needs document access.
-  const scope = purpose === 'metadata' ? 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/cloud-billing.readonly' : 'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/monitoring.read'
-  const assertion = await new SignJWT({ scope })
-    .setProtectedHeader({ alg: 'RS256' }).setIssuer(email).setAudience('https://oauth2.googleapis.com/token')
-    .setIssuedAt().setExpirationTime('1h').sign(await importPKCS8(privateKey, 'RS256'))
-  const result = await fetchJSON('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }).toString() })
-  if (typeof result.access_token !== 'string') throw new Error('Google no entregó un token de lectura.')
-  credentialCache.set(purpose, { key, token: result.access_token, expires: Date.now() + 50 * 60_000 })
-  return result.access_token as string
+  if (!hasGoogle(env)) throw new Error('Falta configurar la federación OIDC de Google; consulta la guía de activación.')
+  if (!/^\d+$/.test(env.GCP_PROJECT_NUMBER!) || !/^[a-z][a-z0-9-]{4,61}[a-z0-9]$/.test(env.GCP_PROJECT_ID!) || !/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(env.GCP_SERVICE_ACCOUNT_EMAIL!) || !['GCP_WORKLOAD_IDENTITY_POOL_ID', 'GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID', 'ANALYTICS_VERCEL_TEAM_SLUG', 'ANALYTICS_VERCEL_PROJECT_NAME'].every(name => /^[a-zA-Z0-9_-]+$/.test(env[name]!))) throw new Error('La configuración OIDC de Google contiene identificadores inválidos.')
+  if (env.VERCEL_ENV === 'preview' || process.env.VERCEL_ENV === 'preview') throw new Error('Google OIDC no está autorizado en Preview.')
+  const key = JSON.stringify([purpose, ...googleConfigKeys.map(name => env[name])])
+  const running = pending.get(key)
+  if (running) return running
+  const task = (async () => {
+    let client = clients.get(key)
+    if (!client) {
+      client = new IdentityPoolClient({
+        type: 'external_account',
+        audience: `//iam.googleapis.com/projects/${env.GCP_PROJECT_NUMBER}/locations/global/workloadIdentityPools/${env.GCP_WORKLOAD_IDENTITY_POOL_ID}/providers/${env.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID}`,
+        subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+        token_url: 'https://sts.googleapis.com/v1/token',
+        service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${env.GCP_SERVICE_ACCOUNT_EMAIL}:generateAccessToken`,
+        subject_token_supplier: { getSubjectToken: async () => {
+          let token: string
+          try {
+            if (localOidc) await (await localOidc).ensureLocalOidc(env)
+            token = await getVercelOidcToken({ team: env.ANALYTICS_VERCEL_TEAM_ID, project: env.ANALYTICS_VERCEL_PROJECT_ID, expirationBufferMs: 60_000 })
+          }
+          catch { throw new Error('No se obtuvo identidad temporal de Vercel. En desarrollo, renueva el token con Vercel CLI; en producción, activa OIDC para el proyecto.') }
+          validateOidcClaims(token, env)
+          return token
+        } },
+      })
+      client.scopes = purpose === 'metadata'
+        ? ['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/cloud-billing.readonly']
+        : ['https://www.googleapis.com/auth/analytics.readonly', 'https://www.googleapis.com/auth/monitoring.read']
+      client.projectId = env.GCP_PROJECT_ID
+      client.transporter.defaults = { ...client.transporter.defaults, timeout: 12_000 }
+      if (clients.size >= 8) clients.delete(clients.keys().next().value!)
+      clients.set(key, client)
+    }
+    try {
+      const { token } = await client.getAccessToken()
+      if (!token) throw new Error()
+      return token
+    } catch (error) {
+      // Never expose Gaxios request headers, assertions or response bodies.
+      const message = error instanceof Error ? error.message : ''
+      if (message.startsWith('No se obtuvo identidad temporal') || message.startsWith('Identidad OIDC inválida')) throw new Error(message)
+      const status = Number((error as { response?: { status?: number } })?.response?.status)
+      throw new Error(`Falló la federación Google STS/IAM${Number.isInteger(status) && status >= 400 && status <= 599 ? ` (HTTP ${status})` : ''}. Revisa el proveedor OIDC y el permiso de suplantación de la cuenta de lectura.`)
+    }
+  })()
+  pending.set(key, task)
+  try { return await task } finally { pending.delete(key) }
 }

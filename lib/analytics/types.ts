@@ -1,9 +1,14 @@
-export type ProviderId = 'firebase' | 'cloudinary' | 'vercel'
+export type ProviderId = 'firebase' | 'cloudinary' | 'vercel' | 'ga4'
 export type Origin = 'api' | 'manual'
 export type QuotaPeriod = 'day' | 'month' | 'rolling30' | 'stock'
 export interface DateRange { start: string; end: string }
 export interface Summary { visitors: number; sessions: number; active: number; views: number; duration: number }
 export interface DimensionRow { name: string; value: number }
+export interface RealtimeTraffic {
+  syncedAt: string; windowMinutes: 30
+  activeUsers: number | null; views: number | null; eventCount: number | null
+  pages: DimensionRow[] | null; events: DimensionRow[] | null; notes: string[]
+}
 export interface Traffic {
   range: DateRange; previousRange: DateRange; timezone: string; syncedAt: string
   summary: Summary; previous: Summary
@@ -11,6 +16,7 @@ export interface Traffic {
   pages: DimensionRow[]; devices: DimensionRow[]; browsers: DimensionRow[]
   countries: DimensionRow[]; sources: DimensionRow[]; hours: DimensionRow[]; weekdays: DimensionRow[]
   audience: DimensionRow[] | null; notes: string[]
+  apiQuota?: Resource[]
   baseline: { range: DateRange; timezone: string; visitorDays: number; days: number }
 }
 export interface Resource {
@@ -22,7 +28,10 @@ export interface Resource {
 }
 export interface Service {
   id: ProviderId; name: string; plan: string | null; syncedAt: string | null
-  connection: 'connected' | 'unconfigured' | 'error' | 'manual'
+  connection: 'connected' | 'limited' | 'unconfigured' | 'error' | 'manual'
+  detectedPlan?: string | null
+  consoleUrl?: string
+  activity?: { deployments: number; complete: boolean; start: string; end: string; buildMinutes?: number; lastDeploymentAt?: string | null; lastDeploymentState?: string | null }
   availability: string; notes: string[]; resources: Resource[]
   firebaseInfo?: { checkedAt: string; freeTier: boolean | null; billingEnabled: boolean | null; location: string | null }
   billing?: { start: string; end: string; billed: number; effective: number; currency: 'USD'; scope: 'project'; excludedRows: number; observedAt: string; attributedEstimate: boolean }

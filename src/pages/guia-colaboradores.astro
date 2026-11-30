@@ -43,6 +43,10 @@ import { imageTableSnippet } from '@/lib/table-snippets';
           <a href="#guia-completa" class="inline-flex items-center gap-1.5 rounded-md py-1 text-xs font-semibold text-[#7f0303] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-[#fca5a5]">Ir a la guía completa <ArrowRight size={15} aria-hidden="true" /></a>
         </div>
         <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-30">30 de noviembre de 2026</time> · Medición al volver a una página pública</summary>
+          <p class="mt-4 text-sm leading-6">Con consentimiento, volver desde el workspace a una página pública vuelve a registrar esa visita una sola vez. Las páginas privadas continúan excluidas y se conserva tu elección anterior. <a href="#guia-privacidad-analitica" class="underline">Medición y privacidad</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
           <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-29">29 de noviembre de 2026</time> · Corrección del centrado de fracciones</summary>
           <p class="mt-4 text-sm leading-6">Se corrige un estilo de justificación que se heredaba dentro de las ecuaciones y desplazaba sus denominadores. Las fracciones vuelven a usar la alineación propia de KaTeX; se conservan los párrafos justificados y las leyendas centradas. No es necesario modificar las fórmulas de los documentos. <a href="#guia-formulas" class="underline">Ver cómo escribir ecuaciones</a>.</p>
         </details>
@@ -184,6 +188,7 @@ import { imageTableSnippet } from '@/lib/table-snippets';
 
       <section id="guia-privacidad-analitica" class="mb-8 scroll-mt-24 rounded-xl border border-[#d5baba] bg-white p-5 dark:border-[#4d282b] dark:bg-[#1a0f10]">
         <h2 class="font-sans text-xl font-bold">Medición de visitas y privacidad</h2>
+        <p class="mt-3 text-sm leading-6">Al volver desde el workspace, la medición opcional se reanuda solo en la página pública y conserva tu elección anterior.</p>
         <p class="mt-3 text-sm leading-6">Cuando esté habilitada la medición, puedes permitirla o rechazarla. En las páginas públicas, abre Medición de visitas para cambiar tu elección. Al rechazar, no se carga Google Analytics; al revocar un permiso anterior se eliminan las cookies accesibles de esa medición y se recarga la página.</p>
         <p class="mt-3 text-sm leading-6">Se consultan estadísticas agregadas de navegación, dispositivos, fuentes y ubicación aproximada. No enviamos nombre, correo, búsquedas, formularios ni direcciones con parámetros. Google puede procesar datos de conexión y un identificador de navegador de hasta siete días. Se desactiva la personalización publicitaria. No se miden páginas del workspace. Un contexto temporal de acceso agrupa visitas públicas y de colaboradores sin identificar a la persona.</p>
         <p class="mt-3 text-sm leading-6">El permiso es opcional: puedes seguir leyendo y colaborando si lo rechazas. Las cifras no incluyen a todos los visitantes ni se utilizan para evaluar individualmente a los colaboradores.</p>

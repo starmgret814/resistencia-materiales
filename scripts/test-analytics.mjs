@@ -17,15 +17,133 @@ function loader(overrides = {}, globals = {}) {
     const code = ts.transpileModule(source, { fileName: absolute, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText
     const exports = {}
     modules.set(absolute, exports)
-    vm.runInNewContext(code, { exports, require: name => {
+    vm.runInNewContext(code, { exports, __MC361_ANALYTICS_DEV__: false, require: name => {
       if (Object.hasOwn(overrides, name)) return overrides[name]
-      if (name.startsWith('@/') || name.startsWith('.')) return load((name.startsWith('@/') ? name.slice(2) : path.relative(root, path.resolve(path.dirname(absolute), name))) + '.ts')
+      if (name.startsWith('@/') || name.startsWith('.')) {
+        const base = name.startsWith('@/') ? name.slice(2) : path.relative(root, path.resolve(path.dirname(absolute), name))
+        return load(base + (fs.existsSync(path.resolve(root, base + '.ts')) ? '.ts' : '.tsx'))
+      }
       return require(name)
     }, URL, URLSearchParams, Date, Intl, Error, Buffer, Response, Request, Headers, TextEncoder, TextDecoder, AbortSignal, process: { env: {} }, fetch: () => { throw new Error('Unexpected network call in isolated tests.') }, ...globals }, { filename: absolute })
     return exports
   }
 }
+// Astro's private env differs from process.env: reproduce the real dev-server
+// failure and verify file-location bootstrap plus serialized local CLI renewal.
+const localProcess = { env: {}, execPath: 'node-test-only', cwd: () => root }
+let localExpiry = Math.floor(Date.now()/1000)+3600, renewals = 0
+const renewalCallbacks = []
+const localOidc = loader({
+  'node:fs/promises': {readFile:async()=> 'fixture.'+Buffer.from(JSON.stringify({exp:localExpiry})).toString('base64url')+'.fixture'},
+  'node:child_process': {execFile:(executable,args,options,callback)=>{renewals++;assert.equal(executable,'node-test-only');assert(!args.some(arg=>arg.includes('secret-fixture')));renewalCallbacks.push(callback)}},
+}, {process:localProcess})('lib/analytics/server/local-oidc.ts')
+localOidc.initializeLocalOidc({DEV:false,VERCEL_OIDC_TOKEN_FILE:'ignored-token-file'})
+assert.equal(localProcess.env.VERCEL_OIDC_TOKEN_FILE,undefined)
+localOidc.initializeLocalOidc({DEV:true,VERCEL_OIDC_TOKEN_FILE:'local-token-file'})
+assert.equal(localProcess.env.VERCEL_OIDC_TOKEN_FILE,'local-token-file')
+localOidc.initializeLocalOidc({DEV:true,VERCEL_OIDC_TOKEN_FILE:'another-file'})
+assert.equal(localProcess.env.VERCEL_OIDC_TOKEN_FILE,'local-token-file','Existing process configuration takes priority.')
+const localEnv={VERCEL_OIDC_TOKEN_FILE:'local-token-file',ANALYTICS_VERCEL_TOKEN:'secret-fixture'}
+await localOidc.ensureLocalOidc(localEnv);assert.equal(renewals,0)
+localExpiry=1
+const renewalOne=localOidc.ensureLocalOidc(localEnv), renewalTwo=localOidc.ensureLocalOidc(localEnv)
+await new Promise(resolve=>setTimeout(resolve,0))
+assert.equal(renewals,1,'Expired identity must trigger only one official CLI refresh.')
+renewalCallbacks.shift()(null)
+await Promise.all([renewalOne,renewalTwo])
+const renewalFailure=localOidc.ensureLocalOidc(localEnv)
+await new Promise(resolve=>setTimeout(resolve,0))
+renewalCallbacks.shift()(new Error('private CLI output must not escape'))
+await assert.rejects(renewalFailure,/No se pudo renovar/)
+await assert.rejects(localOidc.ensureLocalOidc(localEnv),/en espera/)
+assert.equal(renewals,2,'A failed renewal must back off rather than spawning repeated CLI calls.')
+console.log('PASS: Astro development OIDC bootstrap, production isolation, fresh files, serialized renewal and error backoff.')
+// Official WIF client: scopes, trusted endpoints, fresh subject supply, concurrency
+// and error redaction. These are isolated fixtures, never sent to any provider.
+const oidcEnv = { GCP_PROJECT_ID: 'demo-analytics', GCP_PROJECT_NUMBER: '123456789', GCP_SERVICE_ACCOUNT_EMAIL: 'reader@demo-analytics.iam.gserviceaccount.com', GCP_WORKLOAD_IDENTITY_POOL_ID: 'pool', GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID: 'vercel', ANALYTICS_VERCEL_TEAM_SLUG: 'test-team', ANALYTICS_VERCEL_PROJECT_NAME: 'test-project', ANALYTICS_VERCEL_TEAM_ID: 'team_test', ANALYTICS_VERCEL_PROJECT_ID: 'prj_test' }
+const claim = { iss: 'https://oidc.vercel.com/test-team', aud: 'https://vercel.com/test-team', owner: 'test-team', project: 'test-project', environment: 'development', sub: 'owner:test-team:project:test-project:environment:development', exp: Math.floor(Date.now()/1000)+3600 }
+const jwt = payload => 'fixture.' + Buffer.from(JSON.stringify(payload)).toString('base64url') + '.fixture'
+let subject = jwt(claim), supplierCalls = 0, accessCalls = 0
+const clients = []
+const google = loader({
+  '@vercel/oidc': { getVercelOidcToken: async options => { supplierCalls++; assert.equal(options.audience, undefined, 'STS audience must not replace the Vercel token aud.'); return subject } },
+  'google-auth-library': { IdentityPoolClient: class {
+    constructor(options) { this.options=options; this.transporter={defaults:{}}; clients.push(this) }
+    async getAccessToken() { accessCalls++; await this.options.subject_token_supplier.getSubjectToken(); return {token:'temporary-fixture'} }
+  } },
+})('lib/analytics/server/google.ts')
+assert.equal(google.hasGoogle(oidcEnv), true)
+assert.equal(google.hasGoogle({ANALYTICS_GOOGLE_PRIVATE_KEY:'obsolete'}), false)
+await assert.rejects(google.googleToken({...oidcEnv, VERCEL_ENV:'preview'}), /Preview/)
+await assert.rejects(google.googleToken({...oidcEnv, GCP_SERVICE_ACCOUNT_EMAIL:'bad/endpoint'}), /inválidos/)
+const simultaneous = await Promise.all([google.googleToken(oidcEnv),google.googleToken(oidcEnv)])
+assert.deepEqual(simultaneous,['temporary-fixture','temporary-fixture'])
+assert.equal(accessCalls,1, 'Concurrent calls must share one exchange.')
+assert.equal(clients.length,1)
+assert.equal(clients[0].options.audience,'//iam.googleapis.com/projects/123456789/locations/global/workloadIdentityPools/pool/providers/vercel')
+assert.equal(clients[0].options.token_url,'https://sts.googleapis.com/v1/token')
+assert(clients[0].options.service_account_impersonation_url.startsWith('https://iamcredentials.googleapis.com/'))
+assert(clients[0].scopes.includes('https://www.googleapis.com/auth/analytics.readonly'))
+assert(clients[0].scopes.includes('https://www.googleapis.com/auth/monitoring.read'))
+await google.googleToken(oidcEnv)
+assert.equal(clients.length,1, 'Reuse the official client so its access-token expiration cache remains effective.')
+assert.equal(supplierCalls,2, 'A renewed subject must be read from the live source, not captured at client creation.')
+await google.googleToken(oidcEnv,'metadata')
+assert(clients[1].scopes.includes('https://www.googleapis.com/auth/cloud-billing.readonly'))
+for (const patch of [{environment:'preview'}, {iss:'https://invalid.test'}, {aud:'//iam.googleapis.com/wrong'}, {owner:'another-team'}, {project:'another-project'}, {exp:1}]) {
+  subject=jwt({...claim,...patch})
+  await assert.rejects(google.googleToken(oidcEnv), /Identidad OIDC inválida/)
+}
+const brokenGoogle=loader({
+ '@vercel/oidc': {getVercelOidcToken:async()=>jwt(claim)},
+ 'google-auth-library': {IdentityPoolClient:class {transporter={defaults:{}}; async getAccessToken(){const error=new Error('SECRET-assertion-credentials');error.response={status:403,data:{token:'SECRET'}};throw error}}},
+})('lib/analytics/server/google.ts')
+await assert.rejects(brokenGoogle.googleToken(oidcEnv),error=>error.message.includes('HTTP 403')&&!error.message.includes('SECRET'))
+const billingGoogle=loader({}, {fetch:async()=>Response.json({error:{message:'This API method requires billing to be enabled. Sensitive project details'}},{status:403})})('lib/analytics/server/google.ts')
+await assert.rejects(billingGoogle.fetchJSON('https://monitoring.googleapis.com/v3/projects/demo/timeSeries'), /Cloud Monitoring exige facturación/)
+console.log('PASS: OIDC/STS scopes, trusted configuration, Preview exclusion, rotating subject supplier, exchange deduplication and safe errors.')
 const load = loader()
+// Realtime is a separate GA4 schema, with independent totals and no Firestore I/O.
+let realtimeMode = 'ok', realtimeCalls = 0, realtimeClock = Date.now()
+const realtimeProvider = loader({ './google': {
+  googleConfigKeys: ['GCP_PROJECT_ID'], googleToken: async () => 'fixture-only',
+  fetchJSON: async (url, init) => {
+    realtimeCalls++
+    assert(String(url).endsWith(':runRealtimeReport'))
+    const query = JSON.parse(init.body)
+    assert.deepEqual(query.minuteRanges, [{startMinutesAgo:29,endMinutesAgo:0}])
+    assert(!JSON.stringify(query).includes('pagePath') && !JSON.stringify(query).includes('customEvent:'))
+    if (realtimeMode === 'failed' || realtimeMode === 'partial' && !query.dimensions.length) throw new Error('provider failed')
+    if (realtimeMode === 'empty') return {kind:'analyticsData#runRealtimeReport',propertyQuota:{}}
+    if (realtimeMode === 'malformed') return {}
+    const totals = !query.dimensions.length
+    return {metricHeaders:query.metrics.map(metric=>({name:metric.name})), rows:totals ? [{metricValues:[{value:'11'},{value:'15'},{value:'20'}]}] : [{dimensionValues:[{value:'test-title'}],metricValues:[{value:'7'}]}]}
+  },
+} }, {Date: class extends Date {static now(){return realtimeClock}}})('lib/analytics/server/realtime.ts')
+const realtimeEnv = {GCP_PROJECT_ID:'demo-analytics',ANALYTICS_GA4_PROPERTY_ID:'123'}
+const currentRealtime = await realtimeProvider.loadRealtime(realtimeEnv)
+assert.equal(currentRealtime.activeUsers,11, 'Distinct users must come from the total, not a sum by page.')
+assert.equal(currentRealtime.pages[0].value,7)
+realtimeMode='partial'
+assert.equal((await realtimeProvider.loadRealtime(realtimeEnv)).activeUsers,null)
+realtimeMode='empty'
+assert.equal((await realtimeProvider.loadRealtime(realtimeEnv)).activeUsers,0, 'A successful GA4 empty envelope is an observed zero.')
+realtimeMode='malformed'
+await assert.rejects(realtimeProvider.loadRealtime(realtimeEnv),/No se pudo/)
+realtimeMode='ok';realtimeCalls=0
+await Promise.all([realtimeProvider.cachedRealtime(realtimeEnv),realtimeProvider.cachedRealtime(realtimeEnv)])
+assert.equal(realtimeCalls,3, 'Concurrent refreshes share three GA4 requests, without Firestore writes.')
+await realtimeProvider.cachedRealtime(realtimeEnv);assert.equal(realtimeCalls,3)
+realtimeClock+=60001;realtimeMode='failed'
+const outdatedRealtime = await realtimeProvider.cachedRealtime(realtimeEnv)
+assert.equal(outdatedRealtime.stale,true)
+assert.equal(outdatedRealtime.data.activeUsers,11)
+await realtimeProvider.cachedRealtime(realtimeEnv);assert.equal(realtimeCalls,6, 'Failed refresh is backed off for one minute.')
+const realtimeAPI = loader({ '@/lib/analytics/server/google': {hasGoogle:()=>false} })('src/pages/api/analytics-realtime.ts')
+assert.equal((await realtimeAPI.GET({locals:{session:{role:'editor'}}})).status,403)
+assert.equal((await realtimeAPI.GET({locals:{}})).status,403)
+assert.equal((await (await realtimeAPI.GET({locals:{session:{role:'admin'}}})).json()).data,null)
+console.log('PASS: GA4 realtime schema, independent totals, partial failures, honest empty envelopes, in-memory cache/backoff and admin-only route.')
 const model = load('lib/analytics/model.ts')
 const validation = load('lib/analytics/validation.ts')
 const range = { start: '2026-10-01', end: '2026-10-30' }
@@ -64,6 +182,30 @@ const contract = { provider: 'firebase', plan: 'Confirmed plan', confirmedAt: '2
 assert.equal(model.paidCost(contract, [{ id: 'firebase', resources: [resource] }], traffic, 100, 0), 30)
 assert.equal(model.paidCost({ ...contract, paid: { ...contract.paid, rates: [] } }, [{ id: 'firebase', resources: [resource] }], traffic, 100, 0), null)
 const settings = validation.validateSettings({ contracts: [contract], imports: [] })
+const catalog = load('lib/analytics/catalog.ts')
+const scenario = load('lib/analytics/scenario.ts')
+const defaults = catalog.presentedServices([], {contracts:[],imports:[]})
+assert.equal(defaults.length,4)
+assert(defaults.every(service=>catalog.planFor(service,{contracts:[],imports:[]}).cost===0),'The administrator confirmed all four current subscriptions are free.')
+assert(defaults.flatMap(service=>service.resources).every(resource=>resource.used===null),'Documented quotas must never manufacture usage.')
+const paidDetected={...defaults[1],plan:'Plus',detectedPlan:'Plus',connection:'connected'}
+assert.equal(catalog.planFor(paidDetected,{contracts:[],imports:[]}).cost,null,'A detected paid plan must not inherit the previous free cost.')
+const registered={...contract,provider:'cloudinary',plan:'Plus',monthlyCost:99,limits:[{resource:'credits',limit:225,period:'rolling30'}]}
+const freeApi={...defaults[1],plan:'Free',detectedPlan:'Free',connection:'connected',resources:[{...resource,id:'credits',used:4,limit:25,period:'rolling30',limitOrigin:'api'}]}
+const mismatchSettings={contracts:[registered],imports:[]}
+assert.equal(catalog.planFor(freeApi,mismatchSettings).cost,0)
+assert.equal(catalog.planFor(freeApi,mismatchSettings).mismatch,true)
+assert.equal(catalog.presentedServices([freeApi],mismatchSettings)[1].resources[0].limit,25,'Detected API quotas outrank recorded plan alternatives.')
+assert.equal(validation.validateSettings({contracts:catalog.PROVIDERS.map(provider=>({...contract,provider})),imports:[]}).contracts.length,4)
+const hypInput={rate:2,fixedDaily:10,initial:100,resetDay:null}
+assert.equal(scenario.hypothetical({...resource,limit:1000},100,0,7,hypInput).total,1470)
+assert.equal(scenario.hypothetical({...resource,period:'stock',limit:1000},100,0,7,hypInput).peakQuota,1570)
+assert.equal(scenario.hypothetical({...resource,period:'month'},1,0,30,hypInput),null,'Unknown monthly renewal must not be invented.')
+const month=scenario.hypothetical({...resource,period:'month',limit:100},1,0,4,{rate:2,fixedDaily:0,initial:99,resetDay:31},'2026-02-27')
+assert.deepEqual(Array.from(month.rows,row=>row.value),[101,2,4,6],'Renewal day 31 clamps to the last day of February.')
+assert.equal(scenario.hypotheticalCapacity({...resource,limit:1000},0,30,{rate:2,fixedDaily:0,initial:0,resetDay:null}),499)
+assert.equal(scenario.hypothetical({...resource,period:'rolling30',limit:1000},10,0,60,{rate:2,fixedDaily:0,initial:0,resetDay:null}).peakQuota,600)
+console.log('PASS: four confirmed free plans, unknown paid costs, API/contract quota precedence and explicit daily/rolling/monthly/stock hypotheses.')
 assert.equal(settings.contracts[0].monthlyCost, 0)
 assert.throws(() => validation.validateSettings({ contracts: [{ ...contract, monthlyCost: -1 }], imports: [] }))
 assert.throws(() => validation.validateSettings({ contracts: [contract, contract], imports: [] }))
@@ -100,12 +242,33 @@ assert.equal(serviceResults.find(item => item.id === 'cloudinary').resources[0].
 assert.equal(serviceResults.find(item => item.id === 'cloudinary').resources[1].used, null, 'Absent consumption is unknown, never zero.')
 assert.equal(serviceResults.find(item => item.id === 'firebase').connection, 'unconfigured')
 assert.equal(serviceResults.find(item => item.id === 'vercel').resources.length, 0)
+const scopedProviders = loader({ './google': { hasGoogle: () => false, fetchJSON: async url => {
+  if (String(url).includes('/deployments')) return { deployments: [{ state: 'READY' }] }
+  throw new Error('HTTP 403')
+} }, './vercel-billing': { loadVercelBilling: async () => ({ resources: [], matched: 0, excludedRows: 0 }) } })('lib/analytics/server/providers.ts')
+const scopedVercel = (await scopedProviders.loadServices({ ANALYTICS_VERCEL_TOKEN: 'test', ANALYTICS_VERCEL_PROJECT_ID: 'test-project', ANALYTICS_VERCEL_TEAM_ID: 'test-team' }, null)).find(service => service.id === 'vercel')
+assert.equal(scopedVercel.connection, 'connected', 'Missing team permissions must not discard authorized deployment data.')
+assert.equal(scopedVercel.plan, null, 'A forbidden plan must remain unknown.')
+assert(scopedVercel.availability.includes('READY'))
 assert.equal(serviceResults.find(item => item.id === 'cloudinary').resources[0].observedAt, '2026-11-29', 'A date-only provider observation must not acquire an invented midnight timestamp.')
 assert.equal(serviceResults.find(item => item.id === 'cloudinary').resources[0].start, null, 'A rolling-window boundary must not acquire an invented timezone.')
 const confirmed = providers.applySettings(serviceResults, { contracts: [contract], imports: [] })
 assert.equal(confirmed.find(item => item.id === 'firebase').resources.length, 0, 'A plan is not evidence of measured usage.')
 
 // API rechecks authorization, validates dates, enforces Origin and stale-write protection.
+const blockedMonitoring = loader({ './google': { hasGoogle: () => true, googleToken: async () => 'temporary-test-only', fetchJSON: async url => {
+  assert(String(url).includes('/projects/demo-analytics/'), 'All Firebase queries must target the configured project.')
+  if (String(url).includes('billingInfo')) return {billingEnabled:false}
+  if (String(url).includes('firestore.googleapis.com/v1/')) return {freeTier:true,locationId:'test-region'}
+  throw new Error('Cloud Monitoring exige facturación habilitada para esta consulta.')
+} } })('lib/analytics/server/providers.ts')
+const blockedFirebase = (await blockedMonitoring.loadServices({GCP_PROJECT_ID:'demo-analytics'},null)).find(service=>service.id==='firebase')
+assert.equal(blockedFirebase.connection,'limited')
+assert.equal(blockedFirebase.firebaseInfo.billingEnabled,false)
+assert.equal(blockedFirebase.resources.length,4)
+assert(blockedFirebase.resources.every(resource=>resource.used===null && resource.limitOrigin==='documented'))
+assert.equal(blockedFirebase.resources.find(resource=>resource.id==='read').limit,50000)
+assert.equal(blockedFirebase.notes.filter(note=>note.startsWith('Cloud Monitoring exige')).length,1)
 const apiStore = { value: null }
 const api = loader({
   '@/lib/analytics/server/store': { boundedHistory: cacheModule.boundedHistory, AnalyticsStore: class { async read() { return { value: apiStore.value } } async write(id, value) { apiStore.value = value; return 'v1' } }, cached: async () => ({ data: { services: [], history: [] }, syncedAt: null, nextSyncAt: null, stale: false, note: null }) },
@@ -154,12 +317,12 @@ assert.equal(report.audience, null)
 assert(batchSizes.every(size => size <= 5))
 
 const metadata = loader({ './google': { googleToken: async () => 'read-only-metadata', fetchJSON: async url => String(url).includes('billingInfo') ? { billingEnabled: false } : String(url).includes('timeSeries') ? { timeSeries: [{ points: [{ interval: { endTime: '2026-11-29T20:00:00Z' }, value: { int64Value: '1000' } }, { interval: { endTime: '2026-11-29T19:00:00Z' }, value: { int64Value: '2000' } }] }] } : { freeTier: true, locationId: 'test-region' } } })('lib/analytics/server/firebase-metadata.ts')
-const metadataResult = await metadata.firebaseMetadata({})
+const metadataResult = await metadata.firebaseMetadata({GCP_PROJECT_ID:'demo-analytics'})
 assert.equal(metadataResult.info.freeTier, true)
 assert.equal(metadataResult.info.billingEnabled, false)
 assert.equal(metadata.applyFreeAllowance([{ ...resource, limit: null }], metadataResult.info)[0].limit, 50000)
 assert.equal(metadata.applyFreeAllowance([{ ...resource, limit: null }], { ...metadataResult.info, freeTier: null })[0].limit, null, 'Unknown eligibility cannot acquire a guessed free quota.')
-assert.equal((await metadata.firestoreStorage('test')).used, 1000, 'Storage is the latest gauge, never the sum of historical sizes.')
+assert.equal((await metadata.firestoreStorage('test', 'demo-analytics')).used, 1000, 'Storage is the latest gauge, never the sum of historical sizes.')
 
 // No visitor tag or request before consent; sanitized URLs after consent and disabled in workspace.
 const storage = new Map()
@@ -185,9 +348,14 @@ assert.equal(pageView[2].page_location, 'https://example.invalid/curso/01/test')
 assert.equal(pageView[2].page_referrer, 'https://search.invalid')
 assert.equal(pageView[2].workspace_audience, 'colaborador')
 assert(!JSON.stringify(events).includes('email=private'))
+navHandlers.get('astro:page-load')()
+assert.equal(consentWindow.dataLayer.filter(args => args[0] === 'event').length, 1, 'Initial load and Astro page-load must not duplicate page_view.')
 testLocation.pathname = '/workspace-mc361/content/chapters'
 navHandlers.get('astro:page-load')()
 assert.equal(consentWindow['ga-disable-G-TEST'], true)
+testLocation.pathname = '/curso/01/test'
+navHandlers.get('astro:page-load')()
+assert.equal(consentWindow.dataLayer.filter(args => args[0] === 'event').length, 2, 'Returning from the private workspace must record the new public visit once.')
 listeners.get('[data-analytics-reject]')()
 assert(cookieWrites.some(cookie => cookie.startsWith('_ga=;')))
 assert.equal(testLocation.reloaded, true)
@@ -201,19 +369,19 @@ assert.equal(tagScripts.length, 1)
 const React = require('react')
 const empty = { data: null, syncedAt: null, nextSyncAt: null, stale: false, note: null }
 const response = { revision: 'test', traffic: empty, resources: { ...empty, data: { services: ['firebase', 'cloudinary', 'vercel'].map(id => ({ id, name: id, plan: null, syncedAt: null, connection: 'unconfigured', availability: 'Sin comprobar', resources: [], notes: [] })), history: [] } }, settings: { contracts: [], imports: [] }, configured: { google: false, traffic: false, cloudinary: false, vercel: false } }
-const moduleText = ['Costo actual de funcionamiento', 'Conecta GA4', 'Historial de consumo', 'Simulador de crecimiento', 'Sin cuotas verificadas']
-for (let tab = 0; tab < 5; tab++) {
+const moduleText = ['Medición de tráfico sin configurar', 'Costo mensual base', 'Simulador de capacidad y costos']
+for (let tab = 0; tab < 3; tab++) {
   let hook = 0
   const Dashboard = loader({ react: { ...React, useState: initial => { const index = hook++; return React.useState(index === 1 ? response : index === 2 ? tab : initial) } } })('components/analytics-dashboard.tsx').default
   const markup = renderToStaticMarkup(React.createElement(Dashboard))
   assert(markup.includes(moduleText[tab]))
-  assert.equal((markup.match(/role="tab"/g) || []).length, 5)
-  assert(markup.includes('Conexiones, planes y registros'))
+  assert.equal((markup.match(/role="tab"/g) || []).length, 3)
+  assert(markup.includes('Configuraci')); assert(!markup.includes('<form class="an-form"')); if(tab===1)assert(markup.includes('0 USD'))
   if (process.argv.includes('--preview')) {
     const cssRoot = path.join(root, '.vercel/output/static/_astro')
     const styles = fs.readdirSync(cssRoot).filter(file => file.endsWith('.css')).map(file => `<link rel="stylesheet" href="/_astro/${file}">`).join('')
     fs.mkdirSync(path.join(root, '.tmp/analytics-preview'), { recursive: true })
-    const navigation = ['General', 'Contenido', 'Servicios', 'Proyecciones', 'Alertas'].map((label, index) => `<a href="/${index}.html" style="margin-right:16px">${label}</a>`).join('')
+    const navigation = ['Tr?fico', 'Recursos', 'Proyecciones'].map((label, index) => `<a href="/${index}.html" style="margin-right:16px">${label}</a>`).join('')
     fs.writeFileSync(path.join(root, `.tmp/analytics-preview/${tab}.html`), `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${styles}<body style="background:#f8f5f4;font-family:Inter,Arial,sans-serif"><header style="padding:12px 24px;background:white;border-bottom:1px solid #eadada;color:#6a2022">MC361 · Revisión visual aislada · Sin conexiones ni datos ficticios<nav>${navigation}</nav></header><main style="max-width:1152px;margin:auto;padding:24px">${markup}</main></body></html>`)
   }
 }
@@ -222,11 +390,14 @@ if (process.argv.includes('--build')) {
   const staticRoot = path.join(root, '.vercel/output/static')
   assert(!fs.existsSync(path.join(staticRoot, 'workspace-mc361/management/analytics/index.html')), 'The private dashboard must not be prerendered.')
   assert(!fs.existsSync(path.join(staticRoot, 'api/analytics/index.html')))
+  assert(!fs.existsSync(path.join(staticRoot, 'api/analytics-realtime/index.html')))
+  assert(!fs.existsSync(path.join(root, '.vercel/output/functions/_render.func/scripts/refresh-analytics-oidc.mjs')), 'Local credential renewal CLI must not be copied into the production function.')
   const privateEnv = fs.existsSync(path.join(root, '.env.local')) ? parseEnv(fs.readFileSync(path.join(root, '.env.local'), 'utf8')) : {}
   const secretValues = Object.entries(privateEnv).filter(([key, value]) => /PRIVATE_KEY|SECRET|TOKEN|CLOUDINARY_API_KEY/.test(key) && value.length >= 8).map(([, value]) => value)
+  if (privateEnv.VERCEL_OIDC_TOKEN_FILE && fs.existsSync(privateEnv.VERCEL_OIDC_TOKEN_FILE)) secretValues.push(fs.readFileSync(privateEnv.VERCEL_OIDC_TOKEN_FILE, 'utf8').trim())
   for (const file of fs.readdirSync(path.join(staticRoot, '_astro')).filter(file => /\.(js|map)$/.test(file))) {
     const code = fs.readFileSync(path.join(staticRoot, '_astro', file), 'utf8')
-    assert(!/CLOUDINARY_API_SECRET|ANALYTICS_GOOGLE_PRIVATE_KEY|oauth2\.googleapis\.com\/token/.test(code), `Server credential code leaked into ${file}`)
+    assert(!/CLOUDINARY_API_SECRET|ANALYTICS_GOOGLE_PRIVATE_KEY|sts\.googleapis\.com|iamcredentials\.googleapis\.com|VERCEL_OIDC_TOKEN|google-auth-library/.test(code), `Server credential code leaked into ${file}`)
     assert(!secretValues.some(value => code.includes(value)), `A configured private credential leaked into ${file}`)
   }
   console.log('PASS: private analytics routes stay server-rendered and provider credential code is absent from public JS.')

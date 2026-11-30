@@ -26,7 +26,7 @@ export function bindAnalyticsConsent() {
   const win = window as unknown as Window & Record<string, unknown>
   const state = window.mc361Analytics ||= { loaded: false, lastPage: '', navigationBound: false }
   const page = () => {
-    if (location.pathname.startsWith('/workspace-mc361') || location.pathname.startsWith('/muestra-')) { win[`ga-disable-${id}`] = true; return }
+    if (location.pathname.startsWith('/workspace-mc361') || location.pathname.startsWith('/muestra-')) { win[`ga-disable-${id}`] = true; state.lastPage = ''; return }
     if (readConsent() !== 'granted') return
     win[`ga-disable-${id}`] = false
     const cleanURL = location.origin + location.pathname

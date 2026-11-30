@@ -19,7 +19,7 @@ export const GET: APIRoute = async ({ locals, request, cookies, url }) => {
   try {
     const env = { ...import.meta.env, ...process.env } as unknown as AnalyticsEnv
     // Only a digest enters cache metadata; credentials themselves never leave this scope.
-    const namespace = createHash('sha256').update(JSON.stringify(Object.entries(env).filter(([name]) => /^(ANALYTICS_|CLOUDINARY_)/.test(name)).sort(([a], [b]) => a.localeCompare(b)))).digest('hex')
+    const namespace = createHash('sha256').update(JSON.stringify(Object.entries(env).filter(([name]) => /^(ANALYTICS_|CLOUDINARY_|GCP_)/.test(name)).sort(([a], [b]) => a.localeCompare(b)))).digest('hex')
     const store = new AnalyticsStore(tokenFrom(request, cookies))
     const settings = (await store.read<Settings>('settings')).value || blankSettings
     const configured = { google: hasGoogle(env), traffic: hasGoogle(env) && !!env.ANALYTICS_GA4_PROPERTY_ID, cloudinary: !!(env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET && env.CLOUDINARY_CLOUD_NAME), vercel: !!(env.ANALYTICS_VERCEL_TOKEN && env.ANALYTICS_VERCEL_PROJECT_ID) }
@@ -37,7 +37,7 @@ export const GET: APIRoute = async ({ locals, request, cookies, url }) => {
       // A single bounded daily series, never one document per visitor or event.
       if (!await store.write('history', entries, historyDoc.version ?? null)) throw new Error('El historial se actualizó en otra instancia; reintenta más tarde.')
       return { services, history: entries }
-    }, 60 * 60_000, namespace)
+    }, 60 * 60_000, `${namespace}:resources-v2`)
     const combinedHistory = [...(resources.data?.history || []), ...(settings.manualHistory || [])].sort((a, b) => a.at.localeCompare(b.at))
     const result: AnalyticsResponse = { revision: createHash('sha256').update(JSON.stringify(settings)).digest('hex'), traffic, resources: { ...resources, data: resources.data ? { ...resources.data, services: applySettings(resources.data.services, settings), history: combinedHistory } : null }, settings, configured }
     return Response.json(result, { headers })

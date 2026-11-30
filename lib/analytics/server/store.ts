@@ -8,7 +8,11 @@ export class AnalyticsStore {
   async read<T>(id: string): Promise<Document<T>> {
     const response = await fetch(ROOT + encodeURIComponent(id), { headers: { Authorization: `Bearer ${this.token}` }, signal: AbortSignal.timeout(10_000), cache: 'no-store' })
     if (response.status === 404) return { value: null }
-    if (!response.ok) throw new Error('No se pudo leer la caché privada. Comprueba las reglas de analítica en Firebase.')
+    if (!response.ok) {
+      // Diagnostic status only: never log bearer tokens, document IDs or payloads.
+      console.warn('[analytics] firestore cache read rejected', { status: response.status })
+      throw new Error('No se pudo leer la caché privada. Comprueba las reglas de analítica en Firebase.')
+    }
     const data = await response.json()
     return { value: JSON.parse(data.fields.payload.stringValue) as T, version: data.updateTime }
   }

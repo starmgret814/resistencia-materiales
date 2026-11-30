@@ -8,7 +8,9 @@
   "scripts": {
     "test:analytics": "node scripts/test-analytics.mjs",
     "check:analytics": "node scripts/check-analytics.mjs",
+    "refresh:analytics-oidc": "node scripts/refresh-analytics-oidc.mjs",
     "test:analytics-browser": "node scripts/test-analytics-browser.mjs",
+    "test:analytics-tag": "node scripts/test-analytics-tag-browser.mjs",
     "test:analytics-integration": "firebase emulators:exec --only firestore --project demo-mc361-permissions \"node scripts/test-analytics-integration.mjs\"",
     "postinstall": "node scripts/patch-vercel-adapter.mjs",
     "dev": "astro dev",
@@ -55,10 +57,12 @@
     "@monaco-editor/react": "^4.7.0",
     "@tailwindcss/vite": "^4.0.0",
     "@vercel/analytics": "1.6.1",
+    "@vercel/oidc": "5.0.0",
     "astro": "^4.16.17",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "firebase": "^12.19.0",
+    "google-auth-library": "11.3.4",
     "jose": "^6.2.12",
     "jspdf": "^4.2.1",
     "katex": "^0.16.47",
@@ -86,7 +90,8 @@
     "firebase-tools": "13.35.1",
     "picocolors": "^1.1.1",
     "prompts": "^2.4.2",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vercel": "68.0.0"
   },
   "overrides": {
     "astro": {

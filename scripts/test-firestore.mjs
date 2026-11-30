@@ -9,7 +9,7 @@ if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Run this test through
 const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(':');
 const environment = await initializeTestEnvironment({
   projectId: 'demo-mc361-permissions',
-  firestore: { host, port: Number(port), rules: fs.readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
+  firestore: { host, port: Number(port), rules: fs.readFileSync(process.env.FIRESTORE_RULES_FILE || new URL('../firestore.rules', import.meta.url), 'utf8') },
 });
 const account = (email) => environment.authenticatedContext(email, { email, email_verified: true }).firestore();
 const admin = account('admin@example.invalid');

@@ -6,6 +6,38 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 ## Novedades de administración
 
+### 30 de noviembre de 2026 · Rediseño de Analítica y recursos
+
+- **Mejora visual y de tráfico:** se renovó la composición de **Analítica y recursos** en tres pestañas (**Tráfico**, **Recursos** y **Proyecciones**), incorporando selector de evolución **diaria, semanal y mensual** y una distinción más clara entre cero visitas registradas, ausencia de medición y errores de conexión. [Usar Analítica y recursos](#guia-analitica).
+- **Diagnóstico bajo demanda:** la actividad en tiempo real se retiró de la vista principal de Tráfico y se conserva como herramienta de diagnóstico manual dentro del panel de **Configuración**, sin consultas automáticas permanentes. [Consultar actividad](#guia-tiempo-real).
+- **Recursos y métricas reales:** Firebase muestra sus cuotas documentadas sin barras vacías cuando no hay medición automática; Vercel incorpora tiempo acumulado de build y estado del último despliegue de producción; las barras de progreso se muestran únicamente cuando existen datos suficientes. [Interpretar los datos](#guia-analitica).
+- **Corrección técnica:** se resolvió el error de tipos en el adaptador de proveedores y se limpió la compilación de Astro sin advertencias en el módulo.
+
+### 30 de noviembre de 2026 · Caché privada activada y comprobada
+
+- **Corrección:** se publicó únicamente la regla que faltaba para los agregados de analítica, manteniendo las demás reglas de producción. Se comprobó el acceso desde una petición autenticada del navegador con rol administrador, la persistencia real y la reutilización de la caché. Los accesos anónimos siguen bloqueados. [Usar Analítica y recursos](#guia-analitica).
+- **Verificación:** la API general y la de tiempo real respondieron correctamente con la misma sesión válida. No se necesita proporcionar otra credencial para esta reparación. La web no se desplegó en Vercel. [Consultar actividad](#guia-tiempo-real).
+### 30 de noviembre de 2026 · Corrección de OIDC en el servidor local
+
+- **Corrección:** Astro carga las variables privadas de forma distinta al comprobador de consola. Ahora el servidor local configura al iniciar la ubicación del token temporal para que la biblioteca oficial pueda leerlo. Si el archivo vence o falta, se renueva con Vercel CLI usando el acceso existente, sin claves JSON ni cambios de producción. [Consultar actividad](#guia-tiempo-real).
+- **Diagnóstico de caché:** un rechazo de Firestore registra únicamente su código HTTP en el servidor. Para revisar o publicar las reglas se necesita una sesión Firebase CLI autorizada; la cuenta Google de analítica conserva sus permisos de lectura. [Revisar fuentes](#guia-analitica).
+### 30 de noviembre de 2026 · Actividad en tiempo real
+
+- **Función nueva:** Vista general incorpora usuarios activos, vistas y eventos registrados por GA4 en los últimos treinta minutos. Las páginas se identifican por título; la API no admite sus rutas ni la separación público/colaboradores de ámbito evento. [Usar actividad en tiempo real](#guia-tiempo-real).
+- **Precisión:** las consultas fallidas permanecen desconocidas y las lecturas anteriores se identifican como conservadas. Los metadatos de Firebase muestran elegibilidad gratuita, facturación y región sin confundirlos con consumo. [Revisar las fuentes](#guia-analitica).
+
+### 30 de noviembre de 2026 · Conexión Google sin claves permanentes
+
+- **Función nueva:** lectura de GA4 y metadatos de Firebase mediante identidad temporal de Vercel. No se necesitan claves JSON. [Revisar la conexión y los avisos](#guia-analitica).
+- **Diagnóstico comprobado:** GA4 responde sin vistas registradas; el sitio publicado aún no contiene el nuevo etiquetado. Firestore confirma elegibilidad gratuita y facturación deshabilitada; Monitoring rechaza sus consultas porque exige habilitarla. El sistema muestra esa limitación y conserva el consumo como desconocido. No se habilita facturación. [Interpretar las fuentes](#guia-analitica).
+- **Corrección visual:** un límite confirmado sin lectura de consumo indica «Sin consumo medido»; una serie completamente en cero se explica sin una gráfica vacía. El motivo del bloqueo de Monitoring queda visible junto al estado. [Revisar servicios](#guia-analitica).
+
+### 30 de noviembre de 2026 · Activación con acceso limitado en Vercel
+
+- **Corrección:** el descubrimiento puede obtener el equipo desde el proyecto autorizado, aunque el token no permita listar equipos. Se conservan el despliegue y los datos disponibles cuando falta permiso para consultar el plan; consumos y costos sin acceso siguen identificados como desconocidos. No se modifica el alcance del token ni se contratan servicios. [Revisar las fuentes](#guia-analitica).
+- **Diagnóstico de cargos:** «FOCUS no encontró cargos» significa que la API no tiene cargos para ese intervalo; no confirma que el consumo sea cero. Se distingue de un fallo de permisos. [Interpretar los datos](#guia-analitica).
+- **Corrección móvil:** los dos campos de fecha reservan espacio suficiente para mostrar su valor completo y el botón de aplicar pasa a otra fila cuando hace falta. [Usar los filtros](#guia-analitica).
+
 ### 29 de noviembre de 2026 · Analítica y recursos
 
 - **Activación y validación:** se puede comprobar la configuración sin mostrar credenciales y consultar las APIs en modo de lectura. Se reutilizan identificadores existentes; los nuevos permisos se guardan en el entorno privado. Se corrigieron fechas en móvil, unidades de almacenamiento y fechas de proveedor sin hora. La caché se renueva al cambiar credenciales. [Uso de la sección](#guia-analitica).
@@ -34,6 +66,18 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 ## Analítica y recursos
 
 Entra en **Analítica y recursos** desde la navegación de administración. El selector de fechas filtra el tráfico; las cuotas siguen el periodo de cada proveedor. **Actualizar vista** consulta la caché: tráfico cada 15 minutos y recursos cada hora, al abrir la sección. Revisa la fecha de cada lectura y los avisos de datos conservados.
+
+Una respuesta exitosa de GA4 con cero vistas significa que no hay vistas registradas en ese intervalo, no que se hayan contado todos los visitantes. La recopilación necesita el etiquetado publicado y consentimiento. Si aparece el aviso de facturación de Cloud Monitoring, consulta el uso en la consola de Firebase y conserva el dato como pendiente, o registra una lectura oficial con fecha y fuente. No habilites facturación para eliminar el aviso. Sin una base real comparable, las proyecciones permanecen pendientes.
+
+<a id="guia-tiempo-real"></a>
+
+### Actividad en tiempo real
+
+En **Vista general**, revisa **Actividad en tiempo real**. Su ventana móvil de treinta minutos es independiente del selector de fechas. **Actualizar actividad** reutiliza una caché de sesenta segundos; durante ese intervalo el botón permanece deshabilitado. Puedes activar **Actualizar cada minuto mientras esté visible**: se detiene al ocultar la pestaña o salir de Vista general. Está desactivado inicialmente para reducir consultas.
+
+Los usuarios activos son únicos de la ventana, no personas conectadas en ese instante. Las páginas se agrupan por título y los eventos por nombre; dos páginas con el mismo título se agrupan juntas. No sumes usuarios de filas para obtener el total. La dimensión de evento público/colaboradores solo se consulta en los informes históricos. Las consultas pueden tener retraso de procesamiento y no incluyen visitas sin consentimiento.
+
+**Sin lectura confirmada** y **Medición no disponible** significan que falta una consulta válida, no actividad cero. Si se conserva una lectura anterior tras un error, revisa su hora. El apartado no escribe en Firestore; puede consultarse también cuando falla la caché del resto del dashboard. Para historial, configuración y caché general sí deben estar publicadas las reglas privadas de analítica.
 
 La fuente **franquicia documentada · elegibilidad API** indica que Firestore confirmó que la base puede usar la cuota gratuita. Ese umbral sirve para anticipar gastos, no garantiza que el servicio se detenga al superarlo. Si un proveedor solo devuelve una fecha, la tabla indica que no se informó una hora. Los tamaños pueden mostrarse en KiB, MiB o GiB; los formularios de cuotas conservan la unidad original de la API.
 

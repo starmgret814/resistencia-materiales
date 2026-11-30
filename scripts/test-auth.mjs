@@ -72,7 +72,7 @@ async function request(path, idToken, legacyRole = 'admin') {
   }, () => { proceeded = true; return new Response('allowed'); });
   return { result, proceeded };
 }
-for (const path of ['/api/analytics', '/api/analytics/', '/api/users', '/api/publish', '/api/subchapters', '/api/content-review', '/api/content-review/', '/api/users/', '/api/publish/', '/api/subchapters/']) {
+for (const path of ['/api/analytics-realtime', '/api/analytics-realtime/', '/api/analytics', '/api/analytics/', '/api/users', '/api/publish', '/api/subchapters', '/api/content-review', '/api/content-review/', '/api/users/', '/api/publish/', '/api/subchapters/']) {
   const forged = await request(path);
   assert.equal(forged.result.status, 401);
   assert.equal(forged.proceeded, false, 'Unsigned role cookies must never authorize API mutations.');
@@ -117,6 +117,7 @@ assert.equal((await request('/workspace-mc361/management/guide', token)).result.
 dbStatus = 200;
 role = 'admin';
 assert.equal((await request('/api/analytics', token)).proceeded, true);
+assert.equal((await request('/api/analytics-realtime', token)).proceeded, true);
 assert.equal((await request('/workspace-mc361/management/analytics', token)).proceeded, true);
 assert.equal((await request('/api/users', token)).proceeded, true);
 assert.equal((await request('/api/content-review', token)).proceeded, true);
