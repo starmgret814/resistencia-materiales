@@ -30,7 +30,8 @@ if (process.argv.includes('--live')) {
   const directory = path.join(root, '.tmp/analytics-validation')
   fs.mkdirSync(directory, { recursive: true })
   const outfile = path.join(directory, 'read-only-probe.mjs')
-  await build({ stdin: { contents: "export { loadServices } from './lib/analytics/server/providers'; export { loadRealtime } from './lib/analytics/server/realtime'; export { loadTraffic } from './lib/analytics/server/traffic'; export { googleToken } from './lib/analytics/server/google'; export { defaultRange } from './lib/analytics/model';", resolveDir: root, loader: 'ts' }, outfile, bundle: true, platform: 'node', format: 'esm', packages: 'external', define: { __MC361_ANALYTICS_DEV__: 'false' }, target: 'node22', logLevel: 'silent' })
+  const localMetrics = process.argv.includes('--local-metrics')
+  await build({ stdin: { contents: "export { loadServices } from './lib/analytics/server/providers'; export { loadRealtime } from './lib/analytics/server/realtime'; export { loadTraffic } from './lib/analytics/server/traffic'; export { googleToken } from './lib/analytics/server/google'; export { defaultRange } from './lib/analytics/model';", resolveDir: root, loader: 'ts' }, outfile, bundle: true, platform: 'node', format: 'esm', packages: 'external', define: { __MC361_ANALYTICS_DEV__: String(localMetrics), 'import.meta.env': JSON.stringify({ DEV: localMetrics, VERCEL_OIDC_TOKEN_FILE: env.VERCEL_OIDC_TOKEN_FILE }) }, target: 'node22', logLevel: 'silent' })
   const { loadServices, loadTraffic, loadRealtime, defaultRange, googleToken } = await import(pathToFileURL(outfile))
   if (process.argv.includes('--discover')) console.log(JSON.stringify(await discoverAnalytics(env, googleToken, root), null, 2))
   let traffic = null

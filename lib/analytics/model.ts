@@ -37,11 +37,11 @@ export function dailyQuota(now: Date, timezone = 'America/Los_Angeles') {
   const date = dateInZone(now, timezone)
   return { start: midnight(date, timezone).toISOString(), end: midnight(shiftDate(date, 1), timezone).toISOString() }
 }
-export function utilization(resource: Resource) { return resource.used !== null && resource.limit !== null && resource.limit > 0 ? resource.used / resource.limit * 100 : null }
+export function utilization(resource: Resource) { return resource.quotaUsage !== false && resource.used !== null && resource.limit !== null && resource.limit > 0 ? resource.used / resource.limit * 100 : null }
 export function resourceRate(resource: Resource, traffic: Traffic | null) {
   const base = resource.baseline
   const visitors = traffic?.baseline
-  if (!base || !visitors || resource.period === 'stock' || visitors.days < 7 || visitors.visitorDays <= 0 || base.amount <= 0 || base.timezone !== visitors.timezone || base.range.start !== visitors.range.start || base.range.end !== visitors.range.end) return null
+  if (resource.quotaUsage === false || !base || !visitors || resource.period === 'stock' || visitors.days < 7 || visitors.visitorDays <= 0 || base.amount <= 0 || base.timezone !== visitors.timezone || base.range.start !== visitors.range.start || base.range.end !== visitors.range.end) return null
   return base.amount / visitors.visitorDays
 }
 export function capacity(resource: Resource, traffic: Traffic | null) {

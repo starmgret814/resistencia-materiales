@@ -648,8 +648,8 @@ function ProviderCard({
   traffic: Traffic | null
   onConfigure: () => void
 }) {
-  const measured = service.resources.filter(resource => resource.used !== null)
-  const unmeasured = service.resources.filter(resource => resource.used === null)
+  const measured = service.resources.filter(resource => resource.used !== null || resource.remaining !== undefined)
+  const unmeasured = service.resources.filter(resource => resource.used === null && resource.remaining === undefined)
 
   return (
     <section className="an-provider">
@@ -740,7 +740,7 @@ function ProviderCard({
       {service.id === 'firebase' && (
         <p className="an-provider-note">
           {service.connection === 'limited'
-            ? 'Plan Spark sin facturación: Cloud Monitoring no expone contadores gratuitos por API. Las cuotas mostradas son oficiales.'
+            ? 'Sin lectura válida de Monitoring con la identidad configurada. Revisa los permisos y la fecha de los datos conservados.'
             : 'Cuotas de la base predeterminada.'}{' '}
           <a href={service.consoleUrl || CATALOG.firebase.console} target="_blank" rel="noreferrer">
             Ver uso en Firebase ↗
@@ -754,7 +754,7 @@ function ProviderCard({
       )}
       {service.id === 'vercel' && (
         <p className="an-provider-note">
-          La API pública de Hobby no expone métricas de tráfico/CPU; consulta los consumos exactos en{' '}
+          Las lecturas recientes son telemetría parcial del proyecto; para la cuota total del equipo consulta{' '}
           <a href={service.consoleUrl || CATALOG.vercel.console} target="_blank" rel="noreferrer">
             Vercel Usage ↗
           </a>
@@ -787,16 +787,16 @@ function ProviderCard({
 function ResourceMeter({ resource, provider }: { resource: Resource; provider: ProviderId }) {
   const pct = utilization(resource)
   const label = CATALOG[provider].resources.find(item => item.id === resource.id)?.label || resource.label
-  const remaining = resource.used !== null && resource.limit !== null ? Math.max(0, resource.limit - resource.used) : null
+  const remaining = resource.remaining ?? (resource.quotaUsage !== false && resource.used !== null && resource.limit !== null ? Math.max(0, resource.limit - resource.used) : null)
   const period = {
     day: 'al día · Pacífico',
     month: 'periodo mensual',
     rolling30: 'ventana móvil 30 d',
     stock: 'acumulado · sin reinicio',
-    report: 'intervalo del informe',
+    report: resource.start && resource.end ? `${when(resource.start)} a ${when(resource.end)}` : 'instantánea de cuota',
   }[resource.period]
-  const expired = !!resource.end && Date.parse(resource.end) <= Date.now()
-  const showBar = resource.used !== null && resource.limit !== null && resource.limit > 0
+  const expired = resource.period !== 'report' && !!resource.end && Date.parse(resource.end) <= Date.now()
+  const showBar = pct !== null && resource.used !== null && resource.limit !== null && resource.limit > 0
 
   return (
     <div className={`an-resource ${pct !== null && pct >= 85 ? 'an-resource-high' : ''}`}>
@@ -808,7 +808,7 @@ function ResourceMeter({ resource, provider }: { resource: Resource; provider: P
           </small>
         </span>
         <strong>
-          {quantity(resource, resource.used)}
+          {resource.used === null && remaining !== null ? `${quantity(resource, remaining)} disponibles` : quantity(resource, resource.used)}
           {resource.limit !== null && <small> / {quantity(resource, resource.limit)}</small>}
         </strong>
       </div>
@@ -824,14 +824,15 @@ function ResourceMeter({ resource, provider }: { resource: Resource; provider: P
           <i style={{ width: `${Math.min(100, pct || 0)}%` }} />
         </div>
       )}
+      {resource.requestConsumed !== undefined && <small className="an-provider-note">Cargo de esta solicitud: {num(resource.requestConsumed)} {resource.unit}. {resource.used === null ? 'Acumulado sin verificar.' : 'El valor principal corresponde al bucket.'}</small>}
       <div className="an-resource-foot">
-        <span title={resource.end ? `Renueva: ${when(resource.end)}` : period}>
+        <span title={resource.sourceNote || (resource.end ? `Renueva: ${when(resource.end)}` : period)}>
           {expired ? 'Periodo cerrado' : pct !== null ? `${num(pct, 1)} % utilizado · ${period}` : period}
         </span>
         <span>
           {remaining !== null
             ? `${quantity(resource, remaining)} ${resource.unit === 'bytes' ? '' : resource.unit} disponibles`
-            : 'Incluido en créditos compartidos'}
+            : provider === 'cloudinary' ? 'Incluido en créditos compartidos' : 'Saldo no disponible'}
         </span>
       </div>
     </div>

@@ -18,17 +18,21 @@ export async function firebaseMetadata(env: AnalyticsEnv, previous?: Service['fi
 }
 export function applyFreeAllowance(resources: Resource[], info: Service['firebaseInfo']) {
   if (info?.freeTier !== true) return resources
-  return resources.map(resource => FREE_ALLOWANCE[resource.id] === undefined ? resource : { ...resource, limit: FREE_ALLOWANCE[resource.id], limitOrigin: 'documented' as const, sourceNote: 'Franquicia gratuita documentada por Firebase, con elegibilidad freeTier confirmada por API. Superarla puede generar cargos si la facturación está habilitada; no es un límite de capacidad técnica.' })
+  return resources.map(resource => FREE_ALLOWANCE[resource.id] === undefined ? resource : { ...resource, limit: FREE_ALLOWANCE[resource.id], limitOrigin: 'documented' as const, sourceNote: [resource.sourceNote, 'Franquicia gratuita documentada por Firebase, con elegibilidad freeTier confirmada por API.', info.billingEnabled === false ? 'Facturación deshabilitada: no se habilita pago por excedentes.' : 'Superarla puede generar cargos si la facturación está habilitada.'].filter(Boolean).join(' ') })
 }
 export async function firestoreStorage(token: string, project: string): Promise<Resource> {
   const now = new Date()
   const url = new URL(`https://monitoring.googleapis.com/v3/projects/${encodeURIComponent(project)}/timeSeries`)
-  url.search = new URLSearchParams({ filter: 'metric.type="firestore.googleapis.com/storage/data_and_index_storage_bytes" AND resource.type="firestore.googleapis.com/Database" AND resource.labels.database_id="(default)"', 'interval.startTime': new Date(now.getTime() - 48 * 3_600_000).toISOString(), 'interval.endTime': now.toISOString(), 'aggregation.alignmentPeriod': '3600s', 'aggregation.perSeriesAligner': 'ALIGN_NEXT_OLDER', 'aggregation.crossSeriesReducer': 'REDUCE_SUM', view: 'FULL', pageSize: '100' }).toString()
+  url.search = new URLSearchParams({ filter: `metric.type="firestore.googleapis.com/storage/data_and_index_storage_bytes" AND resource.type="firestore.googleapis.com/Database" AND resource.labels.database_id="(default)" AND resource.labels.project_id="${project}"`, 'interval.startTime': new Date(now.getTime() - 48 * 3_600_000).toISOString(), 'interval.endTime': now.toISOString(), view: 'FULL', pageSize: '4000' }).toString()
   const data = await fetchJSON(url, { headers: { Authorization: `Bearer ${token}` } })
   if (data.nextPageToken) throw new Error('La serie de almacenamiento está incompleta.')
-  const points = (data.timeSeries || []).flatMap((series: any) => series.points || []).sort((a: any, b: any) => Date.parse(b.interval.endTime) - Date.parse(a.interval.endTime))
-  const last = points[0]
-  const used = last ? Number(last.value?.int64Value ?? last.value?.doubleValue) : null
+  // Latest raw gauge per series; never sum historical storage or invent freshness
+  // by using the end of an alignment bucket as the original sample timestamp.
+  const latest = (data.timeSeries || []).map((series: any) => [...(series.points || [])].sort((a: any, b: any) => Date.parse(b.interval.endTime) - Date.parse(a.interval.endTime))[0]).filter(Boolean)
+  const values = latest.map((point: any) => Number(point.value?.int64Value ?? point.value?.doubleValue))
+  const timestamps = latest.map((point: any) => Date.parse(point.interval?.endTime))
+  if (values.some((value: number) => !Number.isFinite(value) || value < 0) || timestamps.some((value: number) => !Number.isFinite(value))) throw new Error('Monitoring devolvió una muestra de almacenamiento no válida.')
+  const used = latest.length ? values.reduce((sum: number, value: number) => sum + value, 0) : null
   if (used !== null && (!Number.isFinite(used) || used < 0)) throw new Error('Monitoring devolvió un tamaño de almacenamiento no válido.')
-  return { id: 'storage', label: 'Datos e índices de Firestore', unit: 'bytes', used, limit: null, limitOrigin: null, period: 'stock', start: null, end: null, observedAt: last?.interval.endTime || now.toISOString(), origin: 'api' }
+  return { id: 'storage', label: 'Datos e índices de Firestore', unit: 'bytes', used, limit: null, limitOrigin: null, period: 'stock', start: null, end: null, observedAt: latest.length ? new Date(Math.min(...timestamps)).toISOString() : now.toISOString(), origin: 'api' }
 }

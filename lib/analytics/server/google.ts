@@ -40,7 +40,7 @@ export function validateOidcClaims(token: string, env: AnalyticsEnv) {
   } catch { throw new Error('Identidad OIDC inválida, expirada o fuera de los entornos autorizados (production/development).') }
 }
 
-export async function googleToken(env: AnalyticsEnv, purpose: 'metrics' | 'metadata' = 'metrics') {
+export async function googleToken(env: AnalyticsEnv, purpose: 'metrics' | 'metadata' | 'monitoring' = 'metrics') {
   if (!hasGoogle(env)) throw new Error('Falta configurar la federación OIDC de Google; consulta la guía de activación.')
   if (!/^\d+$/.test(env.GCP_PROJECT_NUMBER!) || !/^[a-z][a-z0-9-]{4,61}[a-z0-9]$/.test(env.GCP_PROJECT_ID!) || !/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(env.GCP_SERVICE_ACCOUNT_EMAIL!) || !['GCP_WORKLOAD_IDENTITY_POOL_ID', 'GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID', 'ANALYTICS_VERCEL_TEAM_SLUG', 'ANALYTICS_VERCEL_PROJECT_NAME'].every(name => /^[a-zA-Z0-9_-]+$/.test(env[name]!))) throw new Error('La configuración OIDC de Google contiene identificadores inválidos.')
   if (env.VERCEL_ENV === 'preview' || process.env.VERCEL_ENV === 'preview') throw new Error('Google OIDC no está autorizado en Preview.')
@@ -55,7 +55,9 @@ export async function googleToken(env: AnalyticsEnv, purpose: 'metrics' | 'metad
         audience: `//iam.googleapis.com/projects/${env.GCP_PROJECT_NUMBER}/locations/global/workloadIdentityPools/${env.GCP_WORKLOAD_IDENTITY_POOL_ID}/providers/${env.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID}`,
         subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
         token_url: 'https://sts.googleapis.com/v1/token',
-        service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${env.GCP_SERVICE_ACCOUNT_EMAIL}:generateAccessToken`,
+        // Monitoring uses direct WIF resource access. GA4/metadata retain the
+        // existing service-account impersonation; no user OAuth or private key.
+        ...(purpose === 'monitoring' ? {} : { service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${env.GCP_SERVICE_ACCOUNT_EMAIL}:generateAccessToken` }),
         subject_token_supplier: { getSubjectToken: async () => {
           let token: string
           try {
@@ -67,7 +69,7 @@ export async function googleToken(env: AnalyticsEnv, purpose: 'metrics' | 'metad
           return token
         } },
       })
-      client.scopes = purpose === 'metadata'
+      client.scopes = purpose === 'monitoring' ? ['https://www.googleapis.com/auth/monitoring.read'] : purpose === 'metadata'
         ? ['https://www.googleapis.com/auth/datastore', 'https://www.googleapis.com/auth/cloud-billing.readonly']
         : ['https://www.googleapis.com/auth/analytics.readonly', 'https://www.googleapis.com/auth/monitoring.read']
       client.projectId = env.GCP_PROJECT_ID

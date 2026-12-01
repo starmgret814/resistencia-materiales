@@ -1,80 +1,55 @@
-import { dailyQuota, midnight, shiftDate } from '../model'
+import { dailyQuota } from '../model'
 import type { Contract, ProviderId, Resource, Service, Settings, Traffic } from '../types'
 import { fetchJSON, googleToken, hasGoogle, type AnalyticsEnv } from './google'
+import { loadFirestoreUsage } from './firestore-metrics'
+import { loadGa4Quota } from './ga4-quota'
 import { loadVercelBilling } from './vercel-billing'
-import { applyFreeAllowance, firebaseMetadata, firestoreStorage } from './firebase-metadata'
+import { applyFreeAllowance, firebaseMetadata } from './firebase-metadata'
+import { runtimeVercelUsage } from './vercel-runtime'
+
+declare const __MC361_ANALYTICS_DEV__: boolean
+const localMonitoring = __MC361_ANALYTICS_DEV__ ? import('./local-firestore-usage') : undefined
+const localVercel = __MC361_ANALYTICS_DEV__ ? import('./local-vercel-usage') : undefined
 
 const names: Record<ProviderId, string> = { firebase: 'Firebase', cloudinary: 'Cloudinary', vercel: 'Vercel', ga4: 'Google Analytics' }
 export const emptyService = (id: ProviderId): Service => ({ id, name: names[id], plan: null, syncedAt: null, connection: 'unconfigured', availability: 'Disponibilidad no verificada', notes: [], resources: [] })
 const numberOrNull = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
 
-async function monitoring(token: string, project: string, metric: string, start: string, end: string) {
-  if (Date.parse(start) >= Date.parse(end)) return null
-  const alignment = Date.parse(start) % 3_600_000 === 0 && Date.parse(end) % 3_600_000 === 0 ? 3600 : 900
-  const url = new URL(`https://monitoring.googleapis.com/v3/projects/${encodeURIComponent(project)}/timeSeries`)
-  url.search = new URLSearchParams({ filter: `metric.type="firestore.googleapis.com/document/${metric}_ops_count" AND resource.type="firestore.googleapis.com/Database" AND resource.labels.database_id="(default)"`, 'interval.startTime': start, 'interval.endTime': end, 'aggregation.alignmentPeriod': `${alignment}s`, 'aggregation.perSeriesAligner': 'ALIGN_SUM', 'aggregation.crossSeriesReducer': 'REDUCE_SUM', view: 'FULL', pageSize: '4000' }).toString()
-  const data = await fetchJSON(url, { headers: { Authorization: `Bearer ${token}` } })
-  if (data.nextPageToken) throw new Error('Monitoring devolvió una serie incompleta; se requiere paginar antes de usarla.')
-  const points = (data.timeSeries || []).flatMap((series: any) => series.points || [])
-  if (!points.length) return null
-  if (points.some((point: any) => Date.parse(point.interval?.startTime) < Date.parse(start) || Date.parse(point.interval?.endTime) > Date.parse(end))) throw new Error('Monitoring devolvió intervalos fuera del rango; no se sumarán cuotas de periodos diferentes.')
-  return points.reduce((sum: number, point: any) => {
-    const value = Number(point.value?.int64Value ?? point.value?.doubleValue)
-    if (!Number.isFinite(value) || value < 0 || !Number.isFinite(Date.parse(point.interval?.startTime)) || !Number.isFinite(Date.parse(point.interval?.endTime))) throw new Error('Monitoring devolvió una observación no válida; no se sustituirá por cero.')
-    return sum + value
-  }, 0) as number
-}
 async function firebase(env: AnalyticsEnv, traffic: Traffic | null, previous?: Service): Promise<Service> {
   const service = emptyService('firebase')
   service.notes = ['Se monitorizan operaciones y almacenamiento de datos e índices de la base predeterminada. Authentication, Cloud Storage, transferencia y copias requieren adaptadores propios o datos oficiales adicionales.', 'Monitoring puede tener retraso y no sustituye la factura. Los límites diarios gratuitos se renuevan en horario del Pacífico. Solo se aplican automáticamente si la API confirma freeTier.']
   if (!hasGoogle(env)) return service
-  const token = await googleToken(env)
   try {
     const metadata = await firebaseMetadata(env, previous?.firebaseInfo)
     service.firebaseInfo = metadata.info
     service.notes.push(...metadata.notes)
     if (metadata.info.billingEnabled !== null) service.notes.push(metadata.info.billingEnabled ? 'La API confirma facturación habilitada; esto no confirma por sí solo el nombre comercial del plan ni su factura.' : 'La API confirma facturación deshabilitada en el proyecto.')
   } catch { service.notes.push('No se pudo comprobar la elegibilidad gratuita ni el estado de facturación; no se asignan límites por suposición.') }
+  if (env.VERCEL_ENV === 'production') {
+    const direct = await googleToken(env, 'monitoring')
+    const usage = await loadFirestoreUsage(direct, env.GCP_PROJECT_ID!, traffic, previous)
+    service.notes.push(...usage.notes, 'Monitoring usa OIDC → STS con acceso directo del subject de producción. Requiere monitoring.timeSeries.list en el proyecto; no utiliza sesiones de usuario ni una clave permanente.')
+    if (!usage.connected) service.notes.push('La identidad federada aún no entregó métricas. Comprueba la asignación mínima al subject de producción y el error de la API; no se recomienda activar facturación ni ampliar a Owner/Editor.')
+    return { ...service, plan: service.firebaseInfo?.billingEnabled === false ? 'Spark' : null, resources: applyFreeAllowance(usage.resources, service.firebaseInfo), notes: service.notes, connection: usage.connected ? 'connected' : 'limited', syncedAt: usage.syncedAt, availability: usage.connected ? 'Monitoring mediante identidad temporal de producción.' : 'Acceso directo WIF pendiente de una lectura válida.' }
+  }
   if (service.firebaseInfo?.billingEnabled === false) {
+    if (localMonitoring) {
+      try {
+        const usage = await (await localMonitoring).localFirestoreUsage(env.GCP_PROJECT_ID!, traffic)
+        if (usage.connected) return { ...service, plan: 'Spark', resources: applyFreeAllowance(usage.resources, service.firebaseInfo), notes: [...service.notes, ...usage.notes, 'Consulta automática local con la sesión existente de Firebase CLI. Facturación deshabilitada; esta credencial no se incorpora a producción.'], connection: 'connected', syncedAt: usage.syncedAt, availability: 'Métricas de Monitoring mediante Firebase CLI local; revisa la hora de corte.' }
+        service.notes.push(...usage.notes)
+      } catch { service.notes.push('La sesión local de Firebase CLI no permitió leer las métricas. No se solicita iniciar sesión automáticamente ni se cambia facturación.') }
+    }
     // The billing requirement was verified against this project's Monitoring API.
     // Do not keep issuing four rejected requests for a voluntary Spark setup.
     const now = new Date(), window = dailyQuota(now)
-    service.notes.push('Cloud Monitoring exige facturación para las mediciones de este proyecto. Se mantiene deshabilitada y no se repiten consultas de consumo que ya se comprobaron incompatibles.')
+    service.notes.push('Cloud Monitoring exige facturación con la identidad de servicio actual. La sesión de usuario de Firebase CLI sí permitió lecturas locales sin activarla; no se deduce que todas las identidades estén bloqueadas. Producción conserva el consumo desconocido hasta conectar una identidad de lectura compatible.')
     const resources: Resource[] = ['read', 'write', 'delete', 'storage'].map((id, i) => ({ id, label: ['Lecturas de documentos', 'Escrituras de documentos', 'Eliminaciones de documentos', 'Datos e índices de Firestore'][i], unit: id === 'storage' ? 'bytes' : 'operaciones', used: null, limit: null, limitOrigin: null, period: id === 'storage' ? 'stock' : 'day', start: id === 'storage' ? null : window.start, end: id === 'storage' ? null : window.end, observedAt: service.firebaseInfo!.checkedAt, origin: 'api' }))
-    return { ...service, plan: 'Spark', resources: applyFreeAllowance(resources, service.firebaseInfo), connection: 'limited', syncedAt: now.toISOString(), availability: 'Metadatos accesibles; consumo no medido sin facturación.' }
+    return { ...service, plan: 'Spark', resources: applyFreeAllowance(resources, service.firebaseInfo), connection: 'limited', syncedAt: now.toISOString(), availability: 'Metadatos accesibles; la identidad de servicio no permite medir el consumo.' }
   }
-  const now = new Date()
-  const period = dailyQuota(now)
-  // Closed 15-minute buckets with five minutes of provider-latency margin.
-  const cutoff = new Date(Math.floor((now.getTime() - 5 * 60_000) / 900_000) * 900_000).toISOString()
-  service.notes.push(`Las operaciones se consultan hasta ${cutoff}; no se presentan los minutos todavía incompletos como consumo definitivo.`)
-  const results = await Promise.allSettled(['read', 'write', 'delete'].map(async (metric) => {
-    const used = await monitoring(token, env.GCP_PROJECT_ID!, metric, period.start, cutoff)
-    const resource: Resource = { id: metric, label: ({ read: 'Lecturas de documentos', write: 'Escrituras de documentos', delete: 'Eliminaciones de documentos' } as Record<string, string>)[metric], unit: 'operaciones', used, limit: null, period: 'day', start: period.start, end: period.end, observedAt: cutoff, origin: 'api', limitOrigin: null }
-    if (traffic) {
-      const base = traffic.baseline
-      const old = previous?.resources.find(resource => resource.id === metric)?.baseline
-      if (old && old.range.start === base.range.start && old.range.end === base.range.end && old.timezone === base.timezone) resource.baseline = old
-      else {
-        const amount = await monitoring(token, env.GCP_PROJECT_ID!, metric, midnight(base.range.start, base.timezone).toISOString(), midnight(shiftDate(base.range.end, 1), base.timezone).toISOString())
-        if (amount !== null) resource.baseline = { amount, range: base.range, timezone: base.timezone }
-      }
-    }
-    return resource
-  }))
-  const resources = results.flatMap((result, index) => {
-    if (result.status === 'fulfilled') return [result.value]
-    if (result.reason instanceof Error && result.reason.message.startsWith('Cloud Monitoring exige') && !service.notes.includes(result.reason.message)) service.notes.push(result.reason.message)
-    service.notes.push(`No se pudo consultar ${['lecturas', 'escrituras', 'eliminaciones'][index]}; las demás mediciones permanecen disponibles.`)
-    const old = previous?.resources.find(resource => resource.id === ['read', 'write', 'delete'][index])
-    return old ? [old] : [{ id: ['read', 'write', 'delete'][index], label: ['Lecturas de documentos', 'Escrituras de documentos', 'Eliminaciones de documentos'][index], unit: 'operaciones', used: null, limit: null, period: 'day' as const, start: period.start, end: period.end, observedAt: cutoff, origin: 'api' as const, limitOrigin: null }]
-  })
-  try { resources.push(await firestoreStorage(token, env.GCP_PROJECT_ID!)) } catch {
-    service.notes.push('El almacenamiento no pudo consultarse; no se interpreta como cero.')
-    const old = previous?.resources.find(resource => resource.id === 'storage')
-    resources.push(old || { id: 'storage', label: 'Datos e índices de Firestore', unit: 'bytes', used: null, limit: null, period: 'stock', start: null, end: null, observedAt: now.toISOString(), origin: 'api', limitOrigin: null })
-  }
-  return { ...service, plan: null, resources: applyFreeAllowance(resources, service.firebaseInfo), connection: results.some(result => result.status === 'fulfilled') ? 'connected' : 'error', syncedAt: now.toISOString(), availability: 'Acceso a Monitoring; no mide disponibilidad continua de la web' }
+  const token = await googleToken(env)
+  const usage = await loadFirestoreUsage(token, env.GCP_PROJECT_ID!, traffic, previous)
+  return { ...service, plan: null, resources: applyFreeAllowance(usage.resources, service.firebaseInfo), notes: [...service.notes, ...usage.notes], connection: usage.connected ? 'connected' : 'error', syncedAt: usage.syncedAt, availability: 'Acceso a Monitoring; no mide disponibilidad continua de la web' }
 }
 async function cloudinary(env: AnalyticsEnv): Promise<Service> {
   const service = emptyService('cloudinary')
@@ -116,6 +91,13 @@ async function vercel(env: AnalyticsEnv): Promise<Service> {
       if (result.excludedRows) service.notes.push(`Se excluyeron ${result.excludedRows} filas de otros proyectos, sin proyecto o en otra moneda.`)
     } catch (error) { service.notes.push(error instanceof Error ? error.message : 'No se pudo consultar FOCUS; utiliza un registro manual.') }
   } else service.notes.push('Configura el equipo para consultar FOCUS; las cuotas y el consumo pueden registrarse manualmente.')
+  if ((localVercel || env.VERCEL_ENV === 'production') && team?.billing?.plan === 'hobby') {
+    try {
+      const recent = env.VERCEL_ENV === 'production' ? await runtimeVercelUsage(env) : await (await localVercel!).localVercelUsage(env)
+      service.resources.push(...recent.resources)
+      service.notes.push('Telemetría reciente mediante Vercel CLI oficial con token API del servidor; en producción no depende de una sesión CLI personal ni de otra computadora. Cada recurso conserva su intervalo: no equivale al consumo mensual del equipo. La caché horaria puede dejar huecos y no se extrapola su cuota.')
+    } catch { service.notes.push('La CLI oficial no permitió consultar la telemetría reciente. Revisa el token API, el binario incluido y los permisos de lectura del equipo; no se intenta contratar Observability Plus.') }
+  }
   const deployments = Array.isArray(deployment.deployments) ? deployment.deployments : []
   const buildMs = deployments.reduce((sum: number, item: any) => {
     const startMs = Number(item?.buildingAt ?? item?.createdAt)
@@ -126,7 +108,7 @@ async function vercel(env: AnalyticsEnv): Promise<Service> {
   return { ...service, plan: typeof team?.billing?.plan === 'string' ? team.billing.plan : null, syncedAt: new Date().toISOString(), connection: 'connected', activity: Array.isArray(deployment.deployments) ? { deployments: deployments.length, complete: !deployment.pagination?.next && deployments.length < 100, start, end: new Date().toISOString(), buildMinutes: Math.round(buildMs / 60_000 * 10) / 10, lastDeploymentAt: Number.isFinite(lastAt) ? new Date(lastAt).toISOString() : null, lastDeploymentState: typeof status === 'string' ? status.slice(0, 40) : null } : undefined, consoleUrl: env.ANALYTICS_VERCEL_TEAM_SLUG ? `https://vercel.com/${encodeURIComponent(env.ANALYTICS_VERCEL_TEAM_SLUG)}/~/usage` : undefined, availability: `Último despliegue en 30 días: ${String(status).slice(0, 40)}. La disponibilidad continua no está medida.` }
 }
 // New providers implement this contract; no browser credentials or arbitrary proxy URLs.
-const adapters: Record<ProviderId, (env: AnalyticsEnv, traffic: Traffic | null, previous?: Service) => Promise<Service>> = { firebase, cloudinary, vercel, ga4: async (env, traffic) => ({ ...emptyService('ga4'), resources: traffic?.apiQuota || [], plan: null, syncedAt: traffic?.syncedAt || null, connection: traffic ? 'connected' : hasGoogle(env) && env.ANALYTICS_GA4_PROPERTY_ID ? 'error' : 'unconfigured', availability: traffic ? 'Informes agregados de GA4 accesibles.' : 'Consulta de tráfico pendiente.', notes: [] }) }
+const adapters: Record<ProviderId, (env: AnalyticsEnv, traffic: Traffic | null, previous?: Service) => Promise<Service>> = { firebase, cloudinary, vercel, ga4: loadGa4Quota }
 export async function loadServices(env: AnalyticsEnv, traffic: Traffic | null, previous: Service[] = []): Promise<Service[]> {
   return Promise.all((Object.keys(adapters) as ProviderId[]).map(async id => {
     try { return await adapters[id](env, traffic, previous.find(service => service.id === id)) }

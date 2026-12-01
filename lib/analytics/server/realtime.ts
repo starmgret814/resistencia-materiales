@@ -1,3 +1,4 @@
+import { quotaResources } from './ga4-quota'
 import { createHash } from 'node:crypto'
 import type { Cached, DimensionRow, RealtimeTraffic } from '../types'
 import { fetchJSON, googleToken, googleConfigKeys, type AnalyticsEnv } from './google'
@@ -28,10 +29,15 @@ export async function loadRealtime(env: AnalyticsEnv): Promise<RealtimeTraffic> 
   if (!/^\d+$/.test(env.ANALYTICS_GA4_PROPERTY_ID || '')) throw new Error('Configura la propiedad numérica GA4 para consultar tiempo real.')
   const token = await googleToken(env)
   const endpoint = `https://analyticsdata.googleapis.com/v1beta/properties/${env.ANALYTICS_GA4_PROPERTY_ID}:runRealtimeReport`
-  const query = async (dimensions: string[], metrics: string[], limit = 1) => validateReport(await fetchJSON(endpoint, {
-    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ dimensions: dimensions.map(name => ({ name })), metrics: metrics.map(name => ({ name })), minuteRanges: [{ startMinutesAgo: 29, endMinutesAgo: 0 }], limit: String(limit), returnPropertyQuota: true, ...(dimensions.length ? { orderBys: [{ metric: { metricName: metrics[0] }, desc: true }] } : {}) }),
-  }), metrics.length)
+  let latestQuota: ReturnType<typeof quotaResources> = []
+  const query = async (dimensions: string[], metrics: string[], limit = 1) => {
+    const report = validateReport(await fetchJSON(endpoint, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dimensions: dimensions.map(name => ({ name })), metrics: metrics.map(name => ({ name })), minuteRanges: [{ startMinutesAgo: 29, endMinutesAgo: 0 }], limit: String(limit), returnPropertyQuota: true, ...(dimensions.length ? { orderBys: [{ metric: { metricName: metrics[0] }, desc: true }] } : {}) }),
+    }), metrics.length)
+    latestQuota = quotaResources(report.propertyQuota, 'realtime')
+    return report
+  }
   const results = await Promise.allSettled([
     query([], ['activeUsers', 'screenPageViews', 'eventCount']).then(report => report.rows?.length ? [value(report.rows[0], 0), value(report.rows[0], 1), value(report.rows[0], 2)] : [0, 0, 0]),
     query(['unifiedScreenName'], ['screenPageViews'], 100).then(rows),
@@ -53,6 +59,7 @@ export async function loadRealtime(env: AnalyticsEnv): Promise<RealtimeTraffic> 
   const notes = ['Ventana móvil de 30 minutos de GA4, con retraso de procesamiento; no es presencia instantánea ni un conteo de personas conectadas.', 'Páginas por título (unifiedScreenName), hasta 100; la API en tiempo real no admite pagePath. Eventos por nombre, hasta 50.', 'La dimensión de evento workspace_audience no es compatible con tiempo real; la separación público/colaboradores permanece en los informes históricos.', 'Solo incluye actividad registrada con consentimiento o medición agregada. No sumes usuarios por página o evento para obtener únicos.']
   results.forEach((result, index) => { if (result.status === 'rejected') notes.push(`Sin datos disponibles para ${['los totales', 'las páginas', 'los eventos', 'la actividad por minuto', 'los países'][index]}; falló esa consulta, no significa cero.`) })
   return {
+    apiQuota: latestQuota,
     syncedAt: new Date().toISOString(),
     windowMinutes: 30,
     activeUsers: totals?.[0] ?? null,

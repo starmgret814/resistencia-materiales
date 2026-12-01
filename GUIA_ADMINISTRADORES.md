@@ -6,6 +6,19 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 ## Novedades de administración
 
+### 30 de noviembre de 2026 · Preparación del consumo autónomo en producción
+
+- **Ampliación:** la consulta reciente de Vercel se puede ejecutar dentro de la función publicada con el token API del servidor, sin la computadora del administrador ni archivos de sesión personales de CLI. El binario oficial se incluye al compilar; los recursos conservan sus intervalos y no representan cuota mensual. [Preparar producción](#guia-consumo-produccion).
+- **Acceso mínimo pendiente:** Firestore prepara la lectura directa OIDC → Google STS para el subject de producción. Se necesita únicamente `monitoring.timeSeries.list` sobre el proyecto, mediante un rol personalizado. No se requieren Owner, Editor, Firebase Admin, claves JSON ni tokens personales de Google. La lectura real debe comprobarse después de asignar el permiso. [Permiso y comprobación](#guia-consumo-produccion).
+- **Estado:** ejecución del lector Vercel sin sesión personal y empaquetado comprobados localmente; no se aplicó IAM ni se desplegaron estos cambios. Se mantienen las funciones y fuentes locales anteriores.
+
+### 30 de noviembre de 2026 · Consumo gratuito automático y corrección de cuotas GA4
+
+- **Función nueva, en desarrollo local:** Firebase consulta el consumo real de cuota de lecturas y escrituras y el almacenamiento con la sesión Firebase CLI existente, sin activar facturación. Se prioriza el contador de cuota: las operaciones de documentos pueden contar menos lecturas. Una serie ausente permanece desconocida. [Consultar consumo gratuito](#guia-consumo-gratuito).
+- **Función nueva, en desarrollo local:** Vercel Hobby permite obtener solicitudes CDN, invocaciones, CPU y transferencia al origen en una ventana reciente mediante su CLI oficial. Se indica el intervalo y no se confunde con la cuota mensual del equipo. Fast Data Transfer y el consumo mensual completo siguen pendientes. [Interpretar cobertura](#guia-consumo-gratuito).
+- **Corrección:** los tokens cobrados por una solicitud de Analytics ya no se presentan como consumo acumulado. Core y Realtime tienen saldos separados. Cuando no se puede verificar el nivel Estándar/360 de la propiedad, se muestra el saldo real y se omiten el porcentaje y acumulado desconocidos. [Cuotas de Analytics](#guia-cuotas-analytics).
+- **Alcance:** se conserva el diseño del dashboard. Las sesiones locales no se trasladan a producción; esta etapa no publica la web ni cambia planes o facturación.
+
 ### 30 de noviembre de 2026 · Tiempo real en Tráfico, medición sin cookies y selectores personalizados
 
 - **Vista en tiempo real integrada:** dentro de la pestaña **Tráfico** ahora hay dos sub-vistas: **Panorámico** (histórico) y **Tiempo real** (actividad de los últimos 30 minutos mediante `runRealtimeReport` de GA4, con usuarios activos, actividad por minuto, páginas, eventos y países). Solo consulta automáticamente cada 60 segundos mientras la vista está abierta y visible. [Consultar actividad](#guia-tiempo-real).
@@ -75,7 +88,43 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 Entra en **Analítica y recursos** desde la navegación de administración. El selector de fechas filtra el tráfico; las cuotas siguen el periodo de cada proveedor. **Actualizar vista** consulta la caché: tráfico cada 15 minutos y recursos cada hora, al abrir la sección. Revisa la fecha de cada lectura y los avisos de datos conservados.
 
-Una respuesta exitosa de GA4 con cero vistas significa que no hay vistas registradas en ese intervalo, no que se hayan contado todos los visitantes. La recopilación necesita el etiquetado publicado y consentimiento. Si aparece el aviso de facturación de Cloud Monitoring, consulta el uso en la consola de Firebase y conserva el dato como pendiente, o registra una lectura oficial con fecha y fuente. No habilites facturación para eliminar el aviso. Sin una base real comparable, las proyecciones permanecen pendientes.
+Una respuesta exitosa de GA4 con cero vistas significa que no hay vistas registradas en ese intervalo, no que se hayan contado todos los visitantes. La recopilación necesita el etiquetado publicado y consentimiento. Un rechazo de Monitoring con la cuenta de servicio no demuestra que todas las identidades estén bloqueadas: en desarrollo local se comprobó la lectura con la sesión existente de Firebase CLI. En producción se conserva desconocido lo que esa identidad no permite consultar. No habilites facturación para eliminar el aviso. Sin una base real comparable, las proyecciones permanecen pendientes.
+
+<a id="guia-consumo-gratuito"></a>
+
+### Consumo gratuito y cobertura de las lecturas
+
+En el dashboard local, abre **Servicios externos** y actualiza los recursos. Firebase utiliza automáticamente la sesión Firebase CLI que ya existe en el equipo. No necesitas copiar credenciales al formulario. Los contadores diarios se agregan desde medianoche del Pacífico hasta la hora de corte; los minutos todavía en procesamiento quedan fuera. El almacenamiento conserva la hora de su muestra. Si no hay una serie de eliminaciones, se muestra pendiente, no cero.
+
+Cuando está disponible, se usa el contador de **cuota diaria consumida** de Firestore. Si solo se obtiene el conteo operativo de documentos, se advierte que puede subestimar la cuota y no se calcula un saldo exacto ni una proyección de agotamiento. Las métricas de Authentication, otras bases y transferencia no se deducen de las lecturas de Firestore.
+
+En Vercel, las cifras con **intervalo reciente** son telemetría del proyecto, incluyendo sus entornos. Mira las fechas de inicio y final que aparecen junto a la lectura: no equivalen al consumo mensual de todo el equipo ni permiten calcular cuánto resta del límite Hobby. La actualización horaria puede dejar huecos entre estas ventanas; no representa vigilancia continua. Si la CLI deja de permitir una métrica, se mantiene desconocida y no se intenta contratar otro plan. Para las cuotas mensuales que aún no tienen una lectura automática completa, consulta **Vercel Usage** y, si necesitas conservarlas en el dashboard, registra una observación con fecha y fuente.
+
+Las fuentes locales anteriores siguen disponibles. La preparación de producción descrita a continuación utiliza identidad temporal directa para Google y el token API ya configurado para la CLI oficial de Vercel; no traslada sesiones personales. No se han configurado tareas periódicas: los recursos se consultan al abrir o actualizar el dashboard y respetan su caché.
+
+<a id="guia-consumo-produccion"></a>
+
+### Preparar y comprobar el consumo en producción
+
+El propietario del proyecto Google debe crear el rol personalizado **MC361 analytics series reader**, con el único permiso `monitoring.timeSeries.list`, y asignarlo exclusivamente al subject OIDC de este proyecto Vercel en el entorno **production**. No se asigna al equipo completo, a todos los entornos ni a una cuenta personal. La persona que configure IAM necesita permisos para crear el rol y modificar la política del proyecto; esos permisos de configuración no se conceden a la aplicación.
+
+El desarrollo prepara un archivo de configuración para Cloud Shell con los identificadores del proyecto. Revísalo y ejecútalo como propietario del proyecto; no contiene credenciales ni comandos de facturación. Después, publica el código mediante el build Linux normal de Vercel, abre **Servicios externos** como administrador y pulsa **Actualizar recursos** tras el intervalo de enfriamiento.
+
+En Firebase debe aparecer una lectura de Monitoring mediante identidad temporal de producción. Si se conservan cifras antiguas, su existencia no demuestra que el nuevo acceso funcione: revisa estado, hora de corte y avisos. El permiso aún no se ha aplicado ni se ha probado una lectura con el subject real de producción. Si aparece otro rechazo, conserva el dato pendiente y consulta el diagnóstico; no actives facturación ni concedas roles generales para ocultarlo.
+
+Vercel utiliza el token API que ya está configurado como variable sensible del servidor. La identidad OIDC de la función no sustituye ese token para la API de Vercel. El token conserva las capacidades de su cuenta y ámbito; ejecutar solo comandos de lectura no lo convierte en un token de solo lectura. No se han creado tokens ni ampliado permisos en esta etapa. Si vence o se revoca, las lecturas quedarán pendientes hasta sustituirlo en las variables privadas.
+
+No se deben copiar `auth.json`, refresh tokens, `VERCEL_OIDC_TOKEN_FILE` ni carpetas de sesiones al despliegue. La CLI recibe el token API para la ejecución concreta y usa una carpeta temporal vacía que se elimina al finalizar. El paquete local contiene un ejecutable para Windows: deja que Vercel compile desde el repositorio en Linux; no publiques como producción la salida de build generada en Windows.
+
+<a id="guia-cuotas-analytics"></a>
+
+### Cuotas de Google Analytics Data API
+
+**Core** corresponde a los informes históricos y **Realtime** a los informes de tiempo real: no comparten su contador. Dentro de cada categoría existen cuotas por día, por hora y por proyecto/hora. El cargo de una solicitud se descuenta de esos tres límites a la vez; no sumes los cargos entre límites ni los confundas con visitas.
+
+**Cargo de esta solicitud** es lo que costó esa consulta. **Disponibles** es el saldo informado por Google después de consultar. El consumo acumulado y su porcentaje se calculan únicamente cuando se verificó el nivel de la propiedad: límite documentado menos saldo disponible. Sin esa confirmación, el saldo sigue siendo útil y el acumulado se mantiene pendiente. Las instantáneas tienen fecha de lectura y pueden quedar desactualizadas hasta la próxima sincronización.
+
+Si aparece el aviso de nivel sin verificar, el propietario del proyecto Google debe habilitar **Google Analytics Admin API** en la biblioteca de APIs del proyecto configurado y volver a actualizar los recursos. Esta API se usa solo para leer el nivel Estándar/360; no requiere contratar Analytics 360 ni cambiar Spark. Si el proceso solicita vincular facturación, detente y conserva los saldos disponibles.
 
 <a id="guia-tiempo-real"></a>
 

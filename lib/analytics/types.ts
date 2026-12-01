@@ -10,6 +10,7 @@ export interface RealtimeTraffic {
   pages: DimensionRow[] | null; events: DimensionRow[] | null
   byMinute?: DimensionRow[] | null; countries?: DimensionRow[] | null
   notes: string[]
+  apiQuota?: Resource[]
 }
 export interface Traffic {
   range: DateRange; previousRange: DateRange; timezone: string; syncedAt: string
@@ -25,6 +26,11 @@ export interface Resource {
   id: string; label: string; unit: string; used: number | null; limit: number | null
   period: QuotaPeriod | 'report'; start: string | null; end: string | null; observedAt: string
   origin: Origin; limitOrigin: Origin | 'documented' | null; sourceNote?: string
+  // GA4 reports a request charge and a remaining balance, NOT cumulative usage.
+  remaining?: number; requestConsumed?: number
+  quotaCategory?: 'core' | 'realtime'; quotaMetric?: string
+  // false: operational count may undercount quota; do not infer a remaining balance.
+  quotaUsage?: boolean
   // Consumption over an exact, closed interval; stock is never treated as a flow.
   baseline?: { amount: number; range: DateRange; timezone: string }
 }

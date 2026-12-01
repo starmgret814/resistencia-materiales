@@ -90,6 +90,9 @@ assert.equal(clients.length,1, 'Reuse the official client so its access-token ex
 assert.equal(supplierCalls,2, 'A renewed subject must be read from the live source, not captured at client creation.')
 await google.googleToken(oidcEnv,'metadata')
 assert(clients[1].scopes.includes('https://www.googleapis.com/auth/cloud-billing.readonly'))
+await google.googleToken(oidcEnv,'monitoring')
+assert.equal(clients[2].options.service_account_impersonation_url, undefined, 'Monitoring must use direct WIF; never exchange a personal Google refresh token or impersonate the reader.')
+assert.deepEqual(Array.from(clients[2].scopes), ['https://www.googleapis.com/auth/monitoring.read'])
 for (const patch of [{environment:'preview'}, {iss:'https://invalid.test'}, {aud:'//iam.googleapis.com/wrong'}, {owner:'another-team'}, {project:'another-project'}, {exp:1}]) {
   subject=jwt({...claim,...patch})
   await assert.rejects(google.googleToken(oidcEnv), /Identidad OIDC inválida/)
@@ -103,6 +106,86 @@ const billingGoogle=loader({}, {fetch:async()=>Response.json({error:{message:'Th
 await assert.rejects(billingGoogle.fetchJSON('https://monitoring.googleapis.com/v3/projects/demo/timeSeries'), /Cloud Monitoring exige facturación/)
 console.log('PASS: OIDC/STS scopes, trusted configuration, Preview exclusion, rotating subject supplier, exchange deduplication and safe errors.')
 const load = loader()
+// QuotaStatus.consumed is a charge for ONE request. Capacity cannot be inferred
+// from consumed + remaining after previous calls have reduced the same bucket.
+const quotaModule = load('lib/analytics/server/ga4-quota.ts')
+const quotaFixture = { tokensPerDay: { consumed: 1, remaining: 199932 }, tokensPerHour: { consumed: 1, remaining: 39995 }, tokensPerProjectPerHour: { consumed: 1, remaining: 13998 } }
+const unknownQuota = quotaModule.quotaResources(quotaFixture, 'core')
+assert.equal(unknownQuota[0].used, null)
+assert.equal(unknownQuota[0].limit, null)
+assert.equal(unknownQuota[0].remaining, 199932)
+assert.equal(unknownQuota[0].requestConsumed, 1)
+const standardQuota = quotaModule.quotaResources(quotaFixture, 'core', 'GOOGLE_ANALYTICS_STANDARD')
+assert.equal(standardQuota[0].limit, 200000)
+assert.equal(standardQuota[0].limitOrigin, 'documented')
+assert.equal(standardQuota[0].used, 68, 'Cumulative day usage must be verified capacity minus balance, not the request charge.')
+assert.equal(standardQuota[1].used, 5)
+assert.equal(standardQuota[2].used, 2, 'Project/hour is distinct from property/hour.')
+assert.equal(quotaModule.quotaResources({ tokensPerDay: { remaining: 1995000 } }, 'realtime', 'GOOGLE_ANALYTICS_360')[0].used, 5000)
+assert.equal(quotaModule.quotaResources({ tokensPerDay: {} }, 'core', 'GOOGLE_ANALYTICS_STANDARD')[0].used, 200000, 'An explicit zero protobuf bucket is exhausted.')
+assert.equal(quotaModule.quotaResources({}, 'core').length, 0, 'An absent bucket is unknown.')
+for (const status of [{ remaining: -1 }, { remaining: '1' }, { remaining: null }, { remaining: 1, consumed: -1 }]) assert.equal(quotaModule.quotaResources({ tokensPerDay: status }, 'core').length, 0)
+assert.equal(quotaModule.quotaResources({ tokensPerDay: { remaining: 200001 } }, 'core', 'GOOGLE_ANALYTICS_STANDARD')[0].used, null, 'Unexpected capacities cannot create negative usage.')
+let quotaMetadata = false, quotaSnapshotFails = false
+const quotaAdapter = loader({ './google': { hasGoogle: () => true, googleToken: async () => 'fixture', fetchJSON: async url => {
+  if (String(url).includes('analyticsadmin')) { if (!quotaMetadata) throw new Error('HTTP 403'); return { serviceLevel: 'GOOGLE_ANALYTICS_STANDARD' } }
+  if (quotaSnapshotFails) throw new Error('HTTP 429')
+  return { corePropertyQuota: quotaFixture, realtimePropertyQuota: { tokensPerDay: { consumed: 25, remaining: 195014 } } }
+} } })('lib/analytics/server/ga4-quota.ts')
+const quotaEnv = { ANALYTICS_GA4_PROPERTY_ID: '123' }
+const liveBalances = await quotaAdapter.loadGa4Quota(quotaEnv, null)
+assert.equal(liveBalances.plan, null)
+assert.equal(liveBalances.resources.find(r => r.quotaCategory === 'realtime').remaining, 195014)
+assert(liveBalances.resources.every(r => r.used === null))
+quotaMetadata = true
+const verifiedQuota = await quotaAdapter.loadGa4Quota(quotaEnv, null)
+assert.equal(verifiedQuota.plan, 'Estándar')
+assert.equal(verifiedQuota.resources.find(r => r.quotaCategory === 'realtime').used, 4986)
+assert.equal(verifiedQuota.resources.find(r => r.quotaCategory === 'core').used, 68, 'Core and Realtime never share a counter.')
+quotaSnapshotFails = true
+const quotaFallback = await quotaAdapter.loadGa4Quota(quotaEnv, { apiQuota: unknownQuota, syncedAt: '2026-11-30T12:00:00Z' })
+assert(quotaFallback.resources.every(r => r.quotaCategory === 'core'))
+assert.equal(quotaFallback.syncedAt, '2026-11-30T12:00:00Z')
+console.log('PASS: GA4 per-request charges, independent Core/Realtime/project quotas, official snapshot, verified capacity, protobuf zeros, unknown tier and safe fallback.')
+const recentVercel = load('lib/analytics/server/vercel-metrics.ts')
+const vercelRecentFixture = { query: { scope: { projectIds: ['prj-test'] }, timeRange: { start: '2026-12-01T00:21:52Z', end: '2026-12-01T00:36:53Z' } }, summary: [{ invocations: 74, cpuMs: 9951.666666666668, originBytes: 1155011 }], meta: { outputs: { invocations: { metric: 'vercel.function_invocation.count', aggregation: 'count', unit: 'count' }, cpuMs: { metric: 'vercel.function_invocation.function_cpu_time_ms', aggregation: 'sum', unit: 'milliseconds' }, originBytes: { metric: 'vercel.function_invocation.fot_total_bytes', aggregation: 'sum', unit: 'bytes' } } } }
+const recentResources = recentVercel.recentVercelMetrics(vercelRecentFixture, '2026-12-01T00:37:00Z', 'prj-test')
+assert.equal(recentResources.length, 3)
+assert.equal(recentResources[0].used, 74)
+assert.equal(recentResources[1].used, 9951.666666666668 / 3600000)
+assert(recentResources.every(r => r.period === 'report' && r.limit === null && r.id.startsWith('recent_')), 'Recent telemetry must never acquire monthly team quota percentages.')
+assert.throws(() => recentVercel.recentVercelMetrics(vercelRecentFixture, undefined, 'prj-other'), /ámbito/)
+assert.throws(() => recentVercel.recentVercelMetrics({ ...vercelRecentFixture, summary: [] }), /total verificable/)
+assert.throws(() => recentVercel.recentVercelMetrics({ ...vercelRecentFixture, summary: [{ invocations: -1 }] }), /no válida/)
+assert.throws(() => recentVercel.recentVercelMetrics({ ...vercelRecentFixture, meta: { outputs: {} } }), /unidad/)
+assert.equal(recentVercel.recentVercelMetrics({ ...vercelRecentFixture, summary: [{ invocations: 0 }] })[0].used, 0, 'An explicit telemetry zero is valid; missing values are not zeros.')
+const recentRequestFixture = { query: { metric: 'vercel.request.count', aggregation: 'count', groupBy: [], startTime: '2026-12-01T00:21:00Z', endTime: '2026-12-01T00:37:00Z' }, summary: [{ vercel_request_count_count: 102 }] }
+assert.equal(recentVercel.recentVercelRequests(recentRequestFixture)[0].used, 102)
+assert.throws(() => recentVercel.recentVercelRequests({ ...recentRequestFixture, query: { ...recentRequestFixture.query, aggregation: 'sum' } }), /agregado/)
+console.log('PASS: Vercel recent telemetry, verified project/metric/units, CPU conversion, explicit zeros and no monthly extrapolation.')
+let runtimeCalls = 0, runtimeCleanups = 0, runtimeFailure = false
+const runtime = loader({
+  'node:fs/promises': { mkdtemp: async prefix => prefix + 'isolated-test', rm: async () => { runtimeCleanups++ } },
+  'node:child_process': { execFile: (binary, args, options, callback) => {
+    runtimeCalls++
+    assert(binary.endsWith('vercel'))
+    assert(args.includes('--token') && args.includes('--global-config'))
+    assert.equal(options.env.GCP_PRIVATE_KEY, undefined, 'Do not forward Google or other credentials into the metrics process.')
+    assert.equal(options.env.VERCEL_OIDC_TOKEN, undefined)
+    assert.equal(options.cwd, args[args.indexOf('--global-config') + 1], 'Use an isolated working/config directory rather than a personal CLI session.')
+    assert(!args.includes('login') && !args.includes('buy'))
+    if (runtimeFailure) return callback(new Error('SECRET-api-token in child error argv'), '', 'SECRET-API-token')
+    callback(null, JSON.stringify(args.includes('--data') ? vercelRecentFixture : recentRequestFixture), '')
+  } },
+}, { process: { env: { PATH: 'test', GCP_PRIVATE_KEY: 'SECRET', VERCEL_OIDC_TOKEN: 'SECRET' }, platform: 'linux' } })('lib/analytics/server/vercel-runtime.ts')
+const runtimeEnv = { ANALYTICS_VERCEL_TOKEN: 'fixture-secret', ANALYTICS_VERCEL_PROJECT_ID: 'prj-test', ANALYTICS_VERCEL_TEAM_SLUG: 'test-team' }
+assert.equal((await runtime.runtimeVercelUsage(runtimeEnv)).resources.length, 4)
+assert.equal(runtimeCalls, 2)
+assert.equal(runtimeCleanups, 1)
+runtimeFailure = true
+await assert.rejects(runtime.runtimeVercelUsage(runtimeEnv), error => !error.message.includes('SECRET') && !error.message.includes('fixture-secret'))
+assert.equal(runtimeCleanups, 2, 'Temporary directories are removed even on failure.')
+console.log('PASS: production Vercel CLI uses only the configured API token, fixed read commands, isolated configuration, filtered environment, redacted errors and guaranteed cleanup.')
 // Realtime is a separate GA4 schema, with independent totals and no Firestore I/O.
 let realtimeMode = 'ok', realtimeCalls = 0, realtimeClock = Date.now()
 const realtimeProvider = loader({ './google': {
@@ -273,6 +356,56 @@ assert.equal(blockedFirebase.resources.length,4)
 assert(blockedFirebase.resources.every(resource=>resource.used===null && resource.limitOrigin==='documented'))
 assert.equal(blockedFirebase.resources.find(resource=>resource.id==='read').limit,50000)
 assert.equal(blockedFirebase.notes.filter(note=>note.startsWith('Cloud Monitoring exige')).length,1)
+let localMetricCalls = 0
+const localFirebase = loader({
+  './google': { hasGoogle: () => true, googleToken: async () => 'fixture' },
+  './firebase-metadata': { firebaseMetadata: async () => ({ info: { freeTier: true, billingEnabled: false, checkedAt: new Date().toISOString() }, notes: [] }), applyFreeAllowance: rows => rows },
+  './local-firestore-usage': { localFirestoreUsage: async project => { localMetricCalls++; assert.equal(project, 'demo-analytics'); return { resources: [{ ...resource, used: 2343 }], notes: [], connected: true, syncedAt: new Date().toISOString() } } },
+}, { __MC361_ANALYTICS_DEV__: true })('lib/analytics/server/providers.ts')
+const localFirebaseResult = (await localFirebase.loadServices({ GCP_PROJECT_ID: 'demo-analytics' }, null)).find(s => s.id === 'firebase')
+assert.equal(localMetricCalls, 1)
+assert.equal(localFirebaseResult.connection, 'connected')
+assert.equal(localFirebaseResult.resources[0].used, 2343)
+assert.equal(localFirebaseResult.firebaseInfo.billingEnabled, false, 'Reading local metrics must not change billing.')
+let productionPurpose = null, productionCliCalls = 0
+const productionFirebase = loader({
+  './google': { hasGoogle: () => true, googleToken: async (_env, purpose) => { productionPurpose = purpose; return 'direct-temporary' } },
+  './firebase-metadata': { firebaseMetadata: async () => ({ info: { freeTier: true, billingEnabled: false }, notes: [] }), applyFreeAllowance: rows => rows },
+  './firestore-metrics': { loadFirestoreUsage: async token => { assert.equal(token, 'direct-temporary'); return { resources: [{ ...resource, used: 3082 }], notes: [], connected: true, syncedAt: new Date().toISOString() } } },
+  './local-firestore-usage': { localFirestoreUsage: async () => { productionCliCalls++; throw new Error('No personal CLI in production') } },
+})('lib/analytics/server/providers.ts')
+const productionResult = (await productionFirebase.loadServices({ VERCEL_ENV: 'production', GCP_PROJECT_ID: 'demo-analytics' }, null)).find(s => s.id === 'firebase')
+assert.equal(productionResult.connection, 'connected')
+assert.equal(productionPurpose, 'monitoring')
+assert.equal(productionCliCalls, 0)
+assert(!fs.readFileSync(path.join(root, 'scripts/read-firestore-usage.mjs'), 'utf8').includes('generateAccessToken'), 'The local reader must only reuse existing CLI credentials.')
+let quotaAvailable = true, operationsReads = 0
+const firestoreMetrics = loader({ './google': { fetchJSON: async input => {
+  const url = new URL(input), filter = url.searchParams.get('filter')
+  assert(filter.includes('resource.labels.project_id="demo-analytics"'))
+  if (filter.includes('storage/data_and_index_storage_bytes')) return { timeSeries: [{ points: [{ interval: { endTime: '2026-11-30T18:00:00Z' }, value: { int64Value: '2065584' } }] }] }
+  const quota = filter.includes('quota/rate/net_usage')
+  if (filter.includes('delete') || quota && !quotaAvailable) return {}
+  if (!quota && filter.includes('read')) operationsReads++
+  const value = filter.includes('read') ? quota ? '3082' : '2688' : '88'
+  return { timeSeries: [{ points: [{ interval: { startTime: url.searchParams.get('interval.startTime'), endTime: url.searchParams.get('interval.endTime') }, value: { int64Value: value } }] }] }
+} } })('lib/analytics/server/firestore-metrics.ts')
+const actualQuotaUsage = await firestoreMetrics.loadFirestoreUsage('fixture', 'demo-analytics')
+assert.equal(actualQuotaUsage.resources[0].used, 3082)
+assert.equal(actualQuotaUsage.resources[0].quotaUsage, true)
+assert.equal(operationsReads, 0, 'A smaller operational counter must never replace an available quota counter.')
+assert.equal(actualQuotaUsage.resources[2].used, null)
+assert.equal(actualQuotaUsage.resources[3].observedAt, '2026-11-30T18:00:00.000Z', 'Storage retains its original sample time, not the request time.')
+quotaAvailable = false
+const operationalUsage = await firestoreMetrics.loadFirestoreUsage('fixture', 'demo-analytics')
+assert.equal(operationalUsage.resources[0].used, 2688)
+assert.equal(operationalUsage.resources[0].quotaUsage, false)
+assert.equal(model.utilization({ ...operationalUsage.resources[0], limit: 50000 }), null, 'Operational fallback must not become exact quota utilization.')
+const forbiddenMetrics = loader({ './google': { fetchJSON: async () => { throw new Error('HTTP 403') } } })('lib/analytics/server/firestore-metrics.ts')
+const keptMetrics = await forbiddenMetrics.loadFirestoreUsage('fixture', 'demo-analytics', null, { resources: [{ ...resource, used: 3082 }] })
+assert.equal(keptMetrics.connected, false, 'Keeping old usage must never pretend the new production identity passed its permission check.')
+assert.equal(keptMetrics.resources[0].used, 3082)
+console.log('PASS: Firebase quota counters outrank document operations; partial failures, absent series, original gauge timestamps and operational fallback remain honest.')
 const apiStore = { value: null }
 const api = loader({
   '@/lib/analytics/server/store': { boundedHistory: cacheModule.boundedHistory, AnalyticsStore: class { async read() { return { value: apiStore.value } } async write(id, value) { apiStore.value = value; return 'v1' } }, cached: async () => ({ data: { services: [], history: [] }, syncedAt: null, nextSyncAt: null, stale: false, note: null }) },
@@ -409,6 +542,11 @@ if (process.argv.includes('--build')) {
   assert(!fs.existsSync(path.join(staticRoot, 'api/analytics/index.html')))
   assert(!fs.existsSync(path.join(staticRoot, 'api/analytics-realtime/index.html')))
   assert(!fs.existsSync(path.join(root, '.vercel/output/functions/_render.func/scripts/refresh-analytics-oidc.mjs')), 'Local credential renewal CLI must not be copied into the production function.')
+  for (const script of ['read-firestore-usage.mjs', 'read-vercel-usage.mjs']) assert(!fs.existsSync(path.join(root, '.vercel/output/functions/_render.func/scripts', script)), 'Local consumption readers must not ship with production.')
+  const functionRoot = path.join(root, '.vercel/output/functions/_render.func')
+  const executable = process.platform === 'win32' ? 'vercel.exe' : 'vercel'
+  assert(fs.existsSync(path.join(functionRoot, '.tmp/analytics-runtime', executable)), 'The official metrics executable must be self-contained in the function package.')
+  assert(!fs.existsSync(path.join(staticRoot, '.tmp/analytics-runtime')), 'Never expose the executable or temporary configuration as a public asset.')
   const privateEnv = fs.existsSync(path.join(root, '.env.local')) ? parseEnv(fs.readFileSync(path.join(root, '.env.local'), 'utf8')) : {}
   const secretValues = Object.entries(privateEnv).filter(([key, value]) => /PRIVATE_KEY|SECRET|TOKEN|CLOUDINARY_API_KEY/.test(key) && value.length >= 8).map(([, value]) => value)
   if (privateEnv.VERCEL_OIDC_TOKEN_FILE && fs.existsSync(privateEnv.VERCEL_OIDC_TOKEN_FILE)) secretValues.push(fs.readFileSync(privateEnv.VERCEL_OIDC_TOKEN_FILE, 'utf8').trim())

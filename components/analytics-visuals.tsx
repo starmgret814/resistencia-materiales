@@ -28,6 +28,7 @@ export function formatDuration(seconds: number | null | undefined, sessions = 0)
 }
 
 export function quantity(resource: Pick<Resource, 'unit'>, value: number | null) {
+  if (resource.unit === 'CPU-h' && value !== null && value > 0 && value < 1) return new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 4 }).format(value)
   if (value === null || resource.unit !== 'bytes') return num(value, 2)
   if (value < 1024) return `${num(value)} B`
   const power = Math.min(4, Math.floor(Math.log(value) / Math.log(1024)))

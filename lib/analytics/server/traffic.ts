@@ -1,3 +1,4 @@
+import { quotaResources } from './ga4-quota'
 import { defaultRange, previousRange, rangeDays } from '../model'
 import type { DateRange, DimensionRow, Resource, Summary, Traffic } from '../types'
 import { fetchJSON, googleToken, type AnalyticsEnv } from './google'
@@ -18,13 +19,9 @@ const summary = (report: any): Summary => {
 }
 const dimensions = (report: any): DimensionRow[] => (report.rows || []).map((row: any) => ({ name: row.dimensionValues.map((value: any) => value.value).join(' / '), value: rowNumbers(row)[0] }))
 export function trafficQuota(report: any): Resource[] {
-  return ([['tokensPerDay', 'Tokens API / día'], ['tokensPerHour', 'Tokens API / hora'], ['concurrentRequests', 'Consultas simultáneas']] as const).flatMap(([id, label]) => {
-    const status = report?.propertyQuota?.[id]
-    if (!status || !Number.isSafeInteger(status.remaining) || status.remaining < 0 || status.consumed !== undefined && (!Number.isSafeInteger(status.consumed) || status.consumed < 0)) return []
-    const used = status.consumed ?? 0 // protobuf omits the numeric default zero
-    return [{ id: id === 'tokensPerDay' ? 'api_tokens_day' : id === 'tokensPerHour' ? 'api_tokens_hour' : 'api_concurrent', label, unit: id === 'concurrentRequests' ? 'consultas' : 'tokens', used, limit: used + status.remaining, period: 'report' as const, start: null, end: null, observedAt: new Date().toISOString(), origin: 'api' as const, limitOrigin: 'api' as const, sourceNote: 'Instantánea propertyQuota del informe Data API. Es consumo de consultas, no de visitantes. Google administra la renovación diaria/horaria; no se inventa su próxima fecha.' }]
-  })
+  return quotaResources(report?.propertyQuota, 'core')
 }
+
 export async function loadTraffic(env: AnalyticsEnv, range: DateRange): Promise<Traffic> {
   if (!/^\d+$/.test(env.ANALYTICS_GA4_PROPERTY_ID || '')) throw new Error('Configura el identificador numérico de la propiedad GA4; no es el código G-.')
   const token = await googleToken(env)

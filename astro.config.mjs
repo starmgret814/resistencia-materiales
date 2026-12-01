@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm';
 import tailwindcss from '@tailwindcss/vite';
 import vercel from '@astrojs/vercel/serverless';
 import { fileURLToPath } from 'node:url';
+import { runtimeCliFile, vercelMetricsRuntime } from './lib/analytics/server/vercel-cli-build.mjs';
 
 /** @type {import('astro').AstroIntegration} */
 const isolatedViteCache = {
@@ -29,8 +30,8 @@ const isolatedViteCache = {
 export default defineConfig({
   output: 'server',
   // Cold analytics syncs read several providers; ordinary requests still finish normally.
-  adapter: vercel({ maxDuration: 60 }),
-  integrations: [react(), mdx(), isolatedViteCache],
+  adapter: vercel({ maxDuration: 60, includeFiles: [runtimeCliFile] }),
+  integrations: [react(), mdx(), isolatedViteCache, vercelMetricsRuntime()],
   markdown: {
     remarkPlugins: [remarkGfm, remarkMath],
     rehypePlugins: [rehypeKatex],
