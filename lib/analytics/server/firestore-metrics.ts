@@ -2,6 +2,7 @@ import { dailyQuota, midnight, shiftDate } from '../model'
 import type { Resource, Service, Traffic } from '../types'
 import { fetchJSON } from './google'
 import { firestoreStorage } from './firebase-metadata'
+import { safeFailure } from './diagnostics'
 
 export async function monitoring(token: string, project: string, metric: string, start: string, end: string, quota = false) {
   if (Date.parse(start) >= Date.parse(end)) return null
@@ -31,7 +32,7 @@ export async function loadFirestoreUsage(token: string, project: string, traffic
   const cutoff = new Date(Math.floor((now.getTime() - 5 * 60_000) / 900_000) * 900_000).toISOString()
   service.notes.push(`Las operaciones se consultan hasta ${cutoff}; no se presentan los minutos todavía incompletos como consumo definitivo.`)
   const results = await Promise.allSettled(['read', 'write', 'delete'].map(async (metric) => {
-    const quotaUsed = await monitoring(token, project, metric, period.start, cutoff, true).catch(() => null)
+    const quotaUsed = await monitoring(token, project, metric, period.start, cutoff, true).catch(error => { service.notes.push(`Contador de cuota ${metric}: ${safeFailure(error)}`); return null })
     const quota = quotaUsed !== null
     const used = quota ? quotaUsed : await monitoring(token, project, metric, period.start, cutoff)
     const resource: Resource = { id: metric, label: ({ read: 'Lecturas de documentos', write: 'Escrituras de documentos', delete: 'Eliminaciones de documentos' } as Record<string, string>)[metric], unit: 'operaciones', used, limit: null, period: 'day', start: period.start, end: period.end, observedAt: cutoff, origin: 'api', limitOrigin: null, quotaUsage: quota, ...(quota ? { quotaMetric: `firestore.googleapis.com/${metric}_operations_per_project` } : {}), sourceNote: quota ? 'Consumo de la cuota diaria gratuita informado por serviceruntime quota/rate/net_usage, agregado desde medianoche del Pacífico hasta la hora de corte. No se sustituye por el conteo menor de operaciones de documentos.' : 'Contador de operaciones de documentos; no se obtuvo el contador de cuota diaria. Puede subestimar el consumo gratuito (por ejemplo, consultas vacías y lecturas de índices). Es una observación operativa, no un saldo exacto de cuota.' }
@@ -51,7 +52,7 @@ export async function loadFirestoreUsage(token: string, project: string, traffic
   }))
   const resources = results.flatMap((result, index) => {
     if (result.status === 'fulfilled') return [result.value]
-    if (result.reason instanceof Error && result.reason.message.startsWith('Cloud Monitoring exige') && !service.notes.includes(result.reason.message)) service.notes.push(result.reason.message)
+    service.notes.push(safeFailure(result.reason))
     service.notes.push(`No se pudo consultar ${['lecturas', 'escrituras', 'eliminaciones'][index]}; las demás mediciones permanecen disponibles.`)
     const old = previous?.resources.find(resource => resource.id === ['read', 'write', 'delete'][index])
     return old ? [old] : [{ id: ['read', 'write', 'delete'][index], label: ['Lecturas de documentos', 'Escrituras de documentos', 'Eliminaciones de documentos'][index], unit: 'operaciones', used: null, limit: null, period: 'day' as const, start: period.start, end: period.end, observedAt: cutoff, origin: 'api' as const, limitOrigin: null }]
@@ -61,7 +62,8 @@ export async function loadFirestoreUsage(token: string, project: string, traffic
     const storage = await firestoreStorage(token, project)
     resources.push(storage)
     freshStorage = storage.used !== null
-  } catch {
+  } catch (error) {
+    service.notes.push(safeFailure(error))
     service.notes.push('El almacenamiento no pudo consultarse; no se interpreta como cero.')
     const old = previous?.resources.find(resource => resource.id === 'storage')
     resources.push(old || { id: 'storage', label: 'Datos e índices de Firestore', unit: 'bytes', used: null, limit: null, period: 'stock', start: null, end: null, observedAt: now.toISOString(), origin: 'api', limitOrigin: null })

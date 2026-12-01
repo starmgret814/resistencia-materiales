@@ -6,6 +6,7 @@ import { loadGa4Quota } from './ga4-quota'
 import { loadVercelBilling } from './vercel-billing'
 import { applyFreeAllowance, firebaseMetadata } from './firebase-metadata'
 import { runtimeVercelUsage } from './vercel-runtime'
+import { safeFailure } from './diagnostics'
 
 declare const __MC361_ANALYTICS_DEV__: boolean
 const localMonitoring = __MC361_ANALYTICS_DEV__ ? import('./local-firestore-usage') : undefined
@@ -96,7 +97,7 @@ async function vercel(env: AnalyticsEnv): Promise<Service> {
       const recent = env.VERCEL_ENV === 'production' ? await runtimeVercelUsage(env) : await (await localVercel!).localVercelUsage(env)
       service.resources.push(...recent.resources)
       service.notes.push('Telemetría reciente mediante Vercel CLI oficial con token API del servidor; en producción no depende de una sesión CLI personal ni de otra computadora. Cada recurso conserva su intervalo: no equivale al consumo mensual del equipo. La caché horaria puede dejar huecos y no se extrapola su cuota.')
-    } catch { service.notes.push('La CLI oficial no permitió consultar la telemetría reciente. Revisa el token API, el binario incluido y los permisos de lectura del equipo; no se intenta contratar Observability Plus.') }
+    } catch (error) { service.notes.push(safeFailure(error), 'La CLI oficial no permitió consultar la telemetría reciente. No se intenta contratar Observability Plus.') }
   }
   const deployments = Array.isArray(deployment.deployments) ? deployment.deployments : []
   const buildMs = deployments.reduce((sum: number, item: any) => {

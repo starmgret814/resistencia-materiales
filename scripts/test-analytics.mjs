@@ -103,7 +103,14 @@ const brokenGoogle=loader({
 })('lib/analytics/server/google.ts')
 await assert.rejects(brokenGoogle.googleToken(oidcEnv),error=>error.message.includes('HTTP 403')&&!error.message.includes('SECRET'))
 const billingGoogle=loader({}, {fetch:async()=>Response.json({error:{message:'This API method requires billing to be enabled. Sensitive project details'}},{status:403})})('lib/analytics/server/google.ts')
-await assert.rejects(billingGoogle.fetchJSON('https://monitoring.googleapis.com/v3/projects/demo/timeSeries'), /Cloud Monitoring exige facturación/)
+await assert.rejects(billingGoogle.fetchJSON('https://monitoring.googleapis.com/v3/projects/demo/timeSeries'), error => /HTTP 403.*exige facturación/.test(error.message) && !error.message.includes('Sensitive'))
+assert.throws(()=>google.validateOidcClaims(jwt(claim),{...oidcEnv,VERCEL_ENV:'production'}),/Identidad OIDC/,'Production must reject a development identity even when the pool accepts development.')
+const failures=loader()('lib/analytics/server/diagnostics.ts')
+const sanitized=failures.googleFailure('monitoring.googleapis.com',403,{error:{status:'PERMISSION_DENIED',message:'PRIVATE TOKEN EMAIL',details:[{reason:'IAM_PERMISSION_DENIED',metadata:{permission:'monitoring.timeSeries.list',secret:'PRIVATE'}}]}})
+assert.equal(sanitized.reason,'IAM_PERMISSION_DENIED');assert.equal(sanitized.permission,'monitoring.timeSeries.list');assert(!JSON.stringify(sanitized).includes('PRIVATE'))
+const cliDenied=failures.cliFailure({code:2,message:'token-SECRET'},JSON.stringify({reason:'payment_required',message:'token-SECRET',data:{httpStatus:402,code:'payment_required'}}))
+assert.equal(cliDenied.http,402);assert.equal(cliDenied.reason,'payment_required');assert(!JSON.stringify(cliDenied).includes('SECRET'))
+assert.equal(failures.cliFailure({code:'ENOENT'},'SECRET').exit,'ENOENT')
 console.log('PASS: OIDC/STS scopes, trusted configuration, Preview exclusion, rotating subject supplier, exchange deduplication and safe errors.')
 const load = loader()
 // QuotaStatus.consumed is a charge for ONE request. Capacity cannot be inferred
@@ -185,6 +192,16 @@ assert.equal(runtimeCleanups, 1)
 runtimeFailure = true
 await assert.rejects(runtime.runtimeVercelUsage(runtimeEnv), error => !error.message.includes('SECRET') && !error.message.includes('fixture-secret'))
 assert.equal(runtimeCleanups, 2, 'Temporary directories are removed even on failure.')
+const missingBinary=loader({
+ 'node:fs/promises':{stat:async()=>{throw new Error('missing')}},
+ 'node:child_process':{execFile:()=>{throw new Error('Must not spawn a missing binary')}},
+},{process:{env:{},platform:'linux',arch:'x64'}})('lib/analytics/server/vercel-runtime.ts')
+assert.equal((await missingBinary.runtimeVercelStatus()).executable,false)
+const binaryStatus=loader({
+ 'node:fs/promises':{stat:async()=>({isFile:()=>true}),access:async()=>{},mkdtemp:async prefix=>prefix+'version-test',rm:async()=>{}},
+ 'node:child_process':{execFile:(binary,args,options,callback)=>{assert(args.includes('--version'));assert(!args.includes('--token'));assert.equal(options.env.VERCEL_OIDC_TOKEN,undefined);callback(null,'Vercel CLI 68.0.0','')}},
+},{process:{env:{},platform:'linux',arch:'x64'}})('lib/analytics/server/vercel-runtime.ts')
+assert.equal((await binaryStatus.runtimeVercelStatus()).version,'68.0.0')
 console.log('PASS: production Vercel CLI uses only the configured API token, fixed read commands, isolated configuration, filtered environment, redacted errors and guaranteed cleanup.')
 // Realtime is a separate GA4 schema, with independent totals and no Firestore I/O.
 let realtimeMode = 'ok', realtimeCalls = 0, realtimeClock = Date.now()
@@ -223,11 +240,33 @@ realtimeClock+=60001;realtimeMode='failed'
 const outdatedRealtime = await realtimeProvider.cachedRealtime(realtimeEnv)
 assert.equal(outdatedRealtime.stale,true)
 assert.equal(outdatedRealtime.data.activeUsers,11)
-await realtimeProvider.cachedRealtime(realtimeEnv);assert.equal(realtimeCalls,10, 'Failed refresh is backed off for one minute.')
+await realtimeProvider.cachedRealtime(realtimeEnv);assert.equal(realtimeCalls,10, 'Failed refresh has a short backoff.')
+assert.equal(Date.parse(outdatedRealtime.nextSyncAt)-realtimeClock,10000)
+realtimeClock+=10001;realtimeMode='ok'
+assert.equal((await realtimeProvider.cachedRealtime(realtimeEnv)).stale,false)
+assert.equal(realtimeCalls,15,'Retry succeeds after an error without waiting for the successful-report cache TTL.')
 const realtimeAPI = loader({ '@/lib/analytics/server/google': {hasGoogle:()=>false} })('src/pages/api/analytics-realtime.ts')
 assert.equal((await realtimeAPI.GET({locals:{session:{role:'editor'}}})).status,403)
 assert.equal((await realtimeAPI.GET({locals:{}})).status,403)
 assert.equal((await (await realtimeAPI.GET({locals:{session:{role:'admin'}}})).json()).data,null)
+const diagnosticAPI=loader({'@/lib/analytics/server/production-diagnostics':{productionDiagnostics:async()=>{throw new Error('Unexpected diagnostic call')}}})('src/pages/api/analytics-diagnostics.ts')
+for(const session of [undefined,{role:'editor'}]) assert.equal((await diagnosticAPI.GET({locals:{session}})).status,403)
+let monitoringChecks=0
+const productionChecks=loader({
+ './google':{googleIdentityStatus:async()=>({environment:'production',expectedSubjectMatches:true}),googleToken:async(_env,purpose)=>{assert.equal(purpose,'monitoring');return 'short-lived-fixture'}},
+ './firestore-metrics':{monitoring:async()=>{monitoringChecks++;throw new Error('Diagnóstico: HTTP 403 PERMISSION_DENIED / IAM_PERMISSION_DENIED.')}},
+ './firebase-metadata':{firestoreStorage:async()=>({used:null,observedAt:'2026-11-30T00:00:00Z'})},
+ './vercel-runtime':{runtimeVercelStatus:async()=>({platform:'linux',exists:false,executable:false,version:null}),runtimeVercelUsage:async()=>{throw new Error('Missing binary must not run metrics')}},
+},{process:{env:{VERCEL_ENV:'production'},version:'v22.fixture'}})('lib/analytics/server/production-diagnostics.ts')
+await assert.rejects(productionChecks.productionDiagnostics({VERCEL_ENV:'preview'}),/producción/)
+const [diagnosed,duplicateDiagnosis]=await Promise.all([productionChecks.productionDiagnostics({VERCEL_ENV:'production'}),productionChecks.productionDiagnostics({VERCEL_ENV:'production'})])
+assert.equal(monitoringChecks,2,'Concurrent diagnostics share the two fixed Monitoring queries.')
+assert.equal(diagnosed,duplicateDiagnosis)
+assert.equal(diagnosed.google.result.quota.ok,false)
+assert(diagnosed.google.result.quota.error.includes('HTTP 403'))
+assert.equal(diagnosed.vercel.result.metrics.ok,false)
+assert(!JSON.stringify(diagnosed).includes('short-lived-fixture'))
+await productionChecks.productionDiagnostics({VERCEL_ENV:'production'});assert.equal(monitoringChecks,2,'Warm diagnostics are cached for one minute.')
 console.log('PASS: GA4 realtime schema, independent totals, partial failures, honest empty envelopes, in-memory cache/backoff and admin-only route.')
 const model = load('lib/analytics/model.ts')
 const validation = load('lib/analytics/validation.ts')
@@ -541,9 +580,11 @@ if (process.argv.includes('--build')) {
   assert(!fs.existsSync(path.join(staticRoot, 'workspace-mc361/management/analytics/index.html')), 'The private dashboard must not be prerendered.')
   assert(!fs.existsSync(path.join(staticRoot, 'api/analytics/index.html')))
   assert(!fs.existsSync(path.join(staticRoot, 'api/analytics-realtime/index.html')))
+  assert(!fs.existsSync(path.join(staticRoot, 'api/analytics-diagnostics/index.html')))
   assert(!fs.existsSync(path.join(root, '.vercel/output/functions/_render.func/scripts/refresh-analytics-oidc.mjs')), 'Local credential renewal CLI must not be copied into the production function.')
   for (const script of ['read-firestore-usage.mjs', 'read-vercel-usage.mjs']) assert(!fs.existsSync(path.join(root, '.vercel/output/functions/_render.func/scripts', script)), 'Local consumption readers must not ship with production.')
   const functionRoot = path.join(root, '.vercel/output/functions/_render.func')
+  assert.equal(JSON.parse(fs.readFileSync(path.join(functionRoot,'.vc-config.json'),'utf8')).runtime,'nodejs22.x','Build with the declared Node 22 toolchain; do not deploy a fallback Node 18 artifact.')
   const executable = process.platform === 'win32' ? 'vercel.exe' : 'vercel'
   assert(fs.existsSync(path.join(functionRoot, '.tmp/analytics-runtime', executable)), 'The official metrics executable must be self-contained in the function package.')
   assert(!fs.existsSync(path.join(staticRoot, '.tmp/analytics-runtime')), 'Never expose the executable or temporary configuration as a public asset.')

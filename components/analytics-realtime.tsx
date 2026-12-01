@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from 'react'
 import { Activity, RefreshCw } from 'lucide-react'
-import type { Cached, DimensionRow, RealtimeTraffic } from '@/lib/analytics/types'
+import type { DimensionRow } from '@/lib/analytics/types'
+import { useAnalyticsRealtime } from './use-analytics-realtime'
 
 const number = (value: number | null | undefined) => value == null ? '—' : new Intl.NumberFormat('es-PE').format(value)
 
@@ -9,43 +9,8 @@ const number = (value: number | null | undefined) => value == null ? '—' : new
  * Never polls automatically; only queries when explicitly triggered by the admin.
  */
 export default function AnalyticsRealtime() {
-  const [result, setResult] = useState<Cached<RealtimeTraffic> | null>(null)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const request = useRef<AbortController | null>(null)
-
-  const load = useCallback(async () => {
-    if (request.current) return
-    const controller = new AbortController()
-    request.current = controller
-    setLoading(true)
-    setError('')
-    try {
-      const response = await fetch('/api/analytics-realtime', { cache: 'no-store', signal: controller.signal })
-      if (!response.ok) {
-        throw new Error(
-          response.status === 401 || response.status === 403
-            ? 'Revalida tu sesión de administración.'
-            : 'No se pudo consultar tiempo real; no se interpreta como cero.',
-        )
-      }
-      const value = await response.json()
-      if (!Object.hasOwn(value, 'data')) throw new Error('Respuesta de tiempo real no válida.')
-      if (!controller.signal.aborted) setResult(value)
-    } catch (cause) {
-      if (!controller.signal.aborted) {
-        setError(cause instanceof Error ? cause.message : 'Error de conexión con tiempo real.')
-      }
-    } finally {
-      if (request.current === controller) {
-        request.current = null
-        if (!controller.signal.aborted) setLoading(false)
-      }
-    }
-  }, [])
-
+  const { result, error, loading, load, waitSeconds } = useAnalyticsRealtime(false)
   const data = result?.data
-  const cooldown = !!result?.nextSyncAt && Date.parse(result.nextSyncAt) > Date.now()
 
   return (
     <section className="an-diagnostic" aria-labelledby="an-realtime-title">
@@ -62,11 +27,11 @@ export default function AnalyticsRealtime() {
           type="button"
           className="an-button"
           onClick={() => void load()}
-          disabled={loading || cooldown}
-          title={cooldown ? 'Caché de 60 segundos' : 'Consultar últimos 30 minutos'}
+          disabled={loading || waitSeconds > 0}
+          title={waitSeconds ? `Disponible en ${waitSeconds} s` : 'Actualizar ahora'}
         >
           <RefreshCw size={13} className={loading ? 'an-spin' : ''} />
-          {loading ? 'Consultando…' : data ? 'Actualizar' : 'Consultar'}
+          {loading ? 'Consultando…' : waitSeconds ? `Actualizar en ${waitSeconds} s` : error ? 'Reintentar' : data ? 'Actualizar' : 'Consultar'}
         </button>
       </div>
 

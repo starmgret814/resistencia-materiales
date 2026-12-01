@@ -1,87 +1,21 @@
 /**
  * Realtime traffic view panel for the Traffic tab.
- * Polls /api/analytics-realtime every 60s while visible and mounted.
- * Reuses the existing AnalyticsRealtime diagnostic logic but with auto-polling.
+ * Refreshes after each completed request while visible and mounted.
+ * Shares request/cooldown control with the manual diagnostic panel.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
 import { Activity, RefreshCw } from 'lucide-react'
-import type { Cached, DimensionRow, RealtimeTraffic } from '@/lib/analytics/types'
+import type { DimensionRow } from '@/lib/analytics/types'
+import { useAnalyticsRealtime } from './use-analytics-realtime'
 
 const num = (v: number | null | undefined) =>
   v == null ? '—' : new Intl.NumberFormat('es-PE').format(v)
 
 const timeFmt = new Intl.DateTimeFormat('es-PE', { timeStyle: 'medium', timeZone: 'America/Lima' })
 
-const POLL_MS = 60_000
 
 export default function RealtimeDashboard() {
-  const [result, setResult] = useState<Cached<RealtimeTraffic> | null>(null)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const abortRef = useRef<AbortController | null>(null)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const mountedRef = useRef(true)
-
-  const fetch_data = useCallback(async (manual = false) => {
-    if (abortRef.current) return // already in flight
-    const ctrl = new AbortController()
-    abortRef.current = ctrl
-    if (manual) setLoading(true)
-    setError('')
-    try {
-      const res = await fetch('/api/analytics-realtime', { cache: 'no-store', signal: ctrl.signal })
-      if (!res.ok) {
-        throw new Error(
-          res.status === 401 || res.status === 403
-            ? 'Revalida tu sesión de administración.'
-            : 'No se pudo consultar tiempo real; no se interpreta como cero.',
-        )
-      }
-      const json = await res.json()
-      if (!Object.hasOwn(json, 'data')) throw new Error('Respuesta de tiempo real no válida.')
-      if (mountedRef.current && !ctrl.signal.aborted) {
-        setResult(json)
-        setError('')
-      }
-    } catch (cause) {
-      if (mountedRef.current && !ctrl.signal.aborted) {
-        setError(cause instanceof Error ? cause.message : 'Error de conexión con tiempo real.')
-      }
-    } finally {
-      if (abortRef.current === ctrl) abortRef.current = null
-      if (manual && mountedRef.current) setLoading(false)
-    }
-  }, [])
-
-  // Auto-poll while visible
-  useEffect(() => {
-    mountedRef.current = true
-    // Initial load
-    void fetch_data()
-
-    const schedule = () => {
-      timerRef.current = setTimeout(() => {
-        if (document.visibilityState !== 'hidden') void fetch_data()
-        schedule()
-      }, POLL_MS)
-    }
-    schedule()
-
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') void fetch_data()
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-
-    return () => {
-      mountedRef.current = false
-      if (timerRef.current) clearTimeout(timerRef.current)
-      if (abortRef.current) { abortRef.current.abort(); abortRef.current = null }
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [fetch_data])
-
+  const { result, error, loading, load, waitSeconds } = useAnalyticsRealtime(true)
   const data = result?.data
-  const cooldown = !!(result?.nextSyncAt && Date.parse(result.nextSyncAt) > Date.now())
 
   return (
     <div className="an-stack">
@@ -93,16 +27,17 @@ export default function RealtimeDashboard() {
             Actividad en tiempo real
           </h2>
           <p className="an-caption">Ventana móvil de 30 minutos · GA4 · Solo actividad con consentimiento</p>
+          <p className="an-caption">Última lectura exitosa: {data ? `${timeFmt.format(new Date(data.syncedAt))} · Lima` : 'Sin lectura'}</p>
         </div>
         <button
           type="button"
           className="an-button"
-          onClick={() => void fetch_data(true)}
-          disabled={loading || cooldown}
-          title={cooldown ? 'Caché de 60 s — próxima actualización disponible en breve' : 'Actualizar ahora'}
+          onClick={() => void load()}
+          disabled={loading || waitSeconds > 0}
+          title={waitSeconds ? `Disponible en ${waitSeconds} s` : 'Actualizar ahora'}
         >
           <RefreshCw size={13} className={loading ? 'an-spin' : ''} />
-          {loading ? 'Consultando…' : data ? 'Actualizar' : 'Consultar'}
+          {loading ? 'Consultando…' : waitSeconds ? `Actualizar en ${waitSeconds} s` : error ? 'Reintentar' : data ? 'Actualizar' : 'Consultar'}
         </button>
       </div>
 
@@ -192,17 +127,18 @@ export default function RealtimeDashboard() {
       )}
 
       {/* Error */}
-      {(error || result?.note) && !data && (
+      {(error || result?.note) && (
         <div className="an-rt-empty">
           <Activity size={22} aria-hidden="true" />
           <div>
-            <h3>Sin datos disponibles</h3>
+            <h3>{data ? 'No se pudo actualizar' : 'Sin datos disponibles'}</h3>
             <p>{error || result?.note}</p>
+            {data && <p>Se conserva la última lectura exitosa.</p>}
           </div>
         </div>
       )}
 
-      {!data && !error && !result?.note && (
+      {!data && loading && (
         <div className="an-loading" role="status">
           <span /> Consultando GA4…
         </div>

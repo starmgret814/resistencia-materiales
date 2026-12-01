@@ -1,5 +1,6 @@
 import { getVercelOidcToken } from '@vercel/oidc'
 import { IdentityPoolClient, type BaseExternalAccountClient } from 'google-auth-library'
+import { googleFailure } from './diagnostics'
 declare const __MC361_ANALYTICS_DEV__: boolean
 
 // Astro 4 exposes private .env values in import.meta.env, not process.env.
@@ -18,11 +19,10 @@ const pending = new Map<string, Promise<string>>()
 export async function fetchJSON(url: string | URL, init: RequestInit = {}): Promise<any> {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(12_000), cache: 'no-store' })
   if (!response.ok) {
-    if (response.status === 403 && new URL(url).hostname === 'monitoring.googleapis.com') {
-      const body = await response.json().catch(() => null)
-      if (/requires billing to be enabled/i.test(body?.error?.message || '')) throw new Error('Cloud Monitoring exige facturación habilitada para esta consulta. Se mantiene deshabilitada; revisa el consumo en la consola de Firebase. No se interpreta como consumo cero.')
-    }
-    throw new Error(`El proveedor rechazó la consulta (HTTP ${response.status}).`)
+    const body = await response.json().catch(() => null)
+    const failure = googleFailure(new URL(url).hostname, response.status, body)
+    console.warn(JSON.stringify(failure))
+    throw new Error(`Diagnóstico: HTTP ${response.status}${failure.code ? ` ${failure.code}` : ''}${failure.reason ? ` / ${failure.reason}` : ''}${failure.permission ? ` / permiso ${failure.permission}` : ''}${failure.billingRequired ? ' / el proveedor exige facturación; permanece deshabilitada' : ''}.`)
   }
   return response.json()
 }
@@ -35,9 +35,34 @@ export function validateOidcClaims(token: string, env: AnalyticsEnv) {
     const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'))
     const owner = env.ANALYTICS_VERCEL_TEAM_SLUG
     const project = env.ANALYTICS_VERCEL_PROJECT_NAME
+    if (env.VERCEL_ENV === 'production' && claims.environment !== 'production') throw new Error()
     const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud]
     if (claims.iss !== `https://oidc.vercel.com/${owner}` || !audiences.includes(`https://vercel.com/${owner}`) || claims.owner !== owner || claims.project !== project || !['production', 'development'].includes(claims.environment) || claims.sub !== `owner:${owner}:project:${project}:environment:${claims.environment}` || !Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now()) throw new Error()
   } catch { throw new Error('Identidad OIDC inválida, expirada o fuera de los entornos autorizados (production/development).') }
+}
+
+export async function googleIdentityStatus(env: AnalyticsEnv) {
+  let token: string
+  try { token = await getVercelOidcToken({ team: env.ANALYTICS_VERCEL_TEAM_ID, project: env.ANALYTICS_VERCEL_PROJECT_ID, expirationBufferMs: 60_000 }) }
+  catch { throw new Error('Diagnóstico: Vercel no entregó una identidad OIDC temporal a la función.') }
+  let claims: any
+  try { claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')) }
+  catch { throw new Error('Diagnóstico: formato de identidad OIDC inválido.') }
+  const owner = env.ANALYTICS_VERCEL_TEAM_SLUG, project = env.ANALYTICS_VERCEL_PROJECT_NAME
+  const checks = {
+    issuerMatches: claims.iss === `https://oidc.vercel.com/${owner}`,
+    audienceMatches: (Array.isArray(claims.aud) ? claims.aud : [claims.aud]).includes(`https://vercel.com/${owner}`),
+    ownerMatches: claims.owner === owner, projectMatches: claims.project === project,
+    productionEnvironment: claims.environment === 'production',
+    expectedSubjectMatches: claims.sub === `owner:${owner}:project:${project}:environment:production`,
+    unexpired: Number.isFinite(claims.exp) && claims.exp * 1000 > Date.now(),
+  }
+  if (Object.values(checks).some(value => !value)) {
+    console.warn(JSON.stringify({ event: 'analytics.oidc_rejected', ...checks }))
+    throw new Error(`Diagnóstico: OIDC rechazado (${Object.entries(checks).filter(([, ok]) => !ok).map(([name]) => name).join(', ')}).`)
+  }
+  validateOidcClaims(token, env)
+  return { environment: 'production', ...checks, expiresAt: new Date(claims.exp * 1000).toISOString() }
 }
 
 export async function googleToken(env: AnalyticsEnv, purpose: 'metrics' | 'metadata' | 'monitoring' = 'metrics') {
@@ -86,7 +111,9 @@ export async function googleToken(env: AnalyticsEnv, purpose: 'metrics' | 'metad
       const message = error instanceof Error ? error.message : ''
       if (message.startsWith('No se obtuvo identidad temporal') || message.startsWith('Identidad OIDC inválida')) throw new Error(message)
       const status = Number((error as { response?: { status?: number } })?.response?.status)
-      throw new Error(`Falló la federación Google STS/IAM${Number.isInteger(status) && status >= 400 && status <= 599 ? ` (HTTP ${status})` : ''}. Revisa el proveedor OIDC y el permiso de suplantación de la cuenta de lectura.`)
+      const failure = googleFailure('google-sts-iam', status, (error as { response?: { data?: unknown } })?.response?.data)
+      console.warn(JSON.stringify({ ...failure, purpose, directWif: purpose === 'monitoring' }))
+      throw new Error(`Diagnóstico: Google STS/IAM${Number.isInteger(status) && status >= 400 && status <= 599 ? ` (HTTP ${status})` : ''}${failure.code ? ` ${failure.code}` : ''}${failure.reason ? ` / ${failure.reason}` : ''}. ${purpose === 'monitoring' ? 'Revisa el subject y su acceso directo.' : 'Revisa el proveedor OIDC y la suplantación de la cuenta de lectura.'}`)
     }
   })()
   pending.set(key, task)

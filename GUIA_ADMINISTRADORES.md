@@ -6,6 +6,13 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 ## Novedades de administración
 
+### 30 de noviembre de 2026 · Recursos compactos y actualización de Tiempo real
+
+- **Corrección visual:** las tarjetas de Recursos tienen alturas independientes. Se muestran las métricas principales y el resto se consulta en **Más métricas y detalles**. Analytics muestra inicialmente las cuotas diarias de Core y Realtime; se conserva el engranaje individual de cada proveedor. CPU activa se expresa en CPU-h y memoria provisionada en GB-h. [Interpretar Recursos](#guia-recursos-compactos).
+- **Corrección:** Tiempo real muestra una cuenta regresiva que termina, señala la carga solo durante una petición y permite reintentar tras errores. La última lectura exitosa pertenece al propio informe en tiempo real. [Actualizar Tiempo real](#guia-recursos-compactos).
+- **Diagnóstico nuevo, pendiente de publicación:** consulta administrativa de solo lectura para comprobar OIDC de producción, acceso directo a Monitoring y existencia, permiso de ejecución, versión y consulta del binario Vercel dentro de la función. Los errores conservan códigos seguros en los logs, sin tokens ni sesiones personales. La asignación IAM mínima ya se comprobó; aún falta verificar las consultas autenticadas dentro de producción. [Comprobación publicada](#guia-diagnostico-publicado).
+- **Estado:** cambios desarrollados y comprobados localmente, con capturas de escritorio y móvil. No se ha realizado push ni despliegue de esta corrección.
+
 ### 30 de noviembre de 2026 · Preparación del consumo autónomo en producción
 
 - **Ampliación:** la consulta reciente de Vercel se puede ejecutar dentro de la función publicada con el token API del servidor, sin la computadora del administrador ni archivos de sesión personales de CLI. El binario oficial se incluye al compilar; los recursos conservan sus intervalos y no representan cuota mensual. [Preparar producción](#guia-consumo-produccion).
@@ -233,6 +240,26 @@ La página pública es `/acerca-de`. Sus textos y el equipo se configuran en `li
 ```
 
 `area` acepta `development` (desarrollo), `content` (adaptación a la web) o `academic` (autoría del material académico). `description` y `url` son opcionales. Para vincular contribuciones a capítulos, usa `chapterIds: ['01']`: el título se obtiene del catálogo actual y refleja sus cambios de nombre. Una persona puede aparecer en más de un área si tiene varias contribuciones. Añade solo nombres y enlaces que deban mostrarse públicamente; no se exponen las cuentas ni los correos del panel de colaboradores.
+
+<a id="guia-recursos-compactos"></a>
+
+### Leer Recursos y actualizar Tiempo real
+
+En **Recursos**, cada proveedor ocupa su propia altura. Abre **Más métricas y detalles** para consultar las cuotas secundarias, los despliegues y las aclaraciones de las fuentes. El engranaje de cada proveedor conserva sus contratos, cuotas, tarifas e importaciones. Analytics muestra primero los tokens diarios de Core y Realtime; las cuotas por hora, proyecto, errores, concurrencia y consultas con umbral están en los detalles.
+
+El valor utilizado, el límite y el saldo disponible son conceptos diferentes. **Consumo desconocido** nunca significa cero. Un saldo de Analytics puede conocerse aunque su límite y su consumo acumulado no estén verificados. CPU activa usa **CPU-h** y memoria provisionada **GB-h**; no son GB de almacenamiento. Las lecturas recientes de Vercel conservan su intervalo y no se comparan con límites mensuales del equipo.
+
+En **Tráfico → Tiempo real**, el botón indica los segundos pendientes hasta poder consultar de nuevo. La carga aparece solo durante la petición; al terminar, la espera se cuenta con un reloj. Tras una consulta exitosa, la actualización automática se programa como mínimo a los 65 segundos, dejando cinco segundos después de la caché para poder actualizar manualmente. En pestañas ocultas no se consulta. Una petición fallida conserva la última lectura y permite reintentar tras una espera breve; la actualización automática mantiene su intervalo para evitar insistir continuamente. La hora **Última lectura exitosa** corresponde a este informe y no al panorámico. El diagnóstico manual de Configuración usa el mismo control y no se inicia automáticamente.
+
+<a id="guia-diagnostico-publicado"></a>
+
+### Comprobar las integraciones dentro de producción
+
+Esta herramienta requiere publicar primero esta corrección y tener una sesión administradora válida en el mismo navegador. Abre `/api/analytics-diagnostics` en el dominio publicado. Es una lectura sin cambios de reglas, documentos, IAM, planes ni facturación. No solicita ni devuelve claves, cookies o tokens. Tiene deduplicación de peticiones y caché en memoria de un minuto por instancia.
+
+La respuesta comprueba el entorno y las coincidencias de issuer, audience, equipo, proyecto y subject de producción, intercambia la identidad por acceso directo WIF y consulta los contadores de cuota, operaciones y almacenamiento de Monitoring. Separadamente comprueba el sistema operativo, arquitectura, archivo ejecutable, versión real del binario y la consulta de métricas recientes de Vercel. Revisa los resultados internos: una identidad válida no implica que Monitoring haya aceptado sus consultas, ni un binario existente implica que sus consultas tengan permiso.
+
+Para diagnosticar un fallo, comparte únicamente el JSON de esta herramienta, nunca tokens ni archivos de sesión. Consulta los logs de Vercel inmediatamente después, buscando `analytics.provider_error`, `analytics.cli_error`, `analytics.oidc_rejected` o `analytics.production_diagnostics`. El script local `node scripts/diagnose-analytics-deployment.mjs --live` inspecciona el despliegue activo, los eventos recientes y el IAM existente con las credenciales locales, sin modificarlos. No reemplaza la prueba dentro de la función. Si los logs no contienen eventos, eso no demuestra éxito. Hobby rechazó la consulta de 24 horas por retención; usa los últimos 30 minutos.
 
 ### Diferencia entre administrar contenidos y mantener la plataforma
 

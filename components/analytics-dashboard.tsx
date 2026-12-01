@@ -131,7 +131,7 @@ export default function AnalyticsDashboard() {
           <h1>Analítica y recursos</h1>
         </div>
         <div className="an-actions">
-          <span className="an-updated">
+          {!(tab === 0 && trafficView === 'realtime') && <><span className="an-updated">
             {busy
               ? 'Actualizando…'
               : data
@@ -149,6 +149,7 @@ export default function AnalyticsDashboard() {
           >
             <RefreshCw size={16} className={busy ? 'an-spin' : ''} />
           </button>
+          </>}
           <button
             className="an-icon"
             aria-label="Configuración y diagnóstico"
@@ -648,8 +649,14 @@ function ProviderCard({
   traffic: Traffic | null
   onConfigure: () => void
 }) {
-  const measured = service.resources.filter(resource => resource.used !== null || resource.remaining !== undefined)
-  const unmeasured = service.resources.filter(resource => resource.used === null && resource.remaining === undefined)
+  const mainIds: Record<ProviderId, string[]> = {
+    firebase: ['read', 'write', 'storage'], cloudinary: ['credits'],
+    vercel: service.resources.some(resource => resource.id.startsWith('recent_'))
+      ? ['recent_requests', 'recent_invocations', 'recent_cpu'] : ['requests', 'invocations'],
+    ga4: ['ga4_core_tokens_day', 'ga4_realtime_tokens_day'],
+  }
+  const primary = service.resources.filter(resource => mainIds[service.id].includes(resource.id))
+  const secondary = service.resources.filter(resource => !mainIds[service.id].includes(resource.id))
 
   return (
     <section className="an-provider">
@@ -688,6 +695,17 @@ function ProviderCard({
         </p>
       ))}
 
+      <div className="an-resource-list">
+        {primary.map(resource => <ResourceMeter key={resource.id} resource={resource} provider={service.id} />)}
+      </div>
+
+      <details className="an-resource-details">
+        <summary>Más métricas y detalles</summary>
+        {secondary.length > 0 && <div className="an-resource-list">
+          {secondary.map(resource => <ResourceMeter key={resource.id} resource={resource} provider={service.id} />)}
+        </div>}
+        {service.id === 'ga4' && <p className="an-provider-note">Core y Realtime tienen cuotas independientes. El consumo acumulado se calcula solo con un límite verificado y el saldo. El cargo de una solicitud no es el acumulado.</p>}
+        {service.id === 'ga4' && <ul className="an-provider-notes">{service.resources.filter(resource => resource.requestConsumed !== undefined).map(resource => <li key={resource.id}>{resource.label}: cargo de la solicitud {num(resource.requestConsumed)} {resource.unit}.</li>)}</ul>}
       {service.id === 'vercel' && service.activity && (
         <div className="an-activity-strip">
           <div>
@@ -707,33 +725,6 @@ function ProviderCard({
             <span>Último estado</span>
             <strong>{service.activity.lastDeploymentState || 'READY'}</strong>
           </div>
-        </div>
-      )}
-
-      {measured.length > 0 && (
-        <div className="an-resource-list">
-          {measured.map(resource => (
-            <ResourceMeter key={resource.id} resource={resource} provider={service.id} />
-          ))}
-        </div>
-      )}
-
-      {unmeasured.length > 0 && (
-        <div className="an-quota-list">
-          {unmeasured.map(resource => {
-            const label = CATALOG[service.id].resources.find(item => item.id === resource.id)?.label || resource.label
-            const periodShort = { day: '/ día', month: '/ mes', rolling30: '/ 30 d', stock: 'total', report: 'informe' }[
-              resource.period
-            ]
-            return (
-              <div className="an-quota-row" key={resource.id}>
-                <span>{label}</span>
-                <strong>
-                  {resource.limit !== null ? `${quantity(resource, resource.limit)} ${periodShort}` : 'Sin límite fijo'}
-                </strong>
-              </div>
-            )
-          })}
         </div>
       )}
 
@@ -768,6 +759,9 @@ function ProviderCard({
             : 'Conecta GA4 para consultar tráfico y cuotas de API.'}
         </p>
       )}
+        {service.notes.length > 0 && <ul className="an-provider-notes">{service.notes.map((note, index) => <li key={index}>{note}</li>)}</ul>}
+      </details>
+      {service.id === 'vercel' && <p className="an-provider-note">Las mediciones recientes corresponden al proyecto y al intervalo indicado. El consumo mensual del equipo solo se muestra si está disponible.</p>}
 
       <footer>
         <span>Lectura: {when(service.syncedAt)}</span>
@@ -797,6 +791,7 @@ function ResourceMeter({ resource, provider }: { resource: Resource; provider: P
   }[resource.period]
   const expired = resource.period !== 'report' && !!resource.end && Date.parse(resource.end) <= Date.now()
   const showBar = pct !== null && resource.used !== null && resource.limit !== null && resource.limit > 0
+  const amount = (value: number) => `${quantity(resource, value)}${resource.unit === 'bytes' ? '' : ` ${resource.unit}`}`
 
   return (
     <div className={`an-resource ${pct !== null && pct >= 85 ? 'an-resource-high' : ''}`}>
@@ -808,8 +803,8 @@ function ResourceMeter({ resource, provider }: { resource: Resource; provider: P
           </small>
         </span>
         <strong>
-          {resource.used === null && remaining !== null ? `${quantity(resource, remaining)} disponibles` : quantity(resource, resource.used)}
-          {resource.limit !== null && <small> / {quantity(resource, resource.limit)}</small>}
+          {resource.used !== null ? amount(resource.used) : remaining !== null ? `${amount(remaining)} disponibles` : 'Consumo desconocido'}
+          {resource.limit !== null && <small> · Límite: {amount(resource.limit)}</small>}
         </strong>
       </div>
       {showBar && (
@@ -824,14 +819,13 @@ function ResourceMeter({ resource, provider }: { resource: Resource; provider: P
           <i style={{ width: `${Math.min(100, pct || 0)}%` }} />
         </div>
       )}
-      {resource.requestConsumed !== undefined && <small className="an-provider-note">Cargo de esta solicitud: {num(resource.requestConsumed)} {resource.unit}. {resource.used === null ? 'Acumulado sin verificar.' : 'El valor principal corresponde al bucket.'}</small>}
       <div className="an-resource-foot">
         <span title={resource.sourceNote || (resource.end ? `Renueva: ${when(resource.end)}` : period)}>
           {expired ? 'Periodo cerrado' : pct !== null ? `${num(pct, 1)} % utilizado · ${period}` : period}
         </span>
         <span>
           {remaining !== null
-            ? `${quantity(resource, remaining)} ${resource.unit === 'bytes' ? '' : resource.unit} disponibles`
+            ? resource.used === null ? 'Consumo acumulado desconocido' : `${amount(remaining)} disponibles`
             : provider === 'cloudinary' ? 'Incluido en créditos compartidos' : 'Saldo no disponible'}
         </span>
       </div>

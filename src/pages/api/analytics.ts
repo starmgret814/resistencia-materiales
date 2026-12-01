@@ -38,7 +38,7 @@ export const GET: APIRoute = async ({ locals, request, cookies, url }) => {
       // A single bounded daily series, never one document per visitor or event.
       if (!await store.write('history', entries, historyDoc.version ?? null)) throw new Error('El historial se actualizó en otra instancia; reintenta más tarde.')
       return { services, history: entries }
-    }, 60 * 60_000, `${namespace}:resources-v4-production`, { forceRefresh, refreshCooldownMs: 60_000 })
+    }, 60 * 60_000, `${namespace}:resources-v5-diagnostics`, { forceRefresh, refreshCooldownMs: 60_000 })
     const combinedHistory = [...(resources.data?.history || []), ...(settings.manualHistory || [])].sort((a, b) => a.at.localeCompare(b.at))
     const result: AnalyticsResponse = { revision: createHash('sha256').update(JSON.stringify(settings)).digest('hex'), traffic, resources: { ...resources, data: resources.data ? { ...resources.data, services: applySettings(resources.data.services, settings), history: combinedHistory } : null }, settings, configured }
     return Response.json(result, { headers })

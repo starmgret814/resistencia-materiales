@@ -21,12 +21,13 @@ const assets = path.join(root, '.vercel/output/static/_astro')
 const styles = fs.readdirSync(assets).filter(name => name.endsWith('.css')).map(name => `<link rel="stylesheet" href="/_astro/${name}">`).join('')
 const empty = { data: null, syncedAt: null, nextSyncAt: null, stale: false, note: null }
 let realtimeRequests = 0
+let realtimeFailure = false
 const settingsWrites = []
 const payload = { revision: 'isolated-browser-test', traffic: { ...empty, data: snapshot.traffic, syncedAt: snapshot.traffic?.syncedAt || null }, resources: { ...empty, syncedAt: snapshot.checkedAt, data: { services: snapshot.services, history: [{ at: snapshot.checkedAt, services: snapshot.services }] } }, settings: { contracts: [], imports: [] }, configured: { google: snapshot.services.find(item => item.id === 'firebase')?.connection === 'connected', traffic: !!snapshot.traffic, cloudinary: snapshot.services.find(item => item.id === 'cloudinary')?.connection === 'connected', vercel: snapshot.services.find(item => item.id === 'vercel')?.connection === 'connected' } }
 const server = createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost')
   response.setHeader('Cache-Control', 'no-store')
-  if (url.pathname === '/api/analytics-realtime') { realtimeRequests++; response.setHeader('Content-Type','application/json'); response.end(JSON.stringify({data:snapshot.realtime||null,syncedAt:snapshot.realtime?.syncedAt||null,nextSyncAt:new Date(Date.now()+60000).toISOString(),stale:false,note:snapshot.realtimeError||null})); return }
+  if (url.pathname === '/api/analytics-realtime') { realtimeRequests++; setTimeout(() => { response.setHeader('Content-Type','application/json'); if (realtimeFailure) { response.writeHead(503); response.end('{}'); return } response.end(JSON.stringify({data:snapshot.realtime||null,syncedAt:snapshot.realtime?.syncedAt||null,nextSyncAt:new Date(Date.now()+2100).toISOString(),stale:false,note:snapshot.realtimeError||null})) }, 150); return }
   if (url.pathname === '/api/analytics') {
     response.setHeader('Content-Type', 'application/json')
     if (request.method === 'POST') { let body=''; request.on('data',chunk=>{body+=chunk}); request.on('end',()=>{if(request.headers['if-match']!==payload.revision){response.writeHead(409);response.end(JSON.stringify({error:'Revision conflict'}));return}const settings=JSON.parse(body);settingsWrites.push(settings);payload.settings=settings;payload.revision='isolated-'+settingsWrites.length;response.end(JSON.stringify({ok:true}));});return }
@@ -101,6 +102,19 @@ try {
         assert(await evaluate("document.querySelector('[role=tabpanel]').textContent.includes('50,000')"), 'Documented quotas must remain visible when usage is unmeasured.')
       }
       measurements.push({ viewport: width, tab, ...dimensions })
+      if (tab === 1) {
+        const cards = await evaluate("[...document.querySelectorAll('.an-provider')].map(el=>{const r=el.getBoundingClientRect();return {name:el.querySelector('h2').textContent,x:r.x,y:r.y,bottom:r.bottom,height:r.height,visibleMetrics:[...el.querySelectorAll('.an-resource')].filter(m=>m.checkVisibility()).map(m=>m.textContent)}})")
+        for (const card of cards) {
+          const next = cards.filter(other => Math.abs(other.x-card.x)<1 && other.y>card.y).sort((a,b)=>a.y-b.y)[0]
+          if(next) assert(next.y-card.bottom<=17, `Unnecessary column gap: ${card.name} -> ${next.name}`)
+        }
+        const ga = cards.find(card=>card.name==='Google Analytics')
+        if(ga) assert(ga.visibleMetrics.length<=2, 'GA4 must initially show only daily Core and Realtime.')
+        measurements.push({viewport:width,providerCards:cards})
+        const layout=await command('Page.getLayoutMetrics')
+        const screenshot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:Math.ceil(layout.cssContentSize.height),scale:1}})
+        fs.writeFileSync(path.join(output, `${width}-resources-full.png`),Buffer.from(screenshot.data,'base64'))
+      }
       if (width === 1280 || (width === 390 && [0, 1, 2].includes(tab))) {
         const screenshot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
         fs.writeFileSync(path.join(output, `${width}-${tab}.png`), Buffer.from(screenshot.data, 'base64'))
@@ -136,6 +150,23 @@ try {
   await evaluate("document.querySelector('.an-subtabs button:nth-child(2)').click()")
   await waitFor("document.querySelector('.an-rt-title') !== null")
   assert(realtimeRequests >= 1, 'Tiempo real sub-tab must fetch realtime once when opened.')
+  await waitFor("document.querySelector('.an-rt-header button').textContent.includes('Actualizar en')")
+  const countdown = await evaluate("document.querySelector('.an-rt-header button').textContent")
+  await waitFor("!document.querySelector('.an-rt-header button').disabled")
+  assert(await evaluate("!document.querySelector('.an-rt-header button').textContent.includes('Consultando')"), 'Loading must end when the request settles.')
+  assert(await evaluate("document.querySelector('.an-rt-header').textContent.includes('Última lectura exitosa:')"))
+  const beforeFailure = realtimeRequests
+  realtimeFailure = true
+  await evaluate("document.querySelector('.an-rt-header button').click();document.querySelector('.an-rt-header button').click()")
+  await waitFor("document.querySelector('.an-rt-header button').textContent.includes('Consultando')")
+  await waitFor("document.querySelector('.an-rt-empty')?.textContent.includes('No se pudo actualizar')")
+  assert.equal(realtimeRequests, beforeFailure+1, 'Double manual click must not start simultaneous requests.')
+  assert(await evaluate("document.querySelectorAll('.an-rt-big').length===1"), 'Failure must preserve the last successful realtime report.')
+  await waitFor("!document.querySelector('.an-rt-header button').disabled")
+  assert(await evaluate("document.querySelector('.an-rt-header button').textContent==='Reintentar'"))
+  realtimeFailure = false
+  await evaluate("document.querySelector('.an-rt-header button').click()")
+  await waitFor("document.querySelector('.an-rt-header button').textContent.includes('Actualizar en')")
   const beforeDiag = realtimeRequests
   await evaluate("document.querySelector('.an-actions button[aria-label=\"Configuración y diagnóstico\"]').click()")
   await waitFor("document.querySelector('dialog[open] #an-realtime-title') !== null")
@@ -146,8 +177,16 @@ try {
   await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
   await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
   await waitFor("document.querySelector('dialog') === null")
+  const beforeAutomatic = realtimeRequests
+  await command('Emulation.setVirtualTimePolicy', {policy:'pauseIfNetworkFetchesPending',budget:66_000})
+  for(let attempt=0;realtimeRequests===beforeAutomatic && attempt<80;attempt++) await delay(100)
+  assert.equal(realtimeRequests,beforeAutomatic+1,'Automatic refresh must resume after completion, without starting simultaneous polling loops.')
+  await waitFor("!document.querySelector('.an-rt-header button').textContent.includes('Consultando')")
+  await command('Emulation.setVirtualTimePolicy', {policy:'pause'})
+  const realtimeScreenshot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false})
+  fs.writeFileSync(path.join(output,'390-realtime.png'),Buffer.from(realtimeScreenshot.data,'base64'))
   assert.equal(errors.length, 0, errors.join('\n'))
-  fs.writeFileSync(path.join(output, 'browser-results.json'), JSON.stringify({ source: 'real API snapshot; unknown metrics remain null', checkedAt: new Date().toISOString(), measurements, keyboardTabs: 'passed', simulatorInput: 'passed', javascriptErrors: errors }, null, 2))
+  fs.writeFileSync(path.join(output, 'browser-results.json'), JSON.stringify({ source: 'real API snapshot; unknown metrics remain null; accelerated cache deadlines for interaction tests', checkedAt: new Date().toISOString(), measurements, realtime: {countdown,manualRetry:'passed',doubleClick:'deduplicated',preservedReport:'passed'}, keyboardTabs: 'passed', simulatorInput: 'passed', javascriptErrors: errors }, null, 2))
   console.log('PASS: real dashboard in Chromium, 3 tabs at 1280/768/390px and four provider dialogs, no document overflow, keyboard tab navigation, configuration layout and simulator input; screenshots in .tmp/analytics-validation/.')
 } finally {
   socket?.close()

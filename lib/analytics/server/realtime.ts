@@ -87,7 +87,7 @@ export async function cachedRealtime(env: AnalyticsEnv): Promise<Cached<Realtime
     current.pending = (async () => {
       try { current.data = await loadRealtime(env); current.error = null }
       catch { current.error = 'No se pudo actualizar GA4 en tiempo real. Revisa conexión, identidad y cuota; no se interpreta como cero.' }
-      finally { current.retryAt = Date.now() + TTL; current.pending = undefined }
+      finally { current.retryAt = Date.now() + (current.error ? 10_000 : TTL); current.pending = undefined }
     })()
     await current.pending
   }
