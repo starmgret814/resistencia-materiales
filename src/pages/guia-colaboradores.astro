@@ -43,6 +43,14 @@ import { imageTableSnippet } from '@/lib/table-snippets';
           <a href="#guia-completa" class="inline-flex items-center gap-1.5 rounded-md py-1 text-xs font-semibold text-[#7f0303] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-[#fca5a5]">Ir a la guía completa <ArrowRight size={15} aria-hidden="true" /></a>
         </div>
         <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-30">30 de noviembre de 2026</time> · Corrección de fórmulas en leyendas y títulos</summary>
+          <p class="mt-4 text-sm leading-6">Las expresiones entre dólares en las leyendas de imágenes, las etiquetas de ecuaciones y los títulos de bloques, tablas y herramientas se muestran mediante KaTeX. Se conserva la sintaxis de los documentos, la numeración y el texto alternativo. <a href="#guia-imagenes" class="underline">Ver leyendas con fórmulas</a> y <a href="#guia-formulas" class="underline">etiquetas de ecuaciones</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-30">30 de noviembre de 2026</time> · Corrección del enlace de privacidad</summary>
+          <p class="mt-4 text-sm leading-6">«Detalles» del aviso de medición abre una <a href="/privacidad" class="underline">página pública de privacidad</a>, independiente de esta guía. Allí también puedes volver a abrir el aviso para cambiar tu elección.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
           <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-30">30 de noviembre de 2026</time> · Medición al volver a una página pública</summary>
           <p class="mt-4 text-sm leading-6">Con consentimiento, volver desde el workspace a una página pública vuelve a registrar esa visita una sola vez. Las páginas privadas continúan excluidas y se conserva tu elección anterior. <a href="#guia-privacidad-analitica" class="underline">Medición y privacidad</a>.</p>
         </details>
@@ -188,8 +196,9 @@ import { imageTableSnippet } from '@/lib/table-snippets';
 
       <section id="guia-privacidad-analitica" class="mb-8 scroll-mt-24 rounded-xl border border-[#d5baba] bg-white p-5 dark:border-[#4d282b] dark:bg-[#1a0f10]">
         <h2 class="font-sans text-xl font-bold">Medición de visitas y privacidad</h2>
+        <p class="mt-3 text-sm leading-6">La información para cualquier visitante está en <a href="/privacidad" class="underline">Medición de visitas y privacidad</a>. El enlace «Detalles» del aviso abre esa página pública.</p>
         <p class="mt-3 text-sm leading-6">Al volver desde el workspace, la medición opcional se reanuda solo en la página pública y conserva tu elección anterior.</p>
-        <p class="mt-3 text-sm leading-6">Cuando esté habilitada la medición, puedes permitirla o rechazarla. En las páginas públicas, abre Medición de visitas para cambiar tu elección. Al rechazar, no se carga Google Analytics; al revocar un permiso anterior se eliminan las cookies accesibles de esa medición y se recarga la página.</p>
+        <p class="mt-3 text-sm leading-6">Cuando esté habilitada la medición, puedes permitirla o rechazarla. En la página pública de privacidad, pulsa «Cambiar mi elección» para volver a abrir el aviso. Al rechazar, no se carga Google Analytics; al revocar un permiso anterior se eliminan las cookies accesibles de esa medición y se recarga la página.</p>
         <p class="mt-3 text-sm leading-6">Se consultan estadísticas agregadas de navegación, dispositivos, fuentes y ubicación aproximada. No enviamos nombre, correo, búsquedas, formularios ni direcciones con parámetros. Google puede procesar datos de conexión y un identificador de navegador de hasta siete días. Se desactiva la personalización publicitaria. No se miden páginas del workspace. Un contexto temporal de acceso agrupa visitas públicas y de colaboradores sin identificar a la persona.</p>
         <p class="mt-3 text-sm leading-6">El permiso es opcional: puedes seguir leyendo y colaborando si lo rechazas. Las cifras no incluyen a todos los visitantes ni se utilizan para evaluar individualmente a los colaboradores.</p>
       </section>
@@ -447,6 +456,7 @@ $$</code></pre>
 
             <div id="guia-referencias" class="scroll-mt-24 rounded-lg border border-[#ebd0cf] dark:border-[#3a1f22] p-4 bg-[#fcf8f7] dark:bg-[#1e1012]">
               <p class="font-bold text-[#7f0303] dark:text-[#fca5a5] text-xs">Referencias y términos con explicación</p>
+              <p class="mt-2 text-xs leading-6">La propiedad <code>label</code> admite texto con fórmulas en línea: <code>label="Relación entre $N$ y $A$"</code>. También puedes usar <code>$...$</code> en <code>title</code> de Definition, Note, Example, Problem, Summary, Table y Tool; las preguntas de Quiz y las explicaciones de Term conservan su soporte matemático.</p>
               <p class="mt-2 text-xs leading-6">Las ecuaciones numeradas tienen destinos como <code>#eq-8.3.2</code>. Las figuras aceptan <code>number</code> y crean destinos como <code>#fig-8.3.3</code>. También puedes asignar un <code>id</code> propio a Formula o Image. Usa números e identificadores únicos en cada página.</p>
               <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs overflow-x-auto"><code>Consulta la [ecuación (8.3.2)](#eq-8.3.2).
 Como muestra la [Figura 8.3.3](#fig-8.3.3), la carga es axial.
@@ -602,6 +612,8 @@ Por el principio de Saint-Venant: cerca de cargas concentradas se forman concent
         <!-- 6. Imágenes -->
         <section id="guia-imagenes" class="scroll-mt-24 rounded-xl border border-[#ead5d4] dark:border-[#382022] bg-white dark:bg-[#1a0f10] p-6 sm:p-8 shadow-sm">
           <p class="mb-3 text-sm leading-6 text-[#6e5051] dark:text-[#c4aba9]">Las leyendas de <code>caption</code> se centran bajo la figura y usan el tamaño de lectura del contenido. También se conserva la numeración y su enlace cuando la figura tiene <code>number</code>.</p>
+          <p class="mb-3 text-sm leading-6">Puedes combinar texto y fórmulas en línea entre <code>$...$</code> dentro de <code>caption</code>, también en imágenes de tablas y en <code>imageCaption</code> de un problema. Mantén <code>alt</code> como una descripción comprensible de la imagen para lectores de pantalla.</p>
+          <pre is:raw class="mb-3 overflow-x-auto rounded border border-[#ead0ce] bg-[#fdf9f8] p-3 font-mono text-xs dark:border-[#3b1e21] dark:bg-[#281315]"><code>&lt;Image src="barra.png" alt="Barra sometida a una fuerza axial" number="1.1" caption="Esfuerzo normal $\sigma = \frac{N}{A}$ en la barra." /&gt;</code></pre>
           <div class="flex items-center gap-2.5 text-[#8B0000] dark:text-[#f87171]">
             <span class="flex size-7 items-center justify-center rounded-full bg-[#f6e5e5] dark:bg-[#341619] font-mono text-xs font-bold">6</span>
             <h2 class="font-sans text-2xl font-bold text-[#4a1719] dark:text-[#f7dfdd] m-0">Imágenes</h2>

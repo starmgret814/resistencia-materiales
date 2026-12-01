@@ -84,6 +84,11 @@ try {
   await evaluate("document.querySelector('[data-analytics-accept]').click()")
   assert.equal(await evaluate("document.querySelector('[data-analytics-banner]').hidden"), true, 'Banner hidden after accept.')
   assert.equal(await evaluate("localStorage.getItem('mc361-analytics-consent-v1')"), 'granted')
+  await evaluate("const preferences=document.createElement('button');preferences.dataset.analyticsPreferences='';document.body.append(preferences);preferences.click()")
+  assert.equal(await evaluate("document.querySelector('[data-analytics-banner]').hidden"), false, 'Preferences must reopen the public consent banner.')
+  assert.equal(await evaluate("document.activeElement.hasAttribute('data-analytics-reject')"), true, 'Reopened banner must receive keyboard focus.')
+  assert.equal(await evaluate("localStorage.getItem('mc361-analytics-consent-v1')"), 'granted', 'Opening details must not change consent.')
+  await evaluate("document.querySelector('[data-analytics-accept]').click()")
   await waitFor(() => Promise.resolve(transport.some(item => item.event === 'page_view')), 'real gtag collection request')
   if (live) await waitFor(() => Promise.resolve([...requests.keys()].some(key => responses.get(key) === 204)), 'Google collection HTTP 204')
   // Duplicate astro:page-load on same URL must not duplicate views.

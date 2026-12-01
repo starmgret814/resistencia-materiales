@@ -10,12 +10,14 @@ const root = path.resolve(import.meta.dirname, '..')
 const temporary = fs.mkdtempSync(path.join(root, '.table-tests-'))
 function compile(file, name, replacements = []) {
   let source = fs.readFileSync(path.join(root, file), 'utf8')
+  source = source.replaceAll("'@/components/inline-markdown'", "'./inline-markdown.mjs'")
   for (const [from, to] of replacements) source = source.replace(from, to)
   fs.writeFileSync(path.join(temporary, name), ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText)
 }
 try {
+  compile('components/inline-markdown.tsx', 'inline-markdown.mjs')
   compile('lib/utils.ts', 'utils.mjs')
   compile('lib/content-context.tsx', 'context.mjs')
   compile('lib/use-modal-focus.ts', 'modal-focus.mjs')

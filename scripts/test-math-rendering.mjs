@@ -11,12 +11,14 @@ const root = path.resolve(import.meta.dirname, '..')
 const temporary = fs.mkdtempSync(path.join(root, '.math-tests-'))
 function compile(file, name, replacements = []) {
   let source = fs.readFileSync(path.join(root, file), 'utf8')
+  source = source.replaceAll("'@/components/inline-markdown'", "'./inline-markdown.mjs'")
   for (const [from, to] of replacements) source = source.replace(from, to)
   fs.writeFileSync(path.join(temporary, name), ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText)
 }
 try {
+  compile('components/inline-markdown.tsx', 'inline-markdown.mjs')
   compile('lib/utils.ts', 'utils.mjs')
   compile('lib/content-context.tsx', 'context.mjs')
   compile('lib/use-modal-focus.ts', 'modal-focus.mjs')
@@ -96,6 +98,47 @@ El <Term definition="Supera el límite cuando $\sigma > \sigma_y$.">esfuerzo nor
   assert(references.includes('id="fig-8.3.3"'))
   assert(references.includes('Figura 8.3.3</a>. Carga axial'))
   assert.match(references, /<p>El <span class="course-term"><button[^>]*class="course-term-trigger"[^>]*>esfuerzo normal<\/button><\/span> se mide en MPa\.<\/p>/, 'Inline terms remain inside their paragraph and are keyboard accessible')
+  // Exercise both direct MDX components and the legacy MDX-to-Markdown routes.
+  const components = await import(pathToFileURL(path.join(temporary, 'components.mjs')).href)
+  const mathCaption = String.raw`Esfuerzo $\sigma = \frac{N}{A}$ y área $A$.`
+  const assertInlineMath = html => {
+    assert(html.includes('class="katex"'), html)
+    assert(html.includes('<math') && html.includes('katex-html'), 'MathML and visual math remain available')
+    assert(!html.includes('katex-error') && !html.includes('katex-display'), 'Caption math stays inline')
+    assert(!/<(?:figcaption|span|p)[^>]*>\s*<p>/.test(html), 'No nested paragraphs in text props')
+  }
+  for (const variant of ['figure', 'table-cell']) {
+    const html = renderToStaticMarkup(React.createElement(components.Image, { src: '/barra.png', alt: 'Barra axial', caption: mathCaption, number: '4.2', variant }))
+    assertInlineMath(html)
+    assert(html.includes('alt="Barra axial"'))
+    if (variant === 'figure') {
+      assert(html.includes('class="course-figure-caption"') && html.includes('Figura 4.2</a>. Esfuerzo'))
+      assert(html.includes('href="#fig-4.2"'))
+    } else assert(html.includes('class="course-table-image-caption"'))
+  }
+  assertInlineMath(renderToStaticMarkup(React.createElement(components.Image, { src: '/barra.png', alt: 'Barra', caption: String.raw`$\sigma$` })))
+  for (const props of [{ caption: 'Texto *literal* y <seguro>' }, {}, { number: '4.2' }]) {
+    const html = renderToStaticMarkup(React.createElement(components.Image, { src: '/barra.png', alt: 'Descripción', ...props }))
+    assert(!html.includes('class="katex"'))
+    assert(html.includes('alt="Descripción"'))
+    if (props.caption) assert(html.includes('Texto *literal* y &lt;seguro&gt;'))
+    if (!props.caption && !props.number) assert(!html.includes('<figcaption'))
+  }
+  for (const source of [
+    `<Image src="barra.png" alt="Barra axial" caption="${mathCaption}" />`,
+    `<Image src="barra.png" alt="Barra axial" caption="${mathCaption}" number="4.2" />`,
+    `| Figura |\n| --- |\n| <Image src="barra.png" alt="Barra axial" caption="${mathCaption}" /> |`,
+    `<Problem image="barra.png" imageCaption="${mathCaption}">\n\nEnunciado.\n\n</Problem>`,
+    ...['Definition', 'Note', 'Example', 'Problem', 'Summary'].map(tag => `<${tag} title="área $A$">\n\nContenido.\n\n</${tag}>`),
+    '<Table title="área $A$">\n\n| Dato |\n| --- |\n| 1 |\n\n</Table>',
+    '<Quiz question="¿Área $A$?">Respuesta.</Quiz>',
+  ]) assertInlineMath(render(source))
+  const labeledFormula = render(String.raw`<Formula label="Esfuerzo $\sigma$">$$N/A$$</Formula>`)
+  assertInlineMath(labeledFormula.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/)?.[0] || '')
+  for (const [name, prop] of [['Definition', 'title'], ['Formula', 'label'], ['Example', 'title'], ['Problem', 'title'], ['Summary', 'title'], ['Table', 'caption']]) {
+    assertInlineMath(renderToStaticMarkup(React.createElement(components[name], { [prop]: mathCaption }, 'Contenido')))
+  }
+  console.log('PASS: Math in figure/table captions, formula labels and block titles preserves inline markup, numbering, alt and literal text.')
   const customFigure = render('<Image id="fig-barra" src="barra.png" alt="Diagrama" number="1.2" />')
   assert(customFigure.includes('id="fig-barra"'))
   assert(customFigure.includes('href="#fig-barra"'))

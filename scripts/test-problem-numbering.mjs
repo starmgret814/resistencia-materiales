@@ -10,12 +10,17 @@ const root = path.resolve(import.meta.dirname, '..')
 const temporary = fs.mkdtempSync(path.join(root, '.problem-tests-'))
 function compile(file, name, replacements = []) {
   let source = fs.readFileSync(path.join(root, file), 'utf8')
+  source = source.replaceAll("'@/components/inline-markdown'", "'./inline-markdown.mjs'")
+  source = source.replaceAll("'@/lib/use-modal-focus'", "'./modal-focus.mjs'").replaceAll("'@/lib/table-tools'", "'./table-tools.mjs'")
   for (const [from, to] of replacements) source = source.replace(from, to)
   fs.writeFileSync(path.join(temporary, name), ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText)
 }
 try {
+  compile('components/inline-markdown.tsx', 'inline-markdown.mjs')
+  compile('lib/use-modal-focus.ts', 'modal-focus.mjs')
+  compile('lib/table-tools.ts', 'table-tools.mjs')
   compile('lib/remark-number-headings.ts', 'numbering.mjs')
   compile('lib/course-markdown.ts', 'markdown.mjs')
   compile('lib/interactive-tools.ts', 'tool-models.mjs')

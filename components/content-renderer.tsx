@@ -14,23 +14,13 @@ import rehypeKatex from 'rehype-katex'
 import { visit } from 'unist-util-visit'
 import { Image, ImageGrid, Definition, Formula, Example, Problem, Solution, Summary, Term } from '@/components/mdx-components'
 import type { CourseDocument } from '@/lib/content-schema'
+import { InlineMarkdown, MathText, rehypeClassifyGreekMath } from '@/components/inline-markdown'
 import { Tool } from '@/components/interactive-tools'
 
 type TableOptions = { title?: string; align?: 'left' | 'center' | 'right'; tableWidth?: string; minWidth?: string; columnWidths?: string[]; imageWidth?: string; imageHeight?: string }
 const TableContext = createContext<TableOptions>({})
 const TableCellContext = createContext(false)
 
-function rehypeClassifyGreekMath() {
-  return (tree: unknown) => {
-    const greek = /[\u0370-\u03ff\u1f00-\u1fff]/u
-    visit(tree as never, 'element', (node: any) => {
-      const classes = Array.isArray(node.properties?.className) ? node.properties.className : []
-      if (!classes.includes('mathnormal')) return
-      const text = (node.children || []).map((child: any) => child.type === 'text' ? child.value : '').join('')
-      if (greek.test(text) && !classes.includes('technical-math-greek')) classes.push('technical-math-greek')
-    })
-  }
-}
 
 function tableLength(value: string): string | undefined {
   const clean = value.trim()
@@ -117,7 +107,7 @@ function MarkdownTable({ children }: { children?: ReactNode }) {
   return <>
     <div id={tableId} className="course-table-shell" style={{ width: '100%' }}>
     <div className="course-table-card-header">
-    <p className="course-table-title">{label}</p>
+    <p className="course-table-title"><MathText>{label}</MathText></p>
     <div className="course-table-actions"><button className="course-table-expand" type="button" aria-label="Ampliar tabla" title="Ampliar tabla" onClick={() => {
       const element = original.current?.querySelector('table')
       setNaturalWidth(Math.max(1, element?.scrollWidth || 0, element?.getBoundingClientRect().width || 0))
@@ -135,7 +125,7 @@ function MarkdownTable({ children }: { children?: ReactNode }) {
     {open && createPortal(<div className="course-table-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false) }}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-label={`Tabla ampliada: ${title || 'Tabla de contenido'}`} tabIndex={-1} className="course-table-viewer">
         <div className="course-table-viewer-toolbar">
-          <strong>{title || 'Tabla de contenido'}</strong>
+          <strong><MathText>{title || 'Tabla de contenido'}</MathText></strong>
           <div className="course-table-viewer-controls">
             <button type="button" aria-label="Alejar tabla" disabled={zoom <= .1} onClick={() => changeZoom(zoom - .1)}>−</button>
             <output aria-live="polite">{Math.round(zoom * 100)} %</output>
@@ -174,16 +164,6 @@ function MarkdownImage({ inline = false, ...props }: ComponentProps<typeof Image
 }
 
 const allowedDirectives = new Set(['definition', 'note', 'example', 'problem', 'solution', 'quiz', 'summary', 'formula', 'imagegrid', 'image', 'table', 'tablegrid', 'tool'])
-
-function InlineMarkdown({ children }: { children: string }) {
-  return <ReactMarkdown
-    remarkPlugins={[remarkMath]}
-    rehypePlugins={[rehypeKatex, rehypeClassifyGreekMath]}
-    components={{ p: ({ children: content }) => <>{content}</> }}
-  >
-    {children}
-  </ReactMarkdown>
-}
 
 
 function remarkCourseDirectives({ chapterNumber, problemOffset = 0 }: { chapterNumber?: string; problemOffset?: number } = {}) {

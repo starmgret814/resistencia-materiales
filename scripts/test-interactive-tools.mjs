@@ -10,12 +10,17 @@ const root = path.resolve(import.meta.dirname, '..')
 const temporary = fs.mkdtempSync(path.join(root, '.tool-tests-'))
 function compile(file, name, replacements = []) {
   let source = fs.readFileSync(path.join(root, file), 'utf8')
+  source = source.replaceAll("'@/components/inline-markdown'", "'./inline-markdown.mjs'")
+  source = source.replaceAll("'@/lib/use-modal-focus'", "'./modal-focus.mjs'").replaceAll("'@/lib/table-tools'", "'./table-tools.mjs'")
   for (const [from, to] of replacements) source = source.replace(from, to)
   fs.writeFileSync(path.join(temporary, name), ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText)
 }
 try {
+  compile('components/inline-markdown.tsx', 'inline-markdown.mjs')
+  compile('lib/use-modal-focus.ts', 'modal-focus.mjs')
+  compile('lib/table-tools.ts', 'table-tools.mjs')
   compile('lib/interactive-tools.ts', 'models.mjs')
   compile('lib/mohr-circle.ts', 'mohr-model.mjs')
   compile('components/mohr-plot.tsx', 'mohr-plot.mjs', [["'@/lib/mohr-circle'", "'./mohr-model.mjs'"]])
@@ -101,6 +106,11 @@ try {
   assert.equal(getInteractiveTool('unknown'), undefined)
   const { ContentRenderer } = await import(pathToFileURL(path.join(temporary, 'renderer.mjs')).href)
   const render = contentMarkdown => renderToStaticMarkup(React.createElement(ContentRenderer, { document: { contentMarkdown } }))
+  for (const id of ['esfuerzo-normal', 'mohr-esfuerzos']) {
+    const titledTool = render(`<Tool id="${id}" title="Esfuerzo $\\sigma$" />`)
+    assert.match(titledTool, /<p class="font-semibold">Esfuerzo <span class="katex">/, 'Custom tool titles share inline math rendering')
+    assert(titledTool.includes('aria-label="Esfuerzo $\\sigma$"'), 'ARIA names stay plain strings')
+  }
   const html = render('<Tool id="esfuerzo-normal" />\n\n<Tool id="deformacion-axial" title="Explora una barra" />')
   assert(html.includes('200'))
   assert(html.includes('Explora una barra'))

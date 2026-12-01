@@ -481,6 +481,13 @@ declare module 'astro:content' {
   collection: "resistencia";
   data: any
 } & { render(): Render[".mdx"] };
+"10-funciones-discontinuidad/10-2---area-momento/index.mdx": {
+	id: "10-funciones-discontinuidad/10-2---area-momento/index.mdx";
+  slug: "10-funciones-discontinuidad/10-2---area-momento";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
 "10-funciones-discontinuidad/subtema-inicial/index.mdx": {
 	id: "10-funciones-discontinuidad/subtema-inicial/index.mdx";
   slug: "10-funciones-discontinuidad/subtema-inicial";

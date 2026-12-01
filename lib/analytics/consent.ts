@@ -115,6 +115,14 @@ export function bindAnalyticsConsent() {
   if (!state.navigationBound) {
     state.navigationBound = true
     document.addEventListener('astro:page-load', page)
+    document.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-analytics-preferences]')) return
+      const current = document.querySelector<HTMLElement>('[data-analytics-banner]')
+      if (current) {
+        current.hidden = false
+        current.querySelector<HTMLButtonElement>('[data-analytics-reject]')?.focus()
+      }
+    })
   }
 
   if (decision === 'granted') start()

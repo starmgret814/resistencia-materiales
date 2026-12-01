@@ -1,0 +1,27 @@
+---
+export const prerender = true;
+import Layout from '@/src/layouts/Layout.astro';
+const enabled = import.meta.env.PROD && /^G-[A-Z0-9]+$/.test(import.meta.env.PUBLIC_ANALYTICS_MEASUREMENT_ID || '');
+---
+
+<Layout title="Medición de visitas y privacidad | MC361" description="Cómo funciona la medición opcional de visitas y qué información se utiliza.">
+  <main class="mx-auto max-w-2xl px-5 py-10 sm:py-16">
+    <a href="/" class="text-sm font-semibold text-[#8B0000] underline dark:text-[#fca5a5]">Volver al curso</a>
+    <h1 class="mt-7 font-sans text-2xl font-bold sm:text-3xl">Medición de visitas y privacidad</h1>
+    <p class="mt-4 leading-7">La medición es opcional y nos ayuda a mejorar el curso. Puedes aceptar o rechazar el aviso y seguir consultando el contenido en ambos casos.</p>
+
+    <section class="mt-7 space-y-3" aria-labelledby="datos">
+      <h2 id="datos" class="font-sans text-lg font-semibold">Qué información se utiliza</h2>
+      <p class="leading-7">Si aceptas, Google Analytics recibe información de las páginas públicas visitadas. Las estadísticas se consultan de forma agregada.</p>
+      <p class="leading-7">No enviamos nombres, correos, contenido de formularios, búsquedas ni parámetros de las direcciones. Google puede procesar datos de conexión y un identificador de navegador mediante cookies con una duración configurada de hasta siete días. La medición no garantiza anonimato absoluto.</p>
+      <p class="leading-7">La personalización publicitaria está desactivada. Las páginas del workspace están excluidas. Un indicador temporal distingue visitas públicas y de colaboradores sin enviar su identidad.</p>
+    </section>
+
+    <section class="mt-7 space-y-3" aria-labelledby="eleccion">
+      <h2 id="eleccion" class="font-sans text-lg font-semibold">Tu elección</h2>
+      <p class="leading-7">Antes de aceptar, no se carga Google Analytics. Si rechazas el aviso, puedes continuar leyendo sin esta medición. Tu elección se guarda en este navegador.</p>
+      <p class="leading-7">Puedes volver a abrir el aviso con «Cambiar mi elección». Al rechazar después de haber aceptado, se desactiva la medición, se eliminan las cookies de Analytics accesibles desde esta web y se recarga la página. Esto no elimina datos enviados anteriormente.</p>
+      {enabled && <button type="button" data-analytics-preferences class="rounded-md border border-[#8B0000] px-4 py-2 text-sm font-semibold text-[#8B0000] dark:border-[#fca5a5] dark:text-[#fca5a5]">Cambiar mi elección</button>}
+    </section>
+  </main>
+</Layout>

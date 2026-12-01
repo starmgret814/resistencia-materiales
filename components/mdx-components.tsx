@@ -4,12 +4,13 @@ import type { ReactNode, CSSProperties, FC } from 'react'
 import { Children, isValidElement, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { MathText } from '@/components/inline-markdown'
 import { cn } from '@/lib/utils'
 import { useContentSlug } from '@/lib/content-context'
 import { useModalFocus } from '@/lib/use-modal-focus'
 
 export function Definition({ children, title = 'Definición' }: { children: ReactNode; title?: string }) {
-  return <aside className="my-7 rounded-r-lg border border-y-0 border-r-0 border-l-4 border-l-[#7f0303] dark:border-l-[#f87171] bg-[#f8eaea] dark:bg-[#281517] px-5 py-4"><p className="academic-label mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#765e5e] dark:text-[#fca5a5]">{title}</p><div className="academic-body text-[#4d3838] dark:text-[#ead4d2]">{children}</div></aside>
+  return <aside className="my-7 rounded-r-lg border border-y-0 border-r-0 border-l-4 border-l-[#7f0303] dark:border-l-[#f87171] bg-[#f8eaea] dark:bg-[#281517] px-5 py-4"><p className="academic-label mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#765e5e] dark:text-[#fca5a5]"><MathText>{title}</MathText></p><div className="academic-body text-[#4d3838] dark:text-[#ead4d2]">{children}</div></aside>
 }
 
 export function Formula({ children, label, number, id, boxed = false, bold = false }: { children: ReactNode; label?: string; number?: string; id?: string; boxed?: boolean; bold?: boolean }) {
@@ -20,7 +21,7 @@ export function Formula({ children, label, number, id, boxed = false, bold = fal
       <div className="formula-equation"><div className={cn('formula-surface', boxed && 'formula-equation-boxed', bold && 'formula-equation-bold')}>{children}</div></div>
       {number && <span className="formula-number"><a href={`#${anchor}`} aria-label={`Enlace a la ecuación ${number}`}>({number})</a></span>}
     </div>
-    {label && <figcaption className="formula-label mt-3">{label}</figcaption>}
+    {label && <figcaption className="formula-label mt-3"><MathText>{label}</MathText></figcaption>}
   </figure>
 }
 
@@ -58,13 +59,13 @@ export function Term({ children, definition }: { children: ReactNode; definition
   }, [open, definition])
   return <span ref={root} className="course-term" onMouseEnter={show} onMouseLeave={hide} onBlur={event => { if (!contains(event.relatedTarget as Node)) setOpen(false) }}>
     <button ref={trigger} type="button" className="course-term-trigger" aria-expanded={open} aria-describedby={open ? descriptionId : undefined} onFocus={show} onClick={show}>{children}</button>
-    {open && createPortal(<span ref={tooltip} id={descriptionId} role="tooltip" className="course-term-tooltip" onMouseEnter={show} onMouseLeave={hide} style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? 'visible' : 'hidden' }}>{definition}</span>, document.body)}
+    {open && createPortal(<span ref={tooltip} id={descriptionId} role="tooltip" className="course-term-tooltip" onMouseEnter={show} onMouseLeave={hide} style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? 'visible' : 'hidden' }}><MathText>{definition}</MathText></span>, document.body)}
   </span>
 }
 
 export function Example({ children, title, number }: { children: ReactNode; title?: string; number?: number | string }) {
   const displayTitle = number ? `Ejemplo ${number}${title ? `: ${title}` : ''}` : (title || 'Ejemplo resuelto')
-  return <section className="my-8 rounded-r-lg border-y border-r border-l-4 border-y-[#e3caca] dark:border-y-[#3a2022] border-r-[#e3caca] dark:border-r-[#3a2022] border-l-[#8f2525] dark:border-l-[#f87171] bg-[#fdfaf9] dark:bg-[#1c1012] p-5 sm:p-6 shadow-sm"><p className="academic-label mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#8f2525] dark:text-[#fca5a5]">{displayTitle}</p><div className="academic-body text-[#604747] dark:text-[#ead4d2]">{children}</div></section>
+  return <section className="my-8 rounded-r-lg border-y border-r border-l-4 border-y-[#e3caca] dark:border-y-[#3a2022] border-r-[#e3caca] dark:border-r-[#3a2022] border-l-[#8f2525] dark:border-l-[#f87171] bg-[#fdfaf9] dark:bg-[#1c1012] p-5 sm:p-6 shadow-sm"><p className="academic-label mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#8f2525] dark:text-[#fca5a5]"><MathText>{displayTitle}</MathText></p><div className="academic-body text-[#604747] dark:text-[#ead4d2]">{children}</div></section>
 }
 
 export function Problem({ children, title, number, image, imageAlt, imageCaption, imageNumber, imageWidth = '38%', imagePosition = 'right', imageLayout = 'auto', imageBorder = true }: { children: ReactNode; title?: string; number?: number | string; image?: string; imageAlt?: string; imageCaption?: string; imageNumber?: string; imageWidth?: string; imagePosition?: 'left' | 'right'; imageLayout?: 'auto' | 'wrap' | 'stacked'; imageBorder?: boolean }) {
@@ -74,7 +75,7 @@ export function Problem({ children, title, number, image, imageAlt, imageCaption
   const width = /^(?:\d+(?:\.\d+)?)(?:px|%|rem|em)$/.test(imageWidth) ? imageWidth : '38%'
   const wideImage = width.endsWith('%') && Number.parseFloat(width) >= 50
   const stacked = imageLayout === 'stacked' || (imageLayout === 'auto' && wideImage)
-  return <section className="my-8 rounded-lg border-2 border-dashed border-[#d9aaaa] dark:border-[#4d282b] bg-[#fcf7f5] dark:bg-[#1a0e10] p-5 sm:p-6"><p className="academic-label mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#8a6262] dark:text-[#fca5a5]">{displayTitle}</p><div className="problem-content academic-body text-[#604747] dark:text-[#ead4d2]">
+  return <section className="my-8 rounded-lg border-2 border-dashed border-[#d9aaaa] dark:border-[#4d282b] bg-[#fcf7f5] dark:bg-[#1a0e10] p-5 sm:p-6"><p className="academic-label mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#8a6262] dark:text-[#fca5a5]"><MathText>{displayTitle}</MathText></p><div className="problem-content academic-body text-[#604747] dark:text-[#ead4d2]">
     {image ? <>
       <div className={cn('problem-illustrated', `problem-image-${imagePosition}`, stacked ? 'problem-layout-stacked' : 'problem-layout-wrap')} style={{ '--problem-image-width': width } as CSSProperties}>
         <div className="problem-figure min-w-0 [&>figure]:my-0"><Image src={image} alt={imageAlt || title || 'Figura del problema'} caption={imageCaption} number={imageNumber} border={imageBorder} /></div>
@@ -104,7 +105,7 @@ export function Solution({ children }: { children?: ReactNode }) {
 }
 
 export function Summary({ children, title = 'Resumen' }: { children: ReactNode; title?: string }) {
-  return <section className="my-8 rounded-lg border border-[#dec4c1] dark:border-[#422225] bg-[#f9ebe9] dark:bg-[#251214] p-5 sm:p-6"><p className="academic-label mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#7f0303] dark:text-[#f87171]">{title}</p><div className="academic-body text-[#4d3838] dark:text-[#ead4d2]">{children}</div></section>
+  return <section className="my-8 rounded-lg border border-[#dec4c1] dark:border-[#422225] bg-[#f9ebe9] dark:bg-[#251214] p-5 sm:p-6"><p className="academic-label mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#7f0303] dark:text-[#f87171]"><MathText>{title}</MathText></p><div className="academic-body text-[#4d3838] dark:text-[#ead4d2]">{children}</div></section>
 }
 
 export function Image({ 
@@ -188,7 +189,7 @@ export function Image({
     }
     return <span className="course-table-image" style={{ width: length(width) || '240px' }}>
       <img src={resolvedSrc} alt={alt} loading="lazy" decoding="async" style={{ maxHeight: length(height) || '160px' }} />
-      {caption && <span className="course-table-image-caption">{caption}</span>}
+      {caption && <span className="course-table-image-caption"><MathText>{caption}</MathText></span>}
     </span>
   }
 
@@ -228,11 +229,11 @@ export function Image({
         />
         <span className="course-figure-zoom-hint" aria-hidden="true"><ZoomIn className="size-4" />Ampliar</span>
       </button>
-      {(caption || number) && <figcaption className="course-figure-caption">{number && <><a className="course-reference" href={`#${anchor}`}>Figura {number}</a>{caption ? '. ' : ''}</>}{caption}</figcaption>}
+      {(caption || number) && <figcaption className="course-figure-caption">{number && <><a className="course-reference" href={`#${anchor}`}>Figura {number}</a>{caption ? '. ' : ''}</>}<MathText>{caption}</MathText></figcaption>}
       {expanded && createPortal(<div className="course-lightbox" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setExpanded(false) }}>
         <div ref={dialog} role="dialog" aria-modal="true" aria-label={`Vista ampliada: ${alt}`} tabIndex={-1} className="course-lightbox-dialog">
           <div className="course-lightbox-toolbar font-sans">
-            <p className="min-w-0 flex-1 truncate text-sm font-semibold">{caption || alt}</p>
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold"><MathText>{caption || alt}</MathText></p>
             <output className="text-xs tabular-nums" aria-live="polite">{Math.round(zoom * 100)} %</output>
             <button type="button" onClick={() => setZoom(value => Math.max(.75, value - .25))} disabled={zoom <= .75} aria-label="Alejar imagen" title="Alejar"><ZoomOut className="size-4" /></button>
             <button type="button" onClick={() => setZoom(1)} disabled={zoom === 1} aria-label="Restablecer zoom" title="Restablecer zoom"><RotateCcw className="size-4" /></button>
@@ -299,7 +300,7 @@ export const Table: FC<TableProps> = ({ children, title, caption, align = 'cente
     <div className="my-7">
       {displayTitle && (
         <p className="course-table-title mb-2 font-bold text-[#7f0303] dark:text-[#fca5a5]">
-          {displayTitle}
+          <MathText>{displayTitle}</MathText>
         </p>
       )}
       <div style={{ ...widthStyle, textAlign: align }}>

@@ -1,3 +1,4 @@
+import { MathText } from '@/components/inline-markdown'
 import { useId, useState } from 'react'
 import { Calculator, RotateCcw } from 'lucide-react'
 import katex from 'katex'
@@ -20,7 +21,7 @@ function CalculatorTool({ tool, title }: { tool: ToolDefinition; title?: string 
   return <section className="course-tool my-7 overflow-hidden rounded-xl border border-[#dfc5c3] bg-white text-[#4d3838] dark:border-[#422527] dark:bg-[#1a0f10] dark:text-[#ead4d2]" aria-label={title || tool.title}>
     <header className="flex items-start gap-3 border-b border-[#eedfdd] bg-[#fbf3f0] px-5 py-4 dark:border-[#382022] dark:bg-[#281517]">
       <Calculator className="mt-0.5 size-5 shrink-0 text-[#8f2525] dark:text-[#fca5a5]" aria-hidden="true" />
-      <div className="min-w-0 flex-1"><p className="font-semibold">{title || tool.title}</p><p className="mt-1 text-xs leading-5 text-[#866b6b] dark:text-[#cbb0ae]">{tool.description}</p></div>
+      <div className="min-w-0 flex-1"><p className="font-semibold"><MathText>{title || tool.title}</MathText></p><p className="mt-1 text-xs leading-5 text-[#866b6b] dark:text-[#cbb0ae]">{tool.description}</p></div>
       <button type="button" onClick={() => setInputs(initial())} className="study-control study-control-quiet study-control-icon" aria-label={`Restablecer ${title || tool.title}`}><RotateCcw className="size-4" aria-hidden="true" /><span className="hidden sm:inline">Restablecer</span></button>
     </header>
     <div className="p-5">

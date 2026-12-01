@@ -1,3 +1,4 @@
+import { MathText } from '@/components/inline-markdown'
 import { useId, useState } from 'react'
 import { RotateCcw, CircleDot } from 'lucide-react'
 import katex from 'katex'
@@ -50,7 +51,7 @@ export function MohrCircle({ mode, title }: { mode: MohrMode; title?: string }) 
     ? "\\sigma_{x'} = \\frac{\\sigma_x+\\sigma_y}{2}+\\frac{\\sigma_x-\\sigma_y}{2}\\cos 2\\theta+\\tau_{xy}\\sin 2\\theta"
     : "\\varepsilon_{x'} = \\frac{\\varepsilon_x+\\varepsilon_y}{2}+\\frac{\\varepsilon_x-\\varepsilon_y}{2}\\cos 2\\theta+\\frac{\\gamma_{xy}}{2}\\sin 2\\theta"
   return <section className="course-tool mohr-tool my-7 overflow-hidden rounded-xl border border-[#dfc5c3] bg-white text-[#4d3838] dark:border-[#422527] dark:bg-[#1a0f10] dark:text-[#ead4d2]" aria-label={title || config.title}>
-    <header className="flex items-start gap-3 border-b border-[#eedfdd] bg-[#fbf3f0] px-4 py-3 dark:border-[#382022] dark:bg-[#281517]"><CircleDot className="mt-0.5 size-5 shrink-0 text-[#8f2525] dark:text-[#fca5a5]" aria-hidden="true" /><div className="min-w-0 flex-1"><p className="font-semibold">{title || config.title}</p><p className="mt-1 text-xs text-[#866b6b] dark:text-[#cbb0ae]">{config.description}</p></div><button type="button" onClick={() => setForm(initial())} className="study-control study-control-quiet study-control-icon" aria-label={`Restablecer ${config.title}`} title="Restablecer valores iniciales"><RotateCcw className="size-4" aria-hidden="true" /></button></header>
+    <header className="flex items-start gap-3 border-b border-[#eedfdd] bg-[#fbf3f0] px-4 py-3 dark:border-[#382022] dark:bg-[#281517]"><CircleDot className="mt-0.5 size-5 shrink-0 text-[#8f2525] dark:text-[#fca5a5]" aria-hidden="true" /><div className="min-w-0 flex-1"><p className="font-semibold"><MathText>{title || config.title}</MathText></p><p className="mt-1 text-xs text-[#866b6b] dark:text-[#cbb0ae]">{config.description}</p></div><button type="button" onClick={() => setForm(initial())} className="study-control study-control-quiet study-control-icon" aria-label={`Restablecer ${config.title}`} title="Restablecer valores iniciales"><RotateCcw className="size-4" aria-hidden="true" /></button></header>
     <div className="space-y-3 p-3 sm:p-4">
       <div className="mohr-workspace">
         <div className="mohr-visual min-w-0">
