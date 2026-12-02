@@ -6,6 +6,10 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 ## Novedades de administración
 
+### 1 de diciembre de 2026 · Acciones de capítulo
+
+En [Contenido](/workspace-mc361/content/chapters), pulsa el lápiz junto al título para renombrar el capítulo. El menú de tres puntos queda al extremo derecho.
+
 ### 1 de diciembre de 2026 · Workspace más compacto
 
 - **Refinamiento:** una franja global y una barra del documento sustituyen las barras de navegación repetidas. Pulsa la ruta del tema (número y título con flecha) para buscar o cambiar de capítulo y subtema. Los paneles usan un solo encabezado, se contraen con iconos y admiten arrastre o flechas de teclado para ajustar su ancho en escritorio. [Usar la interfaz compacta](#guia-workspace-refinamiento).

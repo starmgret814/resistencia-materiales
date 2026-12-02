@@ -84,7 +84,7 @@ result = true
 await submit(render())
 assert.equal(closes, 1, 'Retry closes the dialog only after successful saving')
 values = []; cursor = 0
-const renameOuter = controls.ChapterActions({ chapter: { number: '14', title: 'Título anterior', sections: [] }, first: false, last: true, busy: false, onApply: async action => { saves.push(action); return result } })
+const renameOuter = controls.RenameChapter({ chapter: { number: '14', title: 'Título anterior', sections: [] }, busy: false, onApply: async action => { saves.push(action); return result } })
 titleElement = elements(renameOuter).find(element => typeof element.type === 'function')
 values = []; cursor = 0
 tree = render()

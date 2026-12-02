@@ -14,11 +14,13 @@ const code = ts.transpileModule(module, { compilerOptions: { module: ts.ModuleKi
 const timers = []
 const storage = { getItem: () => { throw new Error('Storage disabled') }, setItem: () => { throw new Error('Storage disabled') } }
 let reads = 0, writes = 0, notifications = [], resolveAuth
+let fixtureReady = false
+let attemptedAction
 const never = new Promise(() => {})
 const auth = { currentUser: null, authStateReady: () => new Promise(resolve => { resolveAuth = resolve }) }
 const courseExports = {}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(new URL('../lib/course-data.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: courseExports, require: () => ({ default: chapters }) })
-const { isChapterList } = courseExports
+const { isChapterList, orderedSections } = courseExports
 assert(isChapterList(chapters))
 assert(!isChapterList([{ ...chapters[0], sections: null }]))
 assert(!isChapterList([{ ...chapters[0], sections: [{ id: '1.1', title: null, slug: 'topic' }] }]))
@@ -34,16 +36,21 @@ function load(react) {
       '@/lib/firebase': { db: {}, auth },
       '@/lib/workspace-api': { workspaceFetch: async () => { writes++ } },
       '@/lib/course-titles': { withSubtopicTitle: document => document },
-      '@/lib/course-data': { chapters, isChapterList },
+      '@/lib/course-data': { chapters, isChapterList, orderedSections },
       '@/lib/workspace-controls': { workspaceButtonClass: () => 'workspace-button', workspaceInputClass: () => 'workspace-input' },
       '@/lib/use-modal-focus': { useModalFocus() {} },
-      '@/lib/course-structure-store': { changeCourseStructure: async () => { writes++; throw new Error('Unexpected mutation') } },
+      '@/lib/course-structure-store': { changeCourseStructure: async (_session, action) => {
+        writes++
+        attemptedAction = action
+        throw new Error('Test write declined')
+      } },
       '@/lib/course-structure': { shortSectionSlug: section => section.slug?.split('/').pop() || section.id },
-      '@/components/course-structure-controls': { CourseStructureControls: () => null, ChapterActions: () => null },
+      '@/components/course-structure-controls': { CourseStructureControls: () => null, ChapterActions: () => null, CreateSectionGroup: () => null, RenameChapter: () => null, SectionGroupActions: () => null },
       '@/components/workspace-secondary-actions': { default: ({ children }) => React.createElement('div', null, children) },
       'firebase/firestore': {
         doc: () => ({}), collection: () => ({}), query: value => value,
-        getDoc: () => { reads++; return never }, getDocs: () => { reads++; return never },
+        getDoc: () => { reads++; return fixtureReady ? Promise.resolve({ exists: () => false }) : never },
+        getDocs: () => { reads++; return fixtureReady ? Promise.resolve([]) : never },
         setDoc: async () => { writes++ }, deleteDoc: async () => { writes++ }, writeBatch: () => { writes++ },
       },
     })[name],
@@ -53,10 +60,12 @@ function load(react) {
 const Dashboard = load(React)
 const html = renderToStaticMarkup(React.createElement(Dashboard, { session: admin }))
 assert(html.includes('Esfuerzos'), 'The server response must contain the chapter list before Firebase loads')
+assert(!html.includes('Sin grupo'), 'The default folder label is hidden in a chapter without groups')
 assert(html.includes('Actualizando capítulos'))
 assert.equal(reads, 0, 'Server rendering must not start client Firestore queries')
 let values = [], cursor = 0, effects = []
 const hooks = {
+  Fragment: React.Fragment,
   useState(initial) { const i = cursor++; if (!(i in values)) values[i] = typeof initial === 'function' ? initial() : initial; return [values[i], value => { values[i] = typeof value === 'function' ? value(values[i]) : value }] },
   useRef(initial) { const i = cursor++; if (!(i in values)) values[i] = { current: initial }; return values[i] },
   useEffect(callback) { effects.push(callback) },
@@ -84,4 +93,36 @@ cleanup.forEach(callback => callback?.())
 const empty = renderToStaticMarkup(React.createElement(Dashboard, { session: { ...admin, role: 'editor', assignedChapters: [] } }))
 assert(empty.includes('no tiene capítulos asignados'))
 assert(!empty.includes('Capítulo 01'), 'Editors without assignments must not gain chapter access')
+
+chapters[0].groups = [{ id: 'destino', title: 'Destino' }]
+chapters[0].sections.push(
+  { id: '1.2', title: 'Materiales', slug: '01-esfuerzos/materiales' },
+  { id: '1.3', title: 'Práctica', slug: '01-esfuerzos/practica' },
+)
+values = []
+fixtureReady = true
+render()
+const groupedCleanup = effects.map(effect => effect())
+resolveAuth()
+await new Promise(resolve => setImmediate(resolve))
+const items = (tree, match) => React.Children.toArray(tree).flatMap(element => React.isValidElement(element)
+  ? [...(match(element) ? [element] : []), ...items(element.props.children, match)]
+  : [])
+const rowButton = title => items(render(), element => element.props['aria-label'] === `Seleccionar ${title}`)[0]
+assert(asHtml(render()).includes('Sin grupo'))
+assert(!asHtml(render()).includes('type="checkbox"'))
+rowButton('Conceptos').props.onClick({})
+rowButton('Práctica').props.onClick({ shiftKey: true })
+assert.equal(items(render(), element => element.props['data-selected']).length, 3)
+rowButton('Materiales').props.onClick({ ctrlKey: true })
+assert.equal(items(render(), element => element.props['data-selected']).length, 2)
+rowButton('Práctica').props.onDragStart({ dataTransfer: { setData() {} } })
+const destination = items(render(), element => element.type === 'section' && element.props.onDrop)[0]
+destination.props.onDrop({ preventDefault() {} })
+await new Promise(resolve => setImmediate(resolve))
+assert.equal(attemptedAction.type, 'assign-sections-group')
+assert.equal(attemptedAction.groupId, 'destino')
+assert.equal(attemptedAction.slugs.join(','), 'conceptos,practica')
+assert.equal(items(render(), element => element.props['data-selected']).length, 2, 'A failed move preserves the selection')
+groupedCleanup.forEach(callback => callback?.())
 console.log('PASS: immediate chapter rendering, auth restoration before reads, bounded loading, retry state, storage failures and assignment restrictions.')

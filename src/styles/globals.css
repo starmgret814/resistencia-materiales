@@ -1022,3 +1022,12 @@
 @container course-home (max-width: 450px) { .home-actions { flex-direction: column; align-items: stretch; } .home-actions > a { min-width: 0; width: 100%; } }
 .dark :is(.home-intro,.home-path p,.home-overview,.home-footer,.home-exams p:not(.home-eyebrow)) { color: #cbb0ae; }
 @media (max-width: 640px) { .home-path > div { grid-template-columns: 1fr; gap: 1rem; } .home-chapter ul { padding-left: .5rem; } .home-exams { padding: 1.1rem; gap: 1rem; } }
+.home-section-group {
+  padding: 1rem 1rem .35rem;
+  color: #876868;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}

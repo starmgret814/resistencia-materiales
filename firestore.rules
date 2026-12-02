@@ -68,7 +68,7 @@ service cloud.firestore {
         return index is int && index >= 0 && index < resource.data.list.size()
           && canEditChapter(previous.number)
           && previous.get('archived', false) == false
-          && next.diff(previous).affectedKeys().hasOnly(['sections'])
+          && next.diff(previous).affectedKeys().hasOnly(['sections', 'groups'])
           && next.sections is list
           && resource.data.list.removeAll([previous]) == request.resource.data.list.removeAll([next]);
       }

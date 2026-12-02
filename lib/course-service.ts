@@ -1,6 +1,6 @@
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
-import { chapters as defaultChapters, activeChapters, isChapterList, type Chapter } from '@/lib/course-data';
+import { chapters as defaultChapters, activeChapters, isChapterList, orderedSections, type Chapter } from '@/lib/course-data';
 import { countCourseProblems } from '@/lib/course-headings';
 import { matchesPreviousChapterOneRevision } from '@/lib/chapter-one-revision';
 import { loadProjectMarkdown } from '@/lib/project-markdown';
@@ -86,9 +86,10 @@ export async function getApprovedSubtopic(chapterNumber: string, slug: string, s
 
 /** Count only published problems in earlier sections of this chapter. */
 export async function getChapterProblemOffset(chapter: Chapter, slug: string): Promise<number> {
-  const index = chapter.sections.findIndex(section => section.slug === slug || section.id === slug || section.slug?.split('/').pop() === slug);
+  const sections = orderedSections(chapter);
+  const index = sections.findIndex(section => section.slug === slug || section.id === slug || section.slug?.split('/').pop() === slug);
   if (index < 0) throw new Error('Sección no encontrada');
-  const counts = await Promise.all(chapter.sections.slice(0, index).map(async section => {
+  const counts = await Promise.all(sections.slice(0, index).map(async section => {
     const content = await getApprovedSubtopic(chapter.number, section.slug || section.id, true);
     return content ? countCourseProblems(content.contentMarkdown) : 0;
   }));

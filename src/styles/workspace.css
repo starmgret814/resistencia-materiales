@@ -20,6 +20,43 @@
 [data-workspace-module] > div > h2.text-3xl { font-size: 1.65rem; }
 [data-workspace-module] .rounded-2xl:not([role="dialog"]) { border-radius: .6rem; }
 .workspace-chapter-card > div:first-child { border-radius: .6rem .6rem 0 0; }
+.workspace-chapter-card .chapter-title-edit > button,
+.workspace-chapter-card .chapter-add-group > button { min-height: 2rem; padding-block: .2rem; }
+.workspace-chapter-card .chapter-title-edit > button { width: 2rem; border-color: transparent; background: transparent; }
+.workspace-chapter-card .chapter-title-edit > button:hover:not(:disabled) { background: var(--study-control-hover); }
+.workspace-chapter-card .chapter-add-group > button { padding-inline: .6rem; font-size: .8125rem; }
+@media (pointer: coarse) {
+  .workspace-chapter-card .chapter-title-edit > button,
+  .workspace-chapter-card .chapter-add-group > button { min-height: 2.5rem; }
+  .workspace-chapter-card .chapter-title-edit > button { width: 2.5rem; }
+}
+.workspace-course-folder { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3rem; padding: .35rem .65rem .35rem 1rem; border-top: 1px solid #eadada; border-bottom: 1px solid #eadada; background: #f8f1ef; }
+.workspace-course-folder:first-child { border-top: 0; }
+.workspace-course-folder[data-drop-active] { outline: 2px solid #8b0000; outline-offset: -2px; background: #f1d9d7; }
+.workspace-course-folder[data-drop-active] .workspace-course-folder-label::after { content: 'Soltar aquí'; margin-left: .35rem; color: #8b0000; font-size: .72rem; font-weight: 700; }
+.workspace-course-folder-label { display: flex; min-width: 0; flex: 1; align-items: center; gap: .5rem; border: 0; padding: .35rem 0; background: transparent; color: #4b1719; text-align: left; font-size: .875rem; font-weight: 700; cursor: pointer; }
+.workspace-course-folder-label:focus-visible { border-radius: .25rem; outline: 2px solid #8b0000; outline-offset: 2px; }
+.workspace-course-folder-label span { overflow-wrap: anywhere; }
+.workspace-course-folder-label small { display: inline-flex; align-items: center; justify-content: center; min-width: 1.35rem; height: 1.35rem; padding-inline: .3rem; border-radius: 1rem; background: #eadada; color: #765e5e; font-size: .6875rem; font-weight: 700; }
+.workspace-course-file { padding-left: 1.55rem; border-left: 3px solid transparent; }
+.workspace-course-file:hover { border-left-color: #d8b8b5; }
+.workspace-course-file[data-dragging] { opacity: .45; }
+.workspace-course-file[data-selected] { border-left-color: #8b0000; background: #f3e5e2; }
+.workspace-course-file[hidden] { display: none; }
+.workspace-course-file-name { min-height: 2.75rem; cursor: pointer; user-select: none; }
+.workspace-course-file-name[draggable="true"]:active { cursor: grabbing; }
+.workspace-move-menu { position: relative; flex-shrink: 0; }
+.workspace-move-menu > summary { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: .4rem; color: #8b0000; cursor: pointer; list-style: none; }
+.workspace-move-menu > summary::-webkit-details-marker { display: none; }
+.workspace-move-menu > summary.workspace-move-text { width: auto; gap: .4rem; padding-inline: .6rem; font-weight: 600; }
+.workspace-move-menu:has(.workspace-move-text) > div { left: 0; right: auto; width: min(14rem, 64vw); }
+.workspace-move-menu > summary:hover, .workspace-move-menu[open] > summary, .workspace-move-menu > summary:focus-visible { background: #f3e5e2; }
+.workspace-move-menu > div { position: absolute; right: 0; top: calc(100% + .3rem); z-index: 50; width: min(18rem, 80vw); max-height: 18rem; overflow-y: auto; padding: .35rem; border: 1px solid #d8c2c2; border-radius: .5rem; background: #fffdfc; box-shadow: 0 .75rem 2rem #4b17191c; }
+.workspace-move-menu > div > p { padding: .4rem .55rem; color: #765e5e; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.workspace-move-menu button { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem; align-items: center; gap: .5rem; width: 100%; min-height: 2.5rem; padding: .45rem .55rem; border-radius: .35rem; color: #4b3032; text-align: left; font-size: .8125rem; cursor: pointer; }
+.workspace-move-menu button:hover:not(:disabled), .workspace-move-menu button:focus-visible { background: #f3e5e2; color: #8b0000; }
+.workspace-move-menu button:disabled { color: #8b0000; background: #faf0ef; cursor: default; }
+.workspace-move-menu button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace-secondary-actions { position: relative; flex-shrink: 0; }
 .workspace-secondary-actions > summary { display: flex; align-items: center; justify-content: center; cursor: pointer; list-style: none; min-height: 2rem; min-width: 2rem; border: 0; border-radius: .35rem; color: var(--study-control-text); }
 .workspace-secondary-actions > summary::-webkit-details-marker { display: none; }
@@ -253,4 +290,13 @@
   .equation-picker-selectors { grid-template-columns: 1fr; }
   .equation-picker-backdrop { padding: .5rem; }
   .equation-picker { max-height: calc(100dvh - 1rem); }
+}
+.editor-tree-entry { display: contents; }
+.editor-tree-group {
+  margin: .55rem .75rem .2rem;
+  color: var(--workspace-muted, #84696a);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
 }

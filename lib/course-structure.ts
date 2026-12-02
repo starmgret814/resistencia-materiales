@@ -11,6 +11,12 @@ export type CourseStructureAction =
   | { type: 'rename-section'; chapter: string; slug: string; title: string }
   | { type: 'remove-section'; chapter: string; slug: string }
   | { type: 'move-section'; chapter: string; slug: string; direction: 'up' | 'down' }
+  | { type: 'create-group'; chapter: string; title: string }
+  | { type: 'rename-group'; chapter: string; groupId: string; title: string }
+  | { type: 'remove-group'; chapter: string; groupId: string }
+  | { type: 'move-group'; chapter: string; groupId: string; direction: 'up' | 'down' }
+  | { type: 'assign-section-group'; chapter: string; slug: string; groupId?: string }
+  | { type: 'assign-sections-group'; chapter: string; slugs: string[]; groupId?: string }
 
 export interface CourseStructureChange {
   chapters: Chapter[]
@@ -58,6 +64,34 @@ export function applyCourseStructureAction(source: Chapter[], action: CourseStru
     if (destination < 0 || destination >= chapters.length) throw new Error('El capítulo ya está en el extremo de la lista.')
     ;[chapters[chapterIndex], chapters[destination]] = [chapters[destination], chapters[chapterIndex]]
     return { chapters, chapter, chapterIndex: destination }
+  } else if (action.type === 'create-group') {
+    const title = cleanTitle(action.title)
+    const base = `group-${slugify(title) || 'tema'}`
+    let id = base, suffix = 2
+    while ((chapter.groups || []).some(group => group.id === id)) id = `${base}-${suffix++}`
+    chapter.groups = [...(chapter.groups || []), { id, title }]
+  } else if (action.type === 'rename-group' || action.type === 'remove-group' || action.type === 'move-group') {
+    const groups = chapter.groups || []
+    const index = groups.findIndex(group => group.id === action.groupId)
+    if (index < 0) throw new Error('El grupo cambió o ya no existe. Actualiza la lista.')
+    if (action.type === 'rename-group') groups[index].title = cleanTitle(action.title)
+    else if (action.type === 'remove-group') {
+      groups.splice(index, 1)
+      chapter.sections.forEach(section => { if (section.groupId === action.groupId) delete section.groupId })
+    } else {
+      const destination = index + (action.direction === 'up' ? -1 : 1)
+      if (destination < 0 || destination >= groups.length) throw new Error('El grupo ya está en el extremo de la lista.')
+      ;[groups[index], groups[destination]] = [groups[destination], groups[index]]
+    }
+    chapter.groups = groups
+  } else if (action.type === 'assign-sections-group') {
+    if (action.groupId && !chapter.groups?.some(group => group.id === action.groupId)) throw new Error('El grupo de destino ya no existe.')
+    for (const slug of new Set(action.slugs)) {
+      const section = chapter.sections.find(entry => shortSectionSlug(entry) === slug)
+      if (!section) throw new Error('Un subtema seleccionado ya no existe. Actualiza la lista.')
+      if (action.groupId) section.groupId = action.groupId
+      else delete section.groupId
+    }
   } else if (action.type === 'create-section') {
     const title = cleanTitle(action.title)
     const folder = chapter.sections.find(section => section.slug?.includes('/'))?.slug?.split('/')[0] || `${chapter.number}-capitulo`
@@ -72,7 +106,12 @@ export function applyCourseStructureAction(source: Chapter[], action: CourseStru
     const index = chapter.sections.findIndex(section => section.slug === action.slug || shortSectionSlug(section) === action.slug)
     if (index < 0) throw new Error('La sección cambió o ya no existe. Actualiza la lista.')
     const section = chapter.sections[index]
-    if (action.type === 'rename-section') section.title = cleanTitle(action.title)
+    if (action.type === 'assign-section-group') {
+      if (action.groupId && !(chapter.groups || []).some(group => group.id === action.groupId)) throw new Error('El grupo de destino ya no existe.')
+      if (action.groupId) section.groupId = action.groupId
+      else delete section.groupId
+      return { chapters, chapter, chapterIndex, section }
+    } else if (action.type === 'rename-section') section.title = cleanTitle(action.title)
     else if (action.type === 'remove-section') chapter.sections.splice(index, 1)
     else if (action.type === 'move-section') {
       const destination = index + (action.direction === 'up' ? -1 : 1)
@@ -87,6 +126,7 @@ export function applyCourseStructureAction(source: Chapter[], action: CourseStru
 
 export function canChangeCourseStructure(session: { role: string; assignedChapters: string[] }, chapters: Chapter[], action: CourseStructureAction) {
   if (session.role === 'admin') return true
-  if (session.role !== 'editor' || !action.type.endsWith('-section') || !('chapter' in action)) return false
+  const organizationalAction = action.type.endsWith('-section') || action.type.endsWith('-group') || action.type === 'assign-section-group'
+  if (session.role !== 'editor' || !organizationalAction || !('chapter' in action)) return false
   return session.assignedChapters.includes(action.chapter) && chapters.some(chapter => chapter.number === action.chapter && !chapter.archived)
 }

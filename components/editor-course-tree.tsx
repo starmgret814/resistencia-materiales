@@ -15,7 +15,11 @@ export default function EditorCourseTree({ chapters, chapter, slug, disabled, on
       if (!children.length) return null
       return <details key={`${item.number}-${Boolean(query)}`} open={query ? true : undefined} className="editor-tree-chapter" ref={element => { if (element && item.number === chapter) element.open = true }}>
         <summary><span className="editor-tree-number">{item.number}</span><span>{item.title}</span></summary>
-        {children.map(section => <button type="button" key={section.href} disabled={disabled} aria-current={section.chapter === chapter && (section.slug === slug || section.fullSlug === slug) ? 'page' : undefined} onClick={() => onNavigate(section.href)}><span className="editor-tree-section-number">{section.number}</span><span>{section.title}</span></button>)}
+        {children.map((section, index) => <div key={section.href} className="editor-tree-entry">
+          {section.groupTitle && section.groupTitle !== children[index - 1]?.groupTitle && <p className="editor-tree-group">{section.groupTitle}</p>}
+          {!section.groupTitle && children[index - 1]?.groupTitle && <p className="editor-tree-group">Sin grupo</p>}
+          <button type="button" disabled={disabled} aria-current={section.chapter === chapter && (section.slug === slug || section.fullSlug === slug) ? 'page' : undefined} onClick={() => onNavigate(section.href)}><span className="editor-tree-section-number">{section.number}</span><span>{section.title}</span></button>
+        </div>)}
       </details>
     })}
     {!sections.length && <p className="workspace-panel-hint">No hay temas que coincidan.</p>}

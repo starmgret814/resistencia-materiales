@@ -10,6 +10,24 @@
 
 Este archivo es un plan de trabajo, no un informe de funciones terminadas. Las ideas se decidirán una por una; incluir una propuesta aquí no significa que esté aprobada ni que vaya a implementarse automáticamente.
 
+## Grupos temáticos dentro de capítulos autorizados el 1 de diciembre de 2026
+
+**Revisión de Contenido:** el usuario descartó el último rediseño. Se restauraron la distribución y la tipografía anteriores. Se ajustó el encabezado con un lápiz junto al título, un botón «Añadir grupo» más bajo y el menú administrativo al extremo derecho.
+
+**Ajuste solicitado:** mostrar las carpetas vacías en Contenido, ocultar el encabezado cuando solo exista un grupo en Inicio y permitir el traslado de varios subtemas del mismo capítulo en una operación. Eliminar la última carpeta devuelve sus subtemas a «Sin grupo».
+
+**Selección por filas:** implementar selección directa por nombre, tramos con Shift, selección discontinua con Ctrl o ⌘ y arrastre del conjunto. «Seleccionar varios» ofrece el mismo traslado por toque o teclado. En Contenido, «Sin grupo» aparece únicamente cuando hay carpetas temáticas. Implementación local con pruebas de interacción simulada para selección, arrastre múltiple y recuperación ante un fallo de guardado.
+
+**Decisión:** aprobada por el usuario después de revisar la propuesta. Incorporar una jerarquía opcional `capítulo → grupo temático → sección`, sin convertir los grupos en subcapítulos numerados.
+
+**Alcance acordado:** crear, renombrar, ordenar y eliminar grupos; asignar cada sección a un grupo o dejarla sin grupo; mostrar esos encabezados en la navegación pública y del editor. Los grupos no forman parte de la numeración, las rutas ni las referencias. Eliminar un grupo conserva todas sus secciones. Los capítulos existentes continúan siendo válidos sin migración obligatoria.
+
+**Corrección de experiencia solicitada:** sustituir la lista independiente de grupos y los selectores repetidos por un árbol similar al Explorador de Windows. Los grupos son carpetas desplegables con sus subtemas anidados; se admite arrastrar y soltar en escritorio y «Mover a» dentro de las acciones secundarias para teclado y pantallas táctiles.
+
+**Segundo ajuste de experiencia:** el traslado deja de estar escondido en los tres puntos y no utiliza listas nativas. Cada fila dispone de un asa visible para arrastrar y un acceso directo con icono de carpeta; los destinos se muestran en un menú propio, coherente con la plataforma y operable en un solo clic. La carpeta de destino se resalta y muestra «Soltar aquí» durante el arrastre.
+
+**Estado:** implementación local preparada. Las operaciones puras, permisos y formularios existentes pasan sus pruebas; Astro informa 0 errores de diagnóstico. Las reglas de Firestore se publicaron el 1 de diciembre de 2026 exclusivamente para permitir que los colaboradores organicen grupos en sus capítulos asignados; Firebase confirmó su compilación y liberación. La aplicación no se desplegó. Pendientes la revisión visual y la prueba de la operación con una cuenta real.
+
 ## Referencias cruzadas de ecuaciones autorizadas el 1 de diciembre de 2026
 
 **Decisión:** aprobado expresamente por el usuario. Extender Formula y sus destinos existentes con referencias entre secciones y capítulos, número obtenido del original, popover con KaTeX y navegación directa; mantener temas y uso móvil.

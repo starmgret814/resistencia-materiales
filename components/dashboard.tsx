@@ -1,19 +1,39 @@
 'use client'
 
 import WorkspaceSecondaryActions from '@/components/workspace-secondary-actions'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { auth, db } from '@/lib/firebase'
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore'
 import { withSubtopicTitle } from '@/lib/course-titles'
-import { Folder, FileText, Plus, Clock, CheckCircle2, MessageSquare, ChevronRight, ChevronUp, ChevronDown, ArrowUp, ArrowDown, Pencil, Trash2, X, Check } from 'lucide-react'
-import { chapters as initialChapters, isChapterList, type Chapter } from '@/lib/course-data'
+import { Folder, FolderInput, FolderOpen, FileText, Plus, Clock, CheckCircle2, MessageSquare, ChevronRight, ChevronUp, ChevronDown, ArrowUp, ArrowDown, Pencil, Trash2, X, Check } from 'lucide-react'
+import { chapters as initialChapters, isChapterList, orderedSections, type Chapter } from '@/lib/course-data'
 import { changeCourseStructure } from '@/lib/course-structure-store'
 import { COURSE_TITLE_MAX_LENGTH, shortSectionSlug, type CourseStructureAction } from '@/lib/course-structure'
-import { CourseStructureControls, ChapterActions } from '@/components/course-structure-controls'
+import { CourseStructureControls, ChapterActions, CreateSectionGroup, RenameChapter, SectionGroupActions } from '@/components/course-structure-controls'
 import { workspaceButtonClass, workspaceInputClass } from '@/lib/workspace-controls'
 import { useModalFocus } from '@/lib/use-modal-focus'
 
 const catalogCacheKey = 'mc361:course-catalog:v1';
+
+function SectionMoveMenu({ currentGroupId, groups, disabled, label, showText, onMove }: { currentGroupId?: string; groups: NonNullable<Chapter['groups']>; disabled: boolean; label: string; showText?: boolean; onMove: (groupId?: string) => void }) {
+  const menu = useRef<HTMLDetailsElement>(null)
+  const destinations = [{ id: '', title: 'Sin grupo' }, ...groups]
+  useEffect(() => {
+    const close = (event: PointerEvent) => { if (event.target instanceof Node && !menu.current?.contains(event.target)) menu.current?.removeAttribute('open') }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [])
+  return <details ref={menu} className="workspace-move-menu" onBlur={event => { if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); menu.current?.removeAttribute('open'); menu.current?.querySelector('summary')?.focus() } }}>
+    <summary aria-label={`Mover ${label}`} title="Mover a otra carpeta" className={showText ? 'workspace-move-text' : undefined}><FolderInput className="size-4" aria-hidden="true" />{showText && 'Mover a'}</summary>
+    <div role="group" aria-label={`Carpeta de destino para ${label}`}>
+      <p>Mover a</p>
+      {destinations.map(destination => {
+        const selected = currentGroupId !== undefined && currentGroupId === destination.id
+        return <button key={destination.id || 'ungrouped'} type="button" disabled={disabled || selected} aria-current={selected ? 'true' : undefined} onClick={() => { menu.current?.querySelector('summary')?.focus(); menu.current?.removeAttribute('open'); onMove(destination.id || undefined) }}><Folder className="size-4" aria-hidden="true" /><span>{destination.title}</span>{selected && <Check className="size-4" aria-hidden="true" />}</button>
+      })}
+    </div>
+  </details>
+}
 
 export default function Dashboard({ session }: { session: any }) {
   const expansionStorageKey = `mc361_expanded_chapters:${session?.email || 'guest'}`
@@ -73,6 +93,11 @@ export default function Dashboard({ session }: { session: any }) {
   const [newTitle, setNewTitle] = useState('')
   const newSubtopicInputRef = useRef<HTMLInputElement>(null)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [draggedSection, setDraggedSection] = useState<{ chapter: string; slugs: string[] } | null>(null)
+  const [selection, setSelection] = useState<{ chapter: string; slugs: string[]; anchor?: string } | null>(null)
+  const [selectionMode, setSelectionMode] = useState<string | null>(null)
+  const [dragTarget, setDragTarget] = useState<string | null>(null)
+  const [collapsedGroups, setCollapsedGroups] = useState<string[]>([])
   const mutationInFlight = useRef(false)
   const [toast, setToast] = useState<{message: string, type: 'success' | 'error'} | null>(null)
   
@@ -190,6 +215,7 @@ export default function Dashboard({ session }: { session: any }) {
         })
       }
       if (action.type === 'create-chapter') setExpandedChapters(current => [...current, change.chapter.number])
+      if (action.type === 'create-group') setExpandedChapters(current => [...new Set([...current, change.chapter.number])])
       showToast(message, 'success')
       return true
     } catch (error) {
@@ -202,7 +228,11 @@ export default function Dashboard({ session }: { session: any }) {
     action.type === 'archive-chapter' ? 'Capítulo archivado. Sus contenidos se conservan.'
       : action.type === 'restore-chapter' ? 'Capítulo restaurado.'
       : action.type === 'create-chapter' ? 'Capítulo creado.'
-      : action.type === 'move-chapter' ? 'Orden de capítulos actualizado.' : 'Título del capítulo actualizado.')
+      : action.type === 'move-chapter' ? 'Orden de capítulos actualizado.'
+      : action.type === 'create-group' ? 'Grupo temático creado.'
+      : action.type === 'rename-group' ? 'Nombre del grupo actualizado.'
+      : action.type === 'remove-group' ? 'Grupo eliminado; sus subtemas quedaron sin grupo.'
+      : action.type === 'move-group' ? 'Orden de grupos actualizado.' : 'Título del capítulo actualizado.')
 
   const handleCreate = async (chapter: string) => {
     if (await applyChange({ type: 'create-section', chapter, title: newTitle }, 'Subtema creado.')) {
@@ -221,6 +251,38 @@ export default function Dashboard({ session }: { session: any }) {
   const handleSaveEdit = async (chapter: string, index: number) => {
     const section = localChapters.find(item => item.number === chapter)?.sections[index]
     if (section && await applyChange({ type: 'rename-section', chapter, slug: shortSectionSlug(section), title: editTitle }, 'Título del subtema actualizado.')) setEditingSection(null)
+  }
+
+  function selectSection(chapter: Chapter, slug: string, event: MouseEvent<HTMLButtonElement>) {
+    const extend = event.ctrlKey || event.metaKey || selectionMode === chapter.number
+    const visibleSlugs = event.shiftKey
+      ? orderedSections(chapter)
+        .filter(section => !collapsedGroups.includes(`${chapter.number}:${section.groupId || 'ungrouped'}`))
+        .map(shortSectionSlug)
+      : []
+
+    setSelection(current => {
+      const previous = current?.chapter === chapter.number ? current : null
+      const from = previous?.anchor ? visibleSlugs.indexOf(previous.anchor) : -1
+      const to = visibleSlugs.indexOf(slug)
+      if (from >= 0 && to >= 0) {
+        const range = visibleSlugs.slice(Math.min(from, to), Math.max(from, to) + 1)
+        const slugs = extend ? [...new Set([...(previous?.slugs || []), ...range])] : range
+        return { chapter: chapter.number, slugs, anchor: previous?.anchor }
+      }
+      const before = previous?.slugs || []
+      const slugs = extend ? (before.includes(slug) ? before.filter(item => item !== slug) : [...before, slug]) : [slug]
+      return { chapter: chapter.number, slugs, anchor: slug }
+    })
+  }
+
+  async function moveSelection(chapter: Chapter, slugs: string[], groupId?: string) {
+    const saved = await applyChange({ type: 'assign-sections-group', chapter: chapter.number, slugs, groupId }, slugs.length === 1 ? 'Subtema movido.' : 'Subtemas movidos.')
+    if (saved) {
+      setSelection(null)
+      setSelectionMode(null)
+      setCollapsedGroups(current => current.filter(key => key !== `${chapter.number}:${groupId || 'ungrouped'}`))
+    }
   }
 
   // Filtrar capítulos que el usuario puede ver
@@ -259,25 +321,39 @@ export default function Dashboard({ session }: { session: any }) {
       {loadError && <div role="alert" className="mb-5 rounded-lg border border-[#d5baba] bg-[#f8eaea] p-4 text-sm"><p>{loadError}</p><button type="button" onClick={() => setRetry(value => value + 1)} className={`${workspaceButtonClass()} mt-3`}>Reintentar carga</button></div>}
       {!visibleChapters.length && <p className="rounded-lg border border-dashed border-[#d5baba] p-6 text-sm">{session.role === 'admin' ? 'El curso todavía no tiene capítulos.' : 'Tu cuenta no tiene capítulos asignados. Un administrador debe asignarte los capítulos que puedes editar.'}</p>}
       <div className="space-y-3">
-        {visibleChapters.map(chapter => (
+        {visibleChapters.map(chapter => {
+          const groups = chapter.groups || []
+          const hasFolders = groups.length > 0
+          const canMove = hasFolders && dataReady && !isProcessing && !chapter.archived
+          const selectedSlugs = selection?.chapter === chapter.number
+            ? selection.slugs.filter(slug => chapter.sections.some(section => shortSectionSlug(section) === slug))
+            : []
+          const selecting = selectionMode === chapter.number
+          return (
           <div key={chapter.number} className="workspace-chapter-card bg-white rounded-xl border border-[#eadada] shadow-sm">
-            <div className={`bg-[#fbf7f4] flex flex-wrap items-center gap-2 pr-3 transition-colors hover:bg-[#f5ecec] focus-within:bg-[#f5ecec] ${expandedChapters.includes(chapter.number) ? 'border-b border-[#eadada]' : ''}`}>
-              <h2 className="min-w-0 w-full flex-none lg:w-auto lg:flex-1">
+            <div className={`bg-[#fbf7f4] flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 transition-colors hover:bg-[#f5ecec] focus-within:bg-[#f5ecec] ${expandedChapters.includes(chapter.number) ? 'border-b border-[#eadada]' : ''}`}>
+              <div className="flex min-w-0 flex-[1_1_22rem] items-center gap-1">
+              <h2 className="min-w-0">
                 <button
                   type="button"
                   onClick={() => toggleChapter(chapter.number)}
                   aria-expanded={expandedChapters.includes(chapter.number)}
                   aria-controls={`chapter-sections-${chapter.number}`}
-                  className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#8B0000]"
+                  className="flex w-full items-center gap-3 rounded-lg px-1 py-2 text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#8B0000]"
                 >
                   <ChevronRight aria-hidden="true" className={`size-4 shrink-0 text-[#8b6d6d] transition-transform ${expandedChapters.includes(chapter.number) ? 'rotate-90' : ''}`} />
                   <Folder aria-hidden="true" className="size-5 shrink-0 text-[#8b6d6d]" />
                   <span className="min-w-0 flex-1 break-words font-sans text-sm font-semibold text-[#4b1719]">Capítulo {chapter.number}: {chapter.title}</span>
-                  <span className="hidden shrink-0 text-xs font-normal text-[#8b6d6d] sm:inline">{chapter.sections.length} {chapter.sections.length === 1 ? 'subtema' : 'subtemas'}</span>
                 </button>
               </h2>
+              {session.role === 'admin' && <RenameChapter chapter={chapter} busy={isProcessing || !dataReady} onApply={handleChapterAction} />}
+              </div>
+              <span className="hidden shrink-0 text-xs text-[#8b6d6d] sm:inline">{chapter.sections.length} {chapter.sections.length === 1 ? 'subtema' : 'subtemas'}</span>
               {chapter.archived && <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">Archivado</span>}
-              {session.role === 'admin' && <ChapterActions chapter={chapter} first={visibleChapters[0]?.number === chapter.number} last={visibleChapters.at(-1)?.number === chapter.number} busy={isProcessing || !dataReady} onApply={handleChapterAction} />}
+              <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
+              <div className="chapter-add-group">
+              <CreateSectionGroup chapter={chapter} busy={isProcessing || !dataReady || Boolean(chapter.archived)} onApply={handleChapterAction} />
+              </div>
               <button 
                 type="button"
                 disabled={!dataReady || isProcessing || Boolean(chapter.archived)}
@@ -296,13 +372,52 @@ export default function Dashboard({ session }: { session: any }) {
               >
                 <Plus className="size-4" aria-hidden="true" /> Añadir subtema
               </button>
+              {session.role === 'admin' && <ChapterActions chapter={chapter} first={visibleChapters[0]?.number === chapter.number} last={visibleChapters.at(-1)?.number === chapter.number} busy={isProcessing || !dataReady} onApply={handleChapterAction} />}
+              </div>
             </div>
             
             <div id={`chapter-sections-${chapter.number}`} hidden={!expandedChapters.includes(chapter.number)} className="divide-y divide-[#f5ecec]">
-              {chapter.sections.length === 0 && creatingInChapter !== chapter.number ? (
-                <p className="p-5 text-sm text-[#8b6d6d] italic">No hay subtemas aún.</p>
-              ) : (
-                chapter.sections.map((section, idx) => {
+              {hasFolders && !chapter.archived && chapter.sections.length > 0 && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#faf0ef] px-4 py-1 text-sm">
+                <button type="button" className={workspaceButtonClass('quiet')} aria-pressed={selecting} disabled={!canMove} onClick={() => {
+                  setSelectionMode(selecting ? null : chapter.number)
+                  if (selecting || selection?.chapter !== chapter.number) setSelection(null)
+                }}>Seleccionar varios</button>
+                {(selecting || selectedSlugs.length > 0) && <span role="status">{selectedSlugs.length} seleccionados</span>}
+                {selectedSlugs.length > 0 && <>
+                  <SectionMoveMenu groups={groups} disabled={!canMove} label="subtemas seleccionados" showText onMove={groupId => void moveSelection(chapter, selectedSlugs, groupId)} />
+                  <button type="button" className={workspaceButtonClass('quiet')} disabled={!canMove} onClick={() => setSelection(null)}>Limpiar selección</button>
+                </>}
+              </div>}
+              {[...groups, null].map((group, folderIndex) => {
+                const destinationGroupId = group?.id
+                const folderKey = `${chapter.number}:${destinationGroupId || 'ungrouped'}`
+                const folderCollapsed = hasFolders && collapsedGroups.includes(folderKey)
+                const members = chapter.sections.filter(section => section.groupId === destinationGroupId)
+                const canDrop = canMove && draggedSection?.chapter === chapter.number
+                  && draggedSection.slugs.some(slug => !members.some(section => shortSectionSlug(section) === slug))
+                return <section key={folderKey} onDragOver={event => {
+                  if (!canDrop) return
+                  event.preventDefault()
+                  event.dataTransfer.dropEffect = 'move'
+                  setDragTarget(folderKey)
+                }} onDragLeave={event => {
+                  if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+                    setDragTarget(current => current === folderKey ? null : current)
+                  }
+                }} onDrop={event => {
+                  if (!canDrop || !draggedSection) return
+                  event.preventDefault()
+                  setDraggedSection(null)
+                  setDragTarget(null)
+                  void moveSelection(chapter, draggedSection.slugs, destinationGroupId)
+                }}>
+                  {hasFolders && <div className="workspace-course-folder" data-drop-active={canDrop && dragTarget === folderKey || undefined}>
+                      <button type="button" className="workspace-course-folder-label" aria-expanded={!folderCollapsed} onClick={() => setCollapsedGroups(current => current.includes(folderKey) ? current.filter(item => item !== folderKey) : [...current, folderKey])}><ChevronRight className={`size-4 transition-transform ${folderCollapsed ? '' : 'rotate-90'}`} aria-hidden="true" />{folderCollapsed ? <Folder className="size-5" aria-hidden="true" /> : <FolderOpen className="size-5" aria-hidden="true" />}<span>{group?.title || 'Sin grupo'}</span><small>{members.length}</small></button>
+                      {group && <SectionGroupActions chapter={chapter} group={group} index={folderIndex} busy={isProcessing || !dataReady || Boolean(chapter.archived)} onApply={handleChapterAction} />}
+                    </div>}
+                  {!folderCollapsed && members.length === 0 && <p className="px-6 py-3 text-sm text-[#765e5e]">{hasFolders ? 'Carpeta vacía' : 'No hay subtemas aún.'}</p>}
+                  {members.map(section => {
+                  const idx = chapter.sections.findIndex(item => item.slug === section.slug && item.id === section.id)
                   const docSlug = shortSectionSlug(section);
                   const draftId = `${chapter.number}_${docSlug}`;
                   const docStatus = documentsStatus[draftId];
@@ -312,10 +427,16 @@ export default function Dashboard({ session }: { session: any }) {
                   if (docStatus?.status === 'pending_approval') statusBadge = <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold flex items-center gap-1"><MessageSquare className="size-3.5" aria-hidden="true"/> En revisión</span>
                   if (docStatus?.status === 'approved') statusBadge = <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold flex items-center gap-1"><CheckCircle2 className="size-3.5" aria-hidden="true"/> Aprobado</span>
 
-                  return (
-                    <div key={section.id} className="group flex flex-col gap-3 p-3 hover:bg-[#fdfafa] transition-colors lg:flex-row lg:items-center lg:justify-between">
+                  const checked = hasFolders && selectedSlugs.includes(docSlug)
+                  const href = `/workspace-mc361/content/chapters/${chapter.number}/edit?slug=${encodeURIComponent(docSlug)}`
+                  const fileLabel = <>
+                    <span className="block break-words font-semibold text-[15px]">{section.id} · {section.title}</span>
+                    <span className="mt-0.5 block text-xs text-[#8b6d6d]">Última modificación: {docStatus?.updatedAt ? new Date(docStatus.updatedAt).toLocaleDateString('es-PE') : 'Nunca'}</span>
+                  </>
+                  return <Fragment key={section.id}>
+                    <div hidden={folderCollapsed} data-selected={checked || undefined} data-dragging={draggedSection?.chapter === chapter.number && draggedSection.slugs.includes(docSlug) || undefined} className="workspace-course-file group flex flex-col gap-3 p-3 hover:bg-[#fdfafa] transition-colors lg:flex-row lg:items-center lg:justify-between">
                       <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <a data-astro-reload href={`/workspace-mc361/content/chapters/${chapter.number}/edit?slug=${docSlug}`} aria-label={`Abrir el contenido de ${section.title}`} className="size-11 shrink-0 rounded-lg bg-[#f5ecec] flex items-center justify-center text-[#7d6060] group-hover:bg-[#8B0000] group-hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000] transition-colors">
+                        <a data-astro-reload href={href} aria-label={`Abrir el contenido de ${section.title}`} className="size-11 shrink-0 rounded-lg bg-[#f5ecec] flex items-center justify-center text-[#7d6060] group-hover:bg-[#8B0000] group-hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000]">
                           <FileText className="w-5 h-5" />
                         </a>
                         
@@ -342,14 +463,28 @@ export default function Dashboard({ session }: { session: any }) {
                             </button>
                           </div>
                         ) : (
-                          <a data-astro-reload href={`/workspace-mc361/content/chapters/${chapter.number}/edit?slug=${docSlug}`} className="min-w-0 flex-1 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000]">
-                            <p className="break-words font-semibold text-[15px] group-hover:text-[#8B0000] transition-colors">{section.id} · {section.title}</p>
-                            <p className="text-xs text-[#8b6d6d] mt-0.5">Última modificación: {docStatus?.updatedAt ? new Date(docStatus.updatedAt).toLocaleDateString('es-PE') : 'Nunca'}</p>
-                          </a>
+                          hasFolders && !chapter.archived ? (
+                            <button type="button" className="workspace-course-file-name min-w-0 flex-1 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000]"
+                              aria-pressed={checked} aria-label={`Seleccionar ${section.title}`} draggable={canMove}
+                              onClick={event => { if (canMove) selectSection(chapter, docSlug, event) }}
+                              onDoubleClick={event => {
+                                if (!selecting && !event.shiftKey && !event.ctrlKey && !event.metaKey) window.location.assign(href)
+                              }}
+                              onKeyDown={event => { if (event.key === 'Escape') { setSelection(null); setSelectionMode(null) } }}
+                              onDragStart={event => {
+                                const slugs = checked ? selectedSlugs : [docSlug]
+                                event.dataTransfer.effectAllowed = 'move'
+                                event.dataTransfer.setData('text/plain', slugs.join('\n'))
+                                if (!checked) setSelection({ chapter: chapter.number, slugs, anchor: docSlug })
+                                setDraggedSection({ chapter: chapter.number, slugs })
+                              }}
+                              onDragEnd={() => { setDraggedSection(null); setDragTarget(null) }}>{fileLabel}</button>
+                          ) : <a data-astro-reload href={href} className="min-w-0 flex-1 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B0000]">{fileLabel}</a>
                         )}
                       </div>
                       <div className="flex flex-wrap items-center justify-end gap-2">
                         {statusBadge}
+                        {hasFolders && <SectionMoveMenu currentGroupId={section.groupId || ''} groups={groups} disabled={!canMove} label={section.title} onMove={groupId => void moveSelection(chapter, [docSlug], groupId)} />}
                         <div role="group" aria-label={`Editar subtema ${section.id}`} className="flex items-center gap-1">
                            <button type="button" onClick={() => { setEditingSection({chapter: chapter.number, index: idx}); setEditTitle(section.title); }} disabled={isProcessing || !dataReady || Boolean(chapter.archived)} className={workspaceButtonClass('quiet', true)} title="Renombrar subtema" aria-label={`Renombrar subtema ${section.id}`}>
                              <Pencil className="w-4 h-4" />
@@ -379,14 +514,15 @@ export default function Dashboard({ session }: { session: any }) {
                             <ArrowDown className="size-4" aria-hidden="true" />
                           </button>
                         </WorkspaceSecondaryActions>
-                        <a data-astro-reload href={`/workspace-mc361/content/chapters/${chapter.number}/edit?slug=${docSlug}`} className={workspaceButtonClass('quiet', true)} title="Abrir contenido" aria-label={`Abrir el contenido de ${section.title}`}>
-                          <ChevronRight className="w-5 h-5 text-[#dcc3c3] hover:text-[#8B0000] transition-colors" />
+                        <a data-astro-reload href={href} className={workspaceButtonClass('quiet', true)} title="Abrir contenido" aria-label={`Abrir el contenido de ${section.title}`}>
+                          <ChevronRight className="w-5 h-5 text-[#dcc3c3] hover:text-[#8B0000] transition-colors" aria-hidden="true" />
                         </a>
                       </div>
                     </div>
-                  )
-                })
-              )}
+                  </Fragment>
+                  })}
+                </section>
+              })}
               
               {creatingInChapter === chapter.number && (
                 <div className="p-4 bg-[#fcf9f9]">
@@ -410,7 +546,8 @@ export default function Dashboard({ session }: { session: any }) {
               )}
             </div>
           </div>
-        ))}
+          )
+        })}
       </div>
 
       {/* Modal Confirmar Eliminación */}

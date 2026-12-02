@@ -34,11 +34,25 @@ assert.equal(sectionChange.section.slug, '01-base/tema-2', 'Repeated titles must
 sectionChange = apply(sectionChange.chapters, { type: 'rename-section', chapter: '01', slug: 'tema-2', title: 'Otra denominación' })
 assert.equal(sectionChange.section.slug, '01-base/tema-2', 'Renaming preserves existing links')
 assert.equal(apply(sectionChange.chapters, { type: 'move-section', chapter: '01', slug: 'tema-2', direction: 'up' }).chapters[0].sections[0].title, 'Otra denominación')
+let grouped = apply(sectionChange.chapters, { type: 'create-group', chapter: '01', title: 'Transformación de esfuerzos' }).chapters
+const groupId = grouped[0].groups[0].id
+const batch = apply(grouped, { type: 'assign-sections-group', chapter: '01', slugs: ['tema', 'tema-2'], groupId }).chapters
+assert.equal(batch[0].sections.filter(section => section.groupId === groupId).length, 2)
+assert.equal(batch[0].sections.map(section => section.id).join(','), '1.1,1.2')
+assert.throws(() => apply(grouped, { type: 'assign-sections-group', chapter: '01', slugs: ['tema', 'missing'], groupId }))
+assert.equal(grouped[0].sections[0].groupId, undefined)
+grouped = apply(grouped, { type: 'assign-section-group', chapter: '01', slug: 'tema-2', groupId }).chapters
+assert.equal(grouped[0].sections[1].id, '1.2', 'Assigning a group never changes section numbering')
+assert.equal(grouped[0].sections[1].slug, '01-base/tema-2', 'Assigning a group never changes the route')
+assert.equal(data.orderedSections(grouped[0])[0].groupId, groupId, 'Grouped sections use the configured presentation order')
+grouped = apply(grouped, { type: 'remove-group', chapter: '01', groupId }).chapters
+assert.equal(grouped[0].sections[1].groupId, undefined, 'Removing a group preserves its sections as ungrouped')
 assert.throws(() => apply(catalog, { type: 'create-chapter', title: ' ' }))
 assert.throws(() => apply(catalog, { type: 'rename-section', chapter: '01', slug: 'missing', title: 'x' }))
 const editor = { email: 'editor@example.test', role: 'editor', assignedChapters: ['40'] }
 const admin = { email: 'admin@example.test', role: 'admin', assignedChapters: [] }
 assert(allowed(editor, catalog, { type: 'create-section', chapter: '40', title: 'Tema' }))
+assert(allowed(editor, catalog, { type: 'create-group', chapter: '40', title: 'Unidad' }))
 assert(!allowed(editor, catalog, { type: 'rename-chapter', chapter: '40', title: 'x' }))
 assert(!allowed(editor, catalog, { type: 'create-section', chapter: '01', title: 'x' }))
 assert(!allowed(editor, apply(catalog, { type: 'archive-chapter', chapter: '40' }).chapters, { type: 'create-section', chapter: '40', title: 'x' }))

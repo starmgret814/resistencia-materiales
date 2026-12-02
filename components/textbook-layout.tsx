@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { Fragment, useState, useEffect, useRef } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { chapters, type Chapter } from '@/lib/course-data'
+import { chapters, orderedSections, type Chapter } from '@/lib/course-data'
 import CourseSearch from '@/components/course-search'
 import { useModalFocus } from '@/lib/use-modal-focus'
 import { defaultReadingPreferences, readSavedReadingPreferences, readingPreferenceStyle, READING_PREFERENCES_KEY, type ReadingPreferences } from '@/lib/reading-preferences'
@@ -185,12 +185,14 @@ export function Sidebar({
                   {isExpanded ? <ChevronDown className="size-3.5 text-[#967070] dark:text-[#ab8e8e]" /> : <ChevronRight className="size-3.5 text-[#967070] dark:text-[#ab8e8e]" />}
                 </button>
                 <div id={`chapter-${chapter.number}`} hidden={!isExpanded} className="ml-8 border-l border-[#e5c6c4] dark:border-[#3d2224] pb-1 pl-3">
-                  {chapter.sections.map((section) => {
+                  {orderedSections(chapter).map((section, sectionIndex, sections) => {
                     const isActive = section.slug === activeSlug
                     const href = section.slug ? `/curso/${section.slug}` : '#'
                     return (
+                      <Fragment key={section.id}>
+                      {section.groupId && section.groupId !== sections[sectionIndex - 1]?.groupId && <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[.08em] text-[#967070] dark:text-[#ab8e8e]">{chapter.groups?.find(group => group.id === section.groupId)?.title}</p>}
+                      {!section.groupId && sections[sectionIndex - 1]?.groupId && <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[.08em] text-[#967070] dark:text-[#ab8e8e]">Otros temas</p>}
                       <a
-                        key={section.id}
                         href={href}
                         aria-current={isActive ? 'page' : undefined}
                         aria-disabled={!section.slug || undefined}
@@ -215,6 +217,7 @@ export function Sidebar({
                         <span className="mr-1.5 text-[10px] text-[#b28a8a] dark:text-[#9c7878]">{section.id}</span>
                         <span className="min-w-0 break-words">{section.title}</span>
                       </a>
+                      </Fragment>
                     )
                   })}
                 </div>
@@ -404,7 +407,7 @@ export default function TextbookLayout({
   }, [])
   const courseChapters = customChapters ?? chapters
   const currentChapter = courseChapters.find(chapter => chapter.sections.some(section => section.slug === activeSlug))
-  const available = currentChapter?.sections.filter(section => section.slug) ?? []
+  const available = currentChapter ? orderedSections(currentChapter).filter(section => section.slug) : []
   const sectionIndex = available.findIndex(section => section.slug === activeSlug)
 
   return (

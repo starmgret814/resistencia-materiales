@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
-import { Archive, ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, X } from 'lucide-react'
-import type { Chapter } from '@/lib/course-data'
+import { Archive, ArrowDown, ArrowUp, FolderPlus, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import type { Chapter, SectionGroup } from '@/lib/course-data'
 import { COURSE_TITLE_MAX_LENGTH, courseTitleError, type CourseStructureAction } from '@/lib/course-structure'
 import { workspaceButtonClass, workspaceInputClass } from '@/lib/workspace-controls'
 import WorkspaceSecondaryActions from '@/components/workspace-secondary-actions'
@@ -68,12 +68,17 @@ export function CourseStructureControls({ busy, archived, onToggleArchived, onAp
   </div>
 }
 
+export function RenameChapter({ chapter, busy, onApply }: { chapter: Chapter; busy: boolean; onApply: Apply }) {
+  return <div className="chapter-title-edit shrink-0">
+    <TitleDialog iconOnly title={`Renombrar capítulo ${chapter.number}`} initial={chapter.title} label="Título del capítulo" busy={busy} onSave={title => onApply({ type: 'rename-chapter', chapter: chapter.number, title })} trigger={<Pencil className="size-4" aria-hidden="true" />} />
+  </div>
+}
+
 export function ChapterActions({ chapter, first, last, busy, onApply }: { chapter: Chapter; first: boolean; last: boolean; busy: boolean; onApply: Apply }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const id = useId()
   const [error, setError] = useState('')
-  return <div role="group" aria-label={`Acciones del capítulo ${chapter.number}`} className="flex flex-wrap items-center gap-1 pb-2 pl-5 sm:pb-0 sm:pl-0">
-    <TitleDialog iconOnly title={`Renombrar capítulo ${chapter.number}`} initial={chapter.title} label="Título del capítulo" busy={busy} onSave={title => onApply({ type: 'rename-chapter', chapter: chapter.number, title })} trigger={<Pencil className="size-4" aria-hidden="true" />} />
+  return <div role="group" aria-label={`Acciones del capítulo ${chapter.number}`} className="shrink-0">
     <WorkspaceSecondaryActions label={`Más acciones del capítulo ${chapter.number}`}>
     <button type="button" className={iconButton} disabled={busy || first} onClick={() => void onApply({ type: 'move-chapter', chapter: chapter.number, direction: 'up' })} title={`Subir capítulo ${chapter.number}`} aria-label={`Subir capítulo ${chapter.number}`}><ArrowUp className="size-4" aria-hidden="true" /></button>
     <button type="button" className={iconButton} disabled={busy || last} onClick={() => void onApply({ type: 'move-chapter', chapter: chapter.number, direction: 'down' })} title={`Bajar capítulo ${chapter.number}`} aria-label={`Bajar capítulo ${chapter.number}`}><ArrowDown className="size-4" aria-hidden="true" /></button>
@@ -84,5 +89,21 @@ export function ChapterActions({ chapter, first, last, busy, onApply }: { chapte
       {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
       <div className="mt-5 flex justify-end gap-2"><button className={button} disabled={busy} onClick={() => dialog.current?.close()}>Cancelar</button><button className={button} disabled={busy} onClick={async () => { setError(''); if (await onApply({ type: 'archive-chapter', chapter: chapter.number })) dialog.current?.close(); else setError('No se pudo archivar. Revisa la conexión y tus permisos antes de reintentar.') }}>{busy ? 'Guardando…' : 'Archivar capítulo'}</button></div>
     </dialog>
+  </div>
+}
+
+export function CreateSectionGroup({ chapter, busy, onApply }: { chapter: Chapter; busy: boolean; onApply: Apply }) {
+  return <TitleDialog title={`Crear grupo en el capítulo ${chapter.number}`} initial="" label="Nombre del grupo" busy={busy} onSave={title => onApply({ type: 'create-group', chapter: chapter.number, title })} trigger={<><FolderPlus className="size-4" aria-hidden="true" />Añadir grupo</>} />
+}
+
+export function SectionGroupActions({ chapter, group, index, busy, onApply }: { chapter: Chapter; group: SectionGroup; index: number; busy: boolean; onApply: Apply }) {
+  const groups = chapter.groups || []
+  return <div role="group" aria-label={`Acciones del grupo ${group.title}`} className="flex items-center gap-1">
+    <TitleDialog iconOnly title={`Renombrar grupo ${group.title}`} initial={group.title} label="Nombre del grupo" busy={busy} onSave={title => onApply({ type: 'rename-group', chapter: chapter.number, groupId: group.id, title })} trigger={<Pencil className="size-4" aria-hidden="true" />} />
+    <WorkspaceSecondaryActions label={`Más acciones del grupo ${group.title}`}>
+      <button type="button" className={iconButton} disabled={busy || index === 0} onClick={() => void onApply({ type: 'move-group', chapter: chapter.number, groupId: group.id, direction: 'up' })} title="Subir grupo" aria-label={`Subir grupo ${group.title}`}><ArrowUp className="size-4" aria-hidden="true" /></button>
+      <button type="button" className={iconButton} disabled={busy || index === groups.length - 1} onClick={() => void onApply({ type: 'move-group', chapter: chapter.number, groupId: group.id, direction: 'down' })} title="Bajar grupo" aria-label={`Bajar grupo ${group.title}`}><ArrowDown className="size-4" aria-hidden="true" /></button>
+      <button type="button" className={iconButton} disabled={busy} onClick={() => { if (window.confirm(`Eliminar el grupo «${group.title}»? Sus subtemas quedarán sin grupo y no se borrará su contenido.`)) void onApply({ type: 'remove-group', chapter: chapter.number, groupId: group.id }) }} title="Eliminar grupo" aria-label={`Eliminar grupo ${group.title}`}><Trash2 className="size-4" aria-hidden="true" /></button>
+    </WorkspaceSecondaryActions>
   </div>
 }

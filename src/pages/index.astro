@@ -3,6 +3,7 @@ import { getLiveChapters } from '@/lib/course-service';
 import Layout from '@/src/layouts/Layout.astro';
 import TextbookLayout from '@/components/textbook-layout';
 import { ArrowRight, ArrowDown, Plus, FileText, Layers, GraduationCap } from 'lucide-react';
+import { orderedSections } from '@/lib/course-data';
 
 const liveChapters = await getLiveChapters();
 const firstLive = liveChapters.flatMap(chapter => chapter.sections).find(section => Boolean(section.slug));
@@ -34,7 +35,11 @@ const sectionCount = liveChapters.reduce((total, chapter) => total + chapter.sec
         <div class="home-chapters">
           {liveChapters.map(chapter => <details class="home-chapter">
             <summary><span class="home-chapter-number">{chapter.number}</span><span>{chapter.title}<small>{chapter.sections.filter(section => section.slug).length} secciones disponibles</small></span><Plus className="home-expand" size={20} aria-hidden="true" /></summary>
-            <ul>{chapter.sections.map(section => <li>{section.slug ? <a href={`/curso/${section.slug}`}><span>{section.id}</span>{section.title}<ArrowRight className="home-section-arrow" size={17} aria-hidden="true" /></a> : <span class="home-unavailable">{section.id} · {section.title} · Próximamente</span>}</li>)}</ul>
+            <ul>{orderedSections(chapter).map((section, index, sections) => <>
+              {(chapter.groups?.length ?? 0) > 1 && section.groupId && section.groupId !== sections[index - 1]?.groupId && <li class="home-section-group">{chapter.groups?.find(group => group.id === section.groupId)?.title}</li>}
+              {(chapter.groups?.length ?? 0) > 1 && !section.groupId && sections[index - 1]?.groupId && <li class="home-section-group">Otros temas</li>}
+              <li>{section.slug ? <a href={`/curso/${section.slug}`}><span>{section.id}</span>{section.title}<ArrowRight className="home-section-arrow" size={17} aria-hidden="true" /></a> : <span class="home-unavailable">{section.id} · {section.title} · Próximamente</span>}</li>
+            </>)}</ul>
           </details>)}
         </div>
       </section>
