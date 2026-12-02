@@ -5,7 +5,31 @@ import { countCourseProblems } from '@/lib/course-headings';
 import { matchesPreviousChapterOneRevision } from '@/lib/chapter-one-revision';
 import { loadProjectMarkdown } from '@/lib/project-markdown';
 
-export async function getLiveChapters(): Promise<Chapter[]> {
+const LIVE_CHAPTERS_TTL = 30_000;
+const APPROVED_SUBTOPIC_TTL = 30_000;
+const PROBLEM_OFFSET_TTL = 30_000;
+let liveChaptersCache: { expiresAt: number; value: Promise<Chapter[]> } | undefined;
+const approvedSubtopicCache = new Map<string, { expiresAt: number; value: Promise<ApprovedSubtopicContent | null> }>();
+const problemOffsetCache = new Map<string, { expiresAt: number; value: Promise<number> }>();
+
+function memoized<T>(cache: Map<string, { expiresAt: number; value: Promise<T> }>, key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+  const existing = cache.get(key);
+  if (existing && existing.expiresAt > Date.now()) return existing.value;
+  const entry = { expiresAt: Date.now() + ttl, value: load() };
+  cache.set(key, entry);
+  entry.value.catch(() => { if (cache.get(key) === entry) cache.delete(key); });
+  return entry.value;
+}
+
+export function getLiveChapters(): Promise<Chapter[]> {
+  if (liveChaptersCache && liveChaptersCache.expiresAt > Date.now()) return liveChaptersCache.value;
+  const entry = { expiresAt: Date.now() + LIVE_CHAPTERS_TTL, value: loadLiveChapters() };
+  liveChaptersCache = entry;
+  entry.value.catch(() => { if (liveChaptersCache === entry) liveChaptersCache = undefined; });
+  return entry.value;
+}
+
+async function loadLiveChapters(): Promise<Chapter[]> {
   try {
     const snap = await getDoc(doc(db, 'course', 'chapters'));
     if (snap.exists() && isChapterList(snap.data().list)) {
@@ -50,7 +74,7 @@ export async function approvedSubtopicFromData(data: Record<string, any>, chapte
   };
 }
 
-export async function getApprovedSubtopic(chapterNumber: string, slug: string, strict = false, latest = false): Promise<ApprovedSubtopicContent | null> {
+async function loadApprovedSubtopic(chapterNumber: string, slug: string, strict = false, latest = false): Promise<ApprovedSubtopicContent | null> {
   try {
     const cleanSlug = slug.includes('/') ? slug.split('/').pop()! : slug;
     const docId = `${chapterNumber}_${cleanSlug}`;
@@ -84,8 +108,20 @@ export async function getApprovedSubtopic(chapterNumber: string, slug: string, s
   return null;
 }
 
+export function getApprovedSubtopic(chapterNumber: string, slug: string, strict = false, latest = false): Promise<ApprovedSubtopicContent | null> {
+  // Draft and strict reads always hit Firestore so private editor data and errors stay fresh.
+  if (latest || strict) return loadApprovedSubtopic(chapterNumber, slug, strict, latest);
+  const cleanSlug = slug.includes('/') ? slug.split('/').pop()! : slug;
+  const key = `${chapterNumber}_${cleanSlug}`;
+  return memoized(approvedSubtopicCache, key, APPROVED_SUBTOPIC_TTL, async () => {
+    const value = await loadApprovedSubtopic(chapterNumber, slug, false, false);
+    if (!value) approvedSubtopicCache.delete(key);
+    return value;
+  });
+}
+
 /** Count only published problems in earlier sections of this chapter. */
-export async function getChapterProblemOffset(chapter: Chapter, slug: string): Promise<number> {
+async function loadChapterProblemOffset(chapter: Chapter, slug: string): Promise<number> {
   const sections = orderedSections(chapter);
   const index = sections.findIndex(section => section.slug === slug || section.id === slug || section.slug?.split('/').pop() === slug);
   if (index < 0) throw new Error('Sección no encontrada');
@@ -94,4 +130,8 @@ export async function getChapterProblemOffset(chapter: Chapter, slug: string): P
     return content ? countCourseProblems(content.contentMarkdown) : 0;
   }));
   return counts.reduce((total, count) => total + count, 0);
+}
+
+export function getChapterProblemOffset(chapter: Chapter, slug: string): Promise<number> {
+  return memoized(problemOffsetCache, `${chapter.number}:${slug}`, PROBLEM_OFFSET_TTL, () => loadChapterProblemOffset(chapter, slug));
 }

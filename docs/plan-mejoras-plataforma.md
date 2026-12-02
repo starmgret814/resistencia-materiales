@@ -457,6 +457,7 @@ Para cada decisión posterior, añadir una fila con el identificador del paso. S
 - **Publicación:** sin publicar.
 - **Verificación de la ampliación:** pendiente de revisión visual y de las exportaciones en navegador; el acceso automatizado al navegador no pudo identificar con seguridad la URL de Brave.
 - **Optimización aprobada el 1/12/2026:** reducir la espera y el consumo al descargar PNG/PDF. Se reutiliza el cálculo de estilos, se procesan imágenes con hasta cuatro tareas concurrentes y se evitan conversiones PNG a cadenas base64 por cada página PDF. **Desarrollo:** implementado localmente. **Verificación:** pendiente; no se ejecutaron pruebas ni se revisó la descarga en navegador. **Publicación:** sin publicar.
+- **Ampliación de rendimiento solicitada el 1/12/2026:** el PDF adapta su resolución al ancho A4; las cargas independientes de tema y numeración del curso se ejecutan en paralelo; temario, temas publicados y numeración se reutilizan en caché de proceso durante 30 segundos. La isla interactiva de la portada hidrata en tiempo ocioso para priorizar el contenido y los enlaces iniciales. **Desarrollo:** implementado localmente. **Verificación:** pendiente; no se ejecutaron pruebas ni mediciones de navegador. **Publicación:** sin publicar. La caché puede tardar hasta 30 segundos en reflejar contenido recién publicado en una instancia activa.
 
 ### Mejora aprobada: Analítica y recursos (29/11/2026)
 

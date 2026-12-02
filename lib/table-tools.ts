@@ -44,7 +44,7 @@ export function openTableDocument(table: HTMLTableElement, title: string, print 
   }
 }
 
-async function renderTableCanvas(table: HTMLTableElement, title: string, padding = 16) {
+async function renderTableCanvas(table: HTMLTableElement, title: string, padding = 16, scale = 2) {
   await document.fonts.ready
   const clone = table.cloneNode(true) as HTMLTableElement
   const originals = [table, ...table.querySelectorAll('*')]
@@ -123,17 +123,17 @@ async function renderTableCanvas(table: HTMLTableElement, title: string, padding
   root.append(clone)
   const outputWidth = width + padding * 2
   const outputHeight = height + padding * 2 + (title ? 64 : 0)
-  if (outputWidth * outputHeight * 4 > 64000000) throw new Error('Esta tabla supera el tamaño de exportación. Reduce sus dimensiones o divídela en tablas menores.')
+  if (outputWidth * outputHeight * scale * scale * 4 > 64000000) throw new Error('Esta tabla supera el tamaño de exportación. Reduce sus dimensiones o divídela en tablas menores.')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${outputWidth}" height="${outputHeight}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(root)}</foreignObject></svg>`
   const image = new Image()
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
   await image.decode()
   const canvas = document.createElement('canvas')
-  canvas.width = outputWidth * 2
-  canvas.height = outputHeight * 2
+  canvas.width = Math.ceil(outputWidth * scale)
+  canvas.height = Math.ceil(outputHeight * scale)
   const context = canvas.getContext('2d')
   if (!context) throw new Error('El navegador no pudo crear la imagen.')
-  context.scale(2, 2)
+  context.scale(scale, scale)
   context.drawImage(image, 0, 0)
   return canvas
 }
@@ -205,8 +205,11 @@ export async function buildTablePdf(canvas: HTMLCanvasElement, title: string, he
 }
 
 export async function downloadTablePdf(table: HTMLTableElement, title: string) {
-  const canvas = await renderTableCanvas(table, '', 0)
   const bounds = table.getBoundingClientRect()
+  // Target ~180 dpi at the final A4 width, capped at the original retina scale.
+  // Very wide tables no longer allocate pixels that PDF must immediately discard.
+  const pdfScale = Math.min(2, Math.max(1, (750 / Math.max(1, bounds.width)) * 2.5))
+  const canvas = await renderTableCanvas(table, '', 0, pdfScale)
   const pixels = canvas.height / Math.max(1, bounds.height)
   const header = Math.round((table.tHead?.getBoundingClientRect().height || 0) * pixels)
   const rows = Array.from(table.rows).map(row => Math.min(canvas.height, Math.round((row.getBoundingClientRect().bottom - bounds.top) * pixels)))

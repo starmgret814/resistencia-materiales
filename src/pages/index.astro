@@ -11,7 +11,7 @@ const sectionCount = liveChapters.reduce((total, chapter) => total + chapter.sec
 ---
 
 <Layout courseNavigation={{ activeSlug: null, customChapters: liveChapters, variant: 'home' }} title="Resistencia de Materiales | UNI" description="Teoría, ejemplos, herramientas interactivas y exámenes de Resistencia de Materiales.">
-  <TextbookLayout activeSlug={null} variant="home" customChapters={liveChapters} client:load>
+  <TextbookLayout activeSlug={null} variant="home" customChapters={liveChapters} client:idle>
     <div class="course-home">
       <section class="home-hero" aria-labelledby="home-title">
         <div class="home-hero-copy">

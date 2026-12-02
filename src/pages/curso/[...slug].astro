@@ -22,14 +22,16 @@ const { section, previous, next } = sectionData;
 
 // 2. Cargar el contenido aprobado exclusivamente desde Firestore (Single Source of Truth)
 const rawSlug = section.slug?.includes('/') ? section.slug.split('/').pop()! : (section.slug || section.id);
-const approvedDoc = await getApprovedSubtopic(section.chapterNumber, rawSlug);
+const currentChapter = liveChapters.find(chapter => chapter.number === section.chapterNumber);
+const [approvedDoc, problemOffset] = await Promise.all([
+  getApprovedSubtopic(section.chapterNumber, rawSlug),
+  currentChapter ? getChapterProblemOffset(currentChapter, section.slug || section.id) : Promise.resolve(0),
+]);
 
 const headingPrefix = findSubtopicNumber(liveChapters, section.chapterNumber, section.slug || section.id);
 const mappedHeadings = approvedDoc
   ? await getCourseHeadings(approvedDoc.contentMarkdown, headingPrefix)
   : [];
-const currentChapter = liveChapters.find(chapter => chapter.number === section.chapterNumber);
-const problemOffset = currentChapter ? await getChapterProblemOffset(currentChapter, section.slug || section.id) : 0;
 
 ---
 
