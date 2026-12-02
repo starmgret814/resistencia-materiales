@@ -456,6 +456,7 @@ Para cada decisión posterior, añadir una fila con el identificador del paso. S
 - **Verificación:** pruebas automáticas de renderizado de tablas aprobadas; revisión visual e interacción en navegador pendientes.
 - **Publicación:** sin publicar.
 - **Verificación de la ampliación:** pendiente de revisión visual y de las exportaciones en navegador; el acceso automatizado al navegador no pudo identificar con seguridad la URL de Brave.
+- **Optimización aprobada el 1/12/2026:** reducir la espera y el consumo al descargar PNG/PDF. Se reutiliza el cálculo de estilos, se procesan imágenes con hasta cuatro tareas concurrentes y se evitan conversiones PNG a cadenas base64 por cada página PDF. **Desarrollo:** implementado localmente. **Verificación:** pendiente; no se ejecutaron pruebas ni se revisó la descarga en navegador. **Publicación:** sin publicar.
 
 ### Mejora aprobada: Analítica y recursos (29/11/2026)
 

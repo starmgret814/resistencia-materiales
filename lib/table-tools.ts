@@ -49,31 +49,46 @@ async function renderTableCanvas(table: HTMLTableElement, title: string, padding
   const clone = table.cloneNode(true) as HTMLTableElement
   const originals = [table, ...table.querySelectorAll('*')]
   const copies = [clone, ...clone.querySelectorAll('*')]
-  originals.forEach((element, index) => {
-    const style = getComputedStyle(element)
+  const computedStyles = originals.map(element => getComputedStyle(element))
+  originals.forEach((_element, index) => {
+    const style = computedStyles[index]
     const copy = copies[index] as HTMLElement
     copy.style.cssText = Array.from(style).map(key => `${key}:${style.getPropertyValue(key)};`).join('')
   })
-  for (const image of clone.querySelectorAll('img')) {
+  const imageSources = [...clone.querySelectorAll('img')]
+  const imageCache = new Map<string, Promise<string>>()
+  const toDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+  const prepareImage = async (image: HTMLImageElement) => {
     image.loading = 'eager'
     image.removeAttribute('srcset')
-    const response = await fetch(image.src)
-    if (!response.ok) throw new Error('No se pudo incluir una imagen de la tabla. Comprueba tu conexión e inténtalo de nuevo.')
-    const blob = await response.blob()
-    image.src = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(String(reader.result))
-      reader.onerror = reject
-      reader.readAsDataURL(blob)
-    })
+    const source = image.src
+    let pending = imageCache.get(source)
+    if (!pending) {
+      pending = fetch(source).then(response => {
+        if (!response.ok) throw new Error('No se pudo incluir una imagen de la tabla. Comprueba tu conexión e inténtalo de nuevo.')
+        return response.blob()
+      }).then(toDataUrl)
+      imageCache.set(source, pending)
+    }
+    image.src = await pending
   }
+  // Limit simultaneous requests so large tables do not spike network and memory use.
+  const imageWorkers = Array.from({ length: Math.min(4, imageSources.length) }, async (_unused, workerIndex) => {
+    for (let index = workerIndex; index < imageSources.length; index += Math.min(4, imageSources.length)) await prepareImage(imageSources[index])
+  })
+  await Promise.all(imageWorkers)
   const width = Math.ceil(Math.max(table.scrollWidth, table.getBoundingClientRect().width))
   const height = Math.ceil(Math.max(table.scrollHeight, table.getBoundingClientRect().height))
   clone.style.width = `${width}px`
   clone.style.margin = '0'
   // Embed math font files too: downloaded images must not depend on the website.
   let fonts = ''
-  const families = new Set(originals.flatMap(element => getComputedStyle(element).fontFamily.split(',').map(name => name.trim().replace(/["']/g, ''))))
+  const families = new Set(computedStyles.flatMap(style => style.fontFamily.split(',').map(name => name.trim().replace(/["']/g, ''))))
   const fontRules = (rules: CSSRuleList, base: string) => {
     for (const rule of rules) {
       if (rule instanceof CSSFontFaceRule && families.has(rule.style.fontFamily.replace(/["']/g, ''))) {
@@ -85,14 +100,16 @@ async function renderTableCanvas(table: HTMLTableElement, title: string, padding
     try { fontRules(sheet.cssRules, sheet.href || document.baseURI) } catch { /* Cross-origin styles are not readable. */ }
   }
   const urls = [...new Set([...fonts.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(match => match[1]))]
-  for (const url of urls) {
+  const embeddedFonts = await Promise.all(urls.map(async url => {
     const response = await fetch(new URL(url, document.baseURI))
     if (!response.ok) throw new Error('No se pudo preparar una fuente de la tabla. Inténtalo de nuevo.')
     const buffer = new Uint8Array(await response.arrayBuffer())
     let binary = ''
-    for (const byte of buffer) binary += String.fromCharCode(byte)
-    fonts = fonts.split(url).join(`data:font/woff2;base64,${btoa(binary)}`)
-  }
+    const chunkSize = 0x8000
+    for (let offset = 0; offset < buffer.length; offset += chunkSize) binary += String.fromCharCode(...buffer.subarray(offset, offset + chunkSize))
+    return [url, `data:font/woff2;base64,${btoa(binary)}`] as const
+  }))
+  for (const [url, dataUrl] of embeddedFonts) fonts = fonts.split(url).join(dataUrl)
   const root = document.createElement('div')
   root.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml')
   root.style.cssText = `background:white;padding:${padding}px;color:#302525;`
@@ -177,7 +194,8 @@ export async function buildTablePdf(canvas: HTMLCanvasElement, title: string, he
     doc.setFontSize(13)
     const titleLines = doc.splitTextToSize(title, availableWidth) as string[]
     doc.text(titleLines.slice(0, 2), margin, 28)
-    doc.addImage(slice.toDataURL('image/png'), 'PNG', (pageWidth - slice.width * scale) / 2, 62, slice.width * scale, slice.height * scale)
+    const png = await new Promise<Blob>((resolve, reject) => slice.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo preparar una página del PDF.')), 'image/png'))
+    doc.addImage(new Uint8Array(await png.arrayBuffer()), 'PNG', (pageWidth - slice.width * scale) / 2, 62, slice.width * scale, slice.height * scale)
     doc.setFontSize(8)
     doc.setTextColor(110, 100, 100)
     doc.text(`Página ${index + 1} de ${pages.length}`, pageWidth - margin, pageHeight - 20, { align: 'right' })
