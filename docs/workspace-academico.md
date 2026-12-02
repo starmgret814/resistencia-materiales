@@ -1,5 +1,9 @@
 # Workspace académico
 
+## Contador de observaciones · 2 de diciembre de 2026
+
+Por indicación del usuario, la mejora se limita a un distintivo sobre el icono de mensaje existente. Se retiraron la campana y la persistencia remota de avisos de la propuesta inicial. El componente escucha las observaciones pendientes con las reglas privadas existentes y espera la autenticación. El aviso cuenta las notas pendientes cuyos identificadores no están registrados como vistos para esa cuenta y subtema en localStorage; se sincroniza entre pestañas del mismo navegador, sin compartir la lectura entre dispositivos. Al abrir el panel se actualiza su listado y se registran las notas cargadas del filtro activo, solo si la pestaña está visible y la carga terminó correctamente. No se marcan páginas que aún no se cargaron. Resolver sigue siendo independiente. El distintivo muestra hasta 100+; no se incorporan colecciones, índices ni reglas. Cambios locales sin publicar; el usuario solicitó detener las rondas adicionales de pruebas.
+
 ## Refinamiento local · 1 de diciembre de 2026
 
 **Alcance autorizado:** segunda iteración de composición, interacción y densidad sobre las funciones existentes. Implementación local; esta jornada no publica la web, reglas de Firebase ni contenidos académicos. Se conservan los permisos aprobados el 30/11: revisión exclusiva de administración y respuestas de colaboradores asignados.

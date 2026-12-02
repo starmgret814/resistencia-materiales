@@ -680,7 +680,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
               </button>
       )}
       <div className="editor-document-actions" role="group" aria-label="Acciones del documento">
-            <button type="button" className="editor-panel-toggle" aria-expanded={notesOpen} aria-controls="editor-notes-panel" title="Observaciones privadas de revisión" onClick={() => { setNotesOpen(!notesOpen); if (window.innerWidth < 1280) setTreeOpen(false) }}><MessageSquare size={16} aria-hidden="true" /><span>Observaciones{pendingNotes !== null ? ` (${pendingNotes}${partialNotes ? '+' : ''})` : ''}</span></button>
+            <button type="button" className="editor-panel-toggle editor-observations-toggle" aria-expanded={notesOpen} aria-controls="editor-notes-panel" aria-label={`Observaciones${pendingNotes !== null ? `: ${pendingNotes}${partialNotes ? ' o más' : ''} pendientes` : ''}`} title={pendingNotes !== null ? `${pendingNotes}${partialNotes ? '+' : ''} observaciones sin leer` : 'Observaciones privadas de revisión'} onClick={() => { setNotesOpen(!notesOpen); if (window.innerWidth < 1280) setTreeOpen(false) }}><MessageSquare size={16} aria-hidden="true" />{pendingNotes !== null && pendingNotes > 0 && <strong className="editor-observations-badge" aria-hidden="true">{pendingNotes}{partialNotes ? '+' : ''}</strong>}</button>
 
              <button
               onClick={() => saveDraft('draft')}
@@ -902,7 +902,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
       </aside>
     </main>
     {isAdmin && notesOpen && <WorkspacePanelResizer panel="editor-notes-panel" label="Ancho de observaciones" width={notesWidth} min={280} max={420} direction={-1} onResize={setNotesWidth} />}
-    <aside id="editor-notes-panel" onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); closeNotesPanel() } }} hidden={!notesOpen} className="editor-side-panel editor-notes-panel"><ReviewObservations key={`${document.chapterId}/${document.slug}`} chapter={document.chapterId} slug={document.slug.split('/').at(-1)!} session={session} anchor={noteAnchor} onClearAnchor={clearNoteAnchor} onLocate={locateObservation} onCount={reportNoteCount} onClose={closeNotesPanel} /></aside>
+    <aside id="editor-notes-panel" onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); closeNotesPanel() } }} hidden={!notesOpen} className="editor-side-panel editor-notes-panel"><ReviewObservations key={`${document.chapterId}/${document.slug}`} chapter={document.chapterId} slug={document.slug.split('/').at(-1)!} session={session} anchor={noteAnchor} onClearAnchor={clearNoteAnchor} onLocate={locateObservation} onCount={reportNoteCount} onClose={closeNotesPanel} isOpen={notesOpen} /></aside>
     </div>
     </div>
   </div>

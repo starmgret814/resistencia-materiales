@@ -5,13 +5,16 @@ import { workspaceButtonClass, workspaceInputClass } from '@/lib/workspace-contr
 import { canDeleteObservationMessage, type ObservationAnchor, type ReviewObservation } from '@/lib/review-observations'
 import { workspaceDisplayName } from '@/lib/workspace-names'
 import WorkspaceSecondaryActions from '@/components/workspace-secondary-actions'
+import { onAuthStateChanged } from 'firebase/auth'
+import { collection, onSnapshot, query, where } from 'firebase/firestore'
+import { auth, db } from '@/lib/firebase'
 
 const anchorNames = { text: 'Texto', equation: 'Ecuación', figure: 'Figura', table: 'Tabla', section: 'Sección' }
 const date = (value: string) => new Date(value).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })
-export default function ReviewObservations({ chapter, slug, session, anchor, onClearAnchor, onLocate, onCount, onClose }: {
+export default function ReviewObservations({ chapter, slug, session, anchor, onClearAnchor, onLocate, onCount, onClose, isOpen = true }: {
   chapter: string; slug: string; anchor: ObservationAnchor | null; onClearAnchor: () => void;
   session: { email: string; role: string; displayName?: string };
-  onClose: () => void; onLocate: (anchor: ObservationAnchor) => void; onCount: (count: number | null, partial: boolean) => void
+  onClose: () => void; onLocate: (anchor: ObservationAnchor) => void; onCount: (count: number | null, partial: boolean) => void; isOpen?: boolean
 }) {
   const canReview = session.role === 'admin'
   const [items, setItems] = useState<ReviewObservation[]>([])
@@ -23,6 +26,10 @@ export default function ReviewObservations({ chapter, slug, session, anchor, onC
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [pendingIds, setPendingIds] = useState<string[] | null>(null)
+  const [seenIds, setSeenIds] = useState<string[]>([])
+  const [seenScope, setSeenScope] = useState('')
+  const seenKey = `mc361:seen-observations:v1:${encodeURIComponent(session.email)}:${chapter}:${slug}`
   const inFlight = useRef(false)
   const input = useRef<HTMLTextAreaElement>(null)
   const endpoint = `/api/review-observations?${new URLSearchParams({ chapter, slug })}`
@@ -39,11 +46,60 @@ export default function ReviewObservations({ chapter, slug, session, anchor, onC
     } catch (error) { if (!signal?.aborted) setError(error instanceof Error ? error.message : 'No se pudieron cargar las observaciones.') }
     finally { if (!signal?.aborted) setLoading(false) }
   }, [endpoint])
-  useEffect(() => { const controller = new AbortController(); void load('', controller.signal); return () => controller.abort() }, [load])
+  useEffect(() => {
+    const controller = new AbortController()
+    const unsubscribe = onAuthStateChanged(auth, user => {
+      if (user?.email === session.email) void load('', controller.signal)
+    })
+    return () => { controller.abort(); unsubscribe() }
+  }, [load, isOpen, session.email])
   useEffect(() => { if (canReview && anchor) setCreating(true) }, [anchor, canReview])
   useEffect(() => { if (creating) input.current?.focus() }, [creating, anchor])
   const pending = items.filter(item => item.status === 'pending').length
-  useEffect(() => { onCount(loading || error ? null : pending, Boolean(nextPage)) }, [pending, nextPage, onCount, loading, error])
+  useEffect(() => {
+    const restore = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(seenKey) || '[]')
+        setSeenIds(Array.isArray(saved) ? saved.filter((id: unknown): id is string => typeof id === 'string') : [])
+      } catch { setSeenIds([]) }
+      setSeenScope(seenKey)
+    }
+    restore()
+    const synchronize = (event: StorageEvent) => { if (event.key === seenKey || event.key === null) restore() }
+    window.addEventListener('storage', synchronize)
+    return () => window.removeEventListener('storage', synchronize)
+  }, [seenKey])
+  useEffect(() => {
+    if (seenScope !== seenKey || !isOpen || loading || error) return
+    const markVisibleNotes = () => {
+      if (document.visibilityState !== 'visible') return
+      const displayed = items.filter(item => filter === 'all' || item.status === filter).map(item => item.id)
+      if (!displayed.some(id => !seenIds.includes(id))) return
+      const updated = [...new Set([...seenIds, ...displayed])]
+      setSeenIds(updated)
+      try { localStorage.setItem(seenKey, JSON.stringify(updated)) } catch { /* Keep the read state for this session when storage is unavailable. */ }
+    }
+    markVisibleNotes()
+    document.addEventListener('visibilitychange', markVisibleNotes)
+    return () => document.removeEventListener('visibilitychange', markVisibleNotes)
+  }, [seenScope, seenKey, isOpen, loading, error, items, filter, seenIds])
+  useEffect(() => {
+    if (pendingIds === null || seenScope !== seenKey) { onCount(null, false); return }
+    const unseen = pendingIds.filter(id => !seenIds.includes(id)).length
+    onCount(Math.min(unseen, 100), unseen > 100)
+  }, [pendingIds, seenIds, seenScope, seenKey, onCount])
+  useEffect(() => {
+    let stop: (() => void) | undefined
+    setPendingIds(null)
+    const unsubscribe = onAuthStateChanged(auth, user => {
+      stop?.(); setPendingIds(null)
+      if (user?.email !== session.email) return
+      stop = onSnapshot(query(collection(db, 'contentReviews', chapter, 'sections', slug, 'observations'), where('status', '==', 'pending')), { includeMetadataChanges: true }, snapshot => {
+        if (!snapshot.metadata.fromCache) setPendingIds(snapshot.docs.map(item => item.id))
+      }, () => setPendingIds(null))
+    })
+    return () => { stop?.(); unsubscribe() }
+  }, [chapter, slug, session.email])
   async function mutate(body: unknown, method: 'POST' | 'PATCH' | 'DELETE') {
     if (inFlight.current || loading || method === 'POST' && !canReview) return false
     inFlight.current = true; setBusy(true); setError('')

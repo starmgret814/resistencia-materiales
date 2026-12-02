@@ -95,6 +95,8 @@
 .content-editor .editor-document-actions > button:first-child > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .editor-panel-toggle { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2rem; min-height: 2rem; border: 0; border-radius: .3rem; padding: .25rem; color: #765e5e; background: transparent; cursor: pointer; }
 .editor-panel-toggle[aria-expanded="true"], .editor-panel-toggle:hover { color: var(--study-control-active); background: var(--study-control-hover); }
+.editor-observations-toggle { position: relative; }
+.editor-observations-badge { position: absolute; top: -.25rem; right: -.45rem; display: inline-flex; align-items: center; justify-content: center; min-width: 1rem; height: 1rem; padding: 0 .2rem; border-radius: 1rem; background: #8b0000; color: #fff; font-size: .625rem; line-height: 1; font-weight: 700; pointer-events: none; }
 .content-editor .editor-more-actions > summary { min-height: 2rem; width: 2rem; background: transparent; }
 .content-editor .editor-more-actions-panel { box-shadow: none; }
 .editor-mobile-view { display: none; position: relative; }

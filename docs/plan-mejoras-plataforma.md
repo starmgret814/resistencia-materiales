@@ -10,6 +10,14 @@
 
 Este archivo es un plan de trabajo, no un informe de funciones terminadas. Las ideas se decidirán una por una; incluir una propuesta aquí no significa que esté aprobada ni que vaya a implementarse automáticamente.
 
+## Contador de observaciones ajustado el 2 de diciembre de 2026
+
+**Decisión:** el usuario acotó la mejora a mostrar cuántas notas hay en el icono de mensaje existente. Se retiraron la campana, su panel y la infraestructura de notificaciones añadidos en la propuesta inicial.
+
+**Alcance implementado y corrección solicitada:** distintivo con las observaciones pendientes todavía no vistas. Al abrir el panel, las notas cargadas que muestra el filtro activo dejan de contarse como aviso, sin resolverlas. Las notas nuevas vuelven a activar el número. La lectura se guarda por cuenta y subtema en este navegador y se sincroniza entre sus pestañas; no se comparte con otros dispositivos. Las notas de páginas todavía no cargadas conservan el aviso. Más de 100 sin leer se muestran como 100+. Se conservan los permisos y reglas existentes.
+
+**Estado:** cambios locales, sin publicar. Se aplicó el ajuste de alcance sin ejecutar otra ronda de pruebas, atendiendo a la indicación del usuario.
+
 ## Grupos temáticos dentro de capítulos autorizados el 1 de diciembre de 2026
 
 **Revisión de Contenido:** el usuario descartó el último rediseño. Se restauraron la distribución y la tipografía anteriores. Se ajustó el encabezado con un lápiz junto al título, un botón «Añadir grupo» más bajo y el menú administrativo al extremo derecho.
