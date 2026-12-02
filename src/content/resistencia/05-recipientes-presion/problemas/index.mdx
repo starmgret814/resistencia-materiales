@@ -1,6 +1,111 @@
 # problemas
 
 
+<Problem title="Problema Sustitutorio 2023 - I">
+El tanque de aire comprimido está sometido a una presión interna de $150\text{ psi}$. Si el diámetro interior es de $25\text{ pulg}$ y su espesor de pared es de $3/8\text{ pulg}$, para el análisis de estado plano de esfuerzos en un punto $A$ de la superficie cilíndrica:
+
+a) Calcular las componentes del estado plano $x\text{-}y$ de esfuerzos en el punto $A$.  
+b) Trazar el esquema del estado plano de esfuerzos indicando valores.  
+c) Calcular el cortante máximo en el plano, su orientación $\theta_c$ en grados y el esfuerzo normal asociado.  
+d) Trazar el esquema del estado plano de la parte (c) con valores en $\text{psi}$.  
+e) Calcular el cortante máximo absoluto en la pared del tanque.  
+f) Determinar el factor de seguridad del tanque si el acero es ASTM A36 ($\sigma_y = 36\text{ ksi}$).
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796178818/dwrd3tyzmo546vkgyfdm.svg" alt="Descripción de la imagen" caption="Figura" />
+
+
+<Solution>
+### Datos y verificación
+
+* Presión interna: $p = 150\text{ psi}$
+* Radio interior: $r = \dfrac{25}{2} = 12.5\text{ pulg}$
+* Espesor de pared: $t = \dfrac{3}{8}\text{ pulg} = 0.375\text{ pulg}$
+* Esfuerzo de fluencia (A36): $\sigma_y = 36\text{ ksi} = 36\,000\text{ psi}$
+
+Verificación de pared delgada:
+
+$$\frac{r}{t} = \frac{12.5}{0.375} = 33.33 \ge 10 \quad (\text{Cumple})$$
+
+---
+
+### a) Componentes del estado plano en $A$
+
+Tomando el eje $x$ en dirección longitudinal y el eje $y$ en dirección circunferencial (tangencial):
+
+$$\sigma_x = \sigma_{\text{long}} = \frac{p r}{2t} = \frac{(150)(12.5)}{2(0.375)} = 2500\text{ psi}$$
+
+$$\sigma_y = \sigma_{\text{circ}} = \frac{p r}{t} = \frac{(150)(12.5)}{0.375} = 5000\text{ psi}$$
+
+Como solo actúa presión interna, no hay cortante en estos planos:
+
+$$\tau_{xy} = 0\text{ psi}$$
+
+---
+
+### b) Esquema del estado plano en $A$
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796178829/kloanmgkd6o1bevmdmhg.svg" alt="Descripción de la imagen" caption="Figura" />
+
+
+
+### c) Cortante máximo en el plano, orientación y esfuerzo normal
+
+Esfuerzo normal promedio:
+
+$$\sigma_{\text{prom}} = \frac{\sigma_x + \sigma_y}{2} = \frac{2500 + 5000}{2} = 3750\text{ psi}$$
+
+Cortante máximo en el plano (radio del círculo de Mohr):
+
+$$\tau_{\text{máx, plano}} = \sqrt{\left(\frac{\sigma_x - \sigma_y}{2}\right)^2 + \tau_{xy}^2} = \frac{|5000 - 2500|}{2} = 1250\text{ psi}$$
+
+Como $\tau_{xy} = 0$, los ejes $x$ e $y$ ya son principales, por lo que los planos de cortante máximo están a:
+
+$$\theta_c = \pm 45^\circ$$
+
+Evaluando en $\theta_c = +45^\circ$ (antihorario), el cortante en la cara $x'$ es positivo:
+
+$$\tau_{x'y'} = -\frac{\sigma_x - \sigma_y}{2}\sin(90^\circ) = +1250\text{ psi}$$
+
+---
+
+### d) Esquema del estado plano de cortante máximo
+
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796178838/md6xmheupcbcoxitpccx.svg" alt="Descripción de la imagen" caption="Figura" />
+
+
+
+### e) Cortante máximo absoluto en la pared
+
+En la superficie exterior los esfuerzos principales son $\sigma_1 = 5000\text{ psi}$, $\sigma_2 = 2500\text{ psi}$ y $\sigma_3 = 0\text{ psi}$. Como $\sigma_1$ y $\sigma_2$ tienen el mismo signo, el cortante máximo absoluto ocurre fuera del plano $x\text{-}y$:
+
+$$\tau_{\text{máx, abs}} = \frac{\sigma_1 - \sigma_3}{2} = \frac{5000 - 0}{2} = 2500\text{ psi}$$
+
+---
+
+### f) Factor de seguridad (Acero A36)
+
+Aplicando el criterio de esfuerzo cortante máximo (Tresca) para material dúctil:
+
+$$FS = \frac{\sigma_y}{\sigma_1 - \sigma_3} = \frac{36\,000\text{ psi}}{5000\text{ psi}} = 7.2$$
+</Solution>
+</Problem>
+
+
+
+
+
+
+
+
+
+
+
+
+
 <Problem title="Problema propuesto">
 Un globo esférico está lleno de un gas. El diámetro exterior del globo es de 500 mm y el
 espesor es de 0,3 mm. Calcule la presión máxima permisible en el globo si el esfuerzo
