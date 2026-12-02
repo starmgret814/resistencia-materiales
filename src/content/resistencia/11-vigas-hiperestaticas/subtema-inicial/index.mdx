@@ -2,17 +2,51 @@
 
 ## ¿Qué es una viga hiperestática?
 
-
 <Definition title="Definición">
-Es aquella en la que el numero de incognitas supera al numero de ecuaciones independientes de equilibrio estatico disponibles.
+Una viga hiperestática (o estáticamente indeterminada) es aquella que tiene más reacciones en sus apoyos de las que se pueden calcular utilizando únicamente las ecuaciones fundamentales del equilibrio estático.
 </Definition>
+En un sistema estructural en dos dimensiones (un plano), existen 3 ecuaciones de equilibrio estático:
 
+- Suma de fuerzas horizontales igual a cero ($\sum F_x = 0$)
+- Suma de fuerzas verticales igual a cero ($\sum F_y = 0$)
+- Suma de momentos igual a cero ($\sum M = 0$)
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1793813462/zzszyh3jjdta5j2m8gru.png" alt="Descripción de la imagen" caption="Figura 1" />
+Cuando una viga posee más de 3 incógnitas (fuerzas o momentos de reacción en sus apoyos) que no son paralelas ni concurrentes, las ecuaciones anteriores no bastan para resolverla. La diferencia entre el número de incógnitas ($R$) y el número de ecuaciones disponibles ($E$) se conoce como grado de hiperestaticidad ($GH = R - E$).
+Ejemplos:
+- Viga empotrada y apoyada: Tiene 3 reacciones en el empotramiento y 1 en el apoyo móvil (4 incógnitas frente a 3 ecuaciones), por lo que es hiperestática de primer grado.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795823043/ab8dsls1ekonnadjkyjf.jpg" alt="Descripción de la imagen" caption="" />
+
+ANÁLISIS DE ESTABILIDAD Y DETERMINACIÓN
+
+**Incógnitas:** 4 ($V_A$, $H_A$, $M_A$, $V_B$)      
+**Ecuaciones de Equilibrio:** 3 ($\sum F_X = 0$, $\sum F_Y = 0$, $\sum M_A = 0$)    
+**Grado de Hiperestaticidad (G):** Incógnitas (4) - Ecuaciones (3) = 1 (Hiperestática de 1er Grado) 
+
+- Viga empotrada en ambos extremos: Posee 6 incógnitas en total, siendo hiperestática de tercer grado.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795823153/hxc4hd4gsgzzy1n44svr.jpg" alt="Descripción de la imagen" caption="" />
+
+ANÁLISIS DE ESTABILIDAD Y DETERMINACIÓN
+
+**Incógnitas:** 6 ($V_A$, $H_A$, $M_A$, $V_B$, $H_B$, $M_B$)        
+**Ecuaciones de Equilibrio:** 3 ($\sum F_x = 0$, $\sum F_y = 0$, $\sum M = 0$)      
+**Grado de Hiperestaticidad (G):** Incógnitas (6) - Ecuaciones (3) = 3 (Hiperestática de 3er Grado
+
+- Viga continua: Una viga de un solo tramo que descansa sobre tres o más apoyos intermedios.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795823346/rh57ntcnclmv9pvvtrkv.png" alt="Descripción de la imagen" caption="" />
+
+ANÁLISIS DE ESTABILIDAD Y DETERMINACIÓN
+
+**Incógnitas:** 4 ($V_A$, $V_B$, $V_C$, $V_D$)      
+**Ecuaciones de Equilibrio:** 3 ($\sum F_x = 0$, $\sum F_y = 0$, $\sum M = 0$)      
+**Grado de Hiperestaticidad (G):** Incógnitas (4) - Ecuaciones (3) = 1 (Hiperestática de 1er Grado)
 
 ## ¿Cómo se resuelven?
 
-Se requiere de condiciones de compatibilidad de deformaciones para determinar sus reacciones.
+Al no ser suficiente la estática pura, para encontrar las reacciones y esfuerzos internos es necesario analizar cómo se deforma la viga. Se plantean ecuaciones de compatibilidad de deformaciones, las cuales dependen de la geometría de la sección (momento de inercia, $I$) y de la rigidez del material (módulo de elasticidad, $E$). Para ello se emplean métodos como el Metodo de integración, Metodo del momento de area y Metodo de superposición.
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795823551/fzlvumu2wfeyx2axxnv1.png" alt="Descripción de la imagen" caption="" />
 
 ## ¿Métodos de resolución?
 
@@ -25,7 +59,7 @@ $$
         Una vez que el momento interno M se expresa en funcion de x, 
         se pueden encontras las incognitas a partir de las condiciones de frontera y continuidad.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1793815418/qhaf95nefny74lwteby9.png" alt="Descripción de la imagen" caption="Figura" />
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795823601/jo7ceqg4fesrfockso0u.png" alt="Descripción de la imagen" caption="" />
 
 ### Método del momento de área**
 
@@ -38,7 +72,7 @@ $$
         Una vez establecido el diagrama, pueden aplicarse los dos teoremas del 
         momento de area. 
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1793815515/khfrp4yohqj39za8koki.png" alt="Descripción de la imagen" caption="Figura" />
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795828476/cenjikdbvtodozmzdlas.png" alt="Descripción de la imagen" caption="" />
 
 ### Método de superposición
 
@@ -48,4 +82,4 @@ $$
         Para este metodo, el material debe cumplir la ley de Hooke y las 
         deformaciones deben ser pequeñas.
     
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1793815448/ohqfgnp1ahc8o9w4hl1s.png" alt="Descripción de la imagen" caption="Figura" />
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795828642/chgbgyniaypjniliisdp.png" alt="Descripción de la imagen" caption="" />
