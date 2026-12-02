@@ -114,6 +114,19 @@ try {
   assert.equal(await evaluate('document.querySelector(".workspace-section-nav [aria-current=page]").textContent.trim()'), 'Contenido')
   assert.equal(await evaluate('document.querySelector("#editor-course-panel").hidden'), false)
   assert.equal(await evaluate('document.querySelector("#editor-notes-panel").hidden'), false)
+  const panels = '["#editor-course-panel","#editor-notes-panel"].map(selector => document.querySelector(selector).hidden)'
+  for (const mode of ['Vista dividida', 'Editar']) {
+    await click(mode)
+    await waitFor(`(${panels}).every(Boolean)`)
+    await click('Lectura')
+    await waitFor(`(${panels}).every(hidden => !hidden)`)
+  }
+  await clickSelector('[aria-controls="editor-notes-panel"]')
+  await click('Vista dividida')
+  await click('Lectura')
+  assert.deepEqual(await evaluate(panels), [false, true], 'Reading respects an explicitly closed panel.')
+  await clickSelector('[aria-controls="editor-notes-panel"]')
+  await waitFor(`(${panels}).every(hidden => !hidden)`)
   await clickSelector('[data-workspace-account] > summary')
   assert(await evaluate('(()=>{const button=document.querySelector("[data-workspace-logout]");const rect=button.getBoundingClientRect();return button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2))})()'), 'The account menu must remain above the document toolbar.')
   await clickSelector('[data-workspace-account] > summary')

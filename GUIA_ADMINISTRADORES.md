@@ -6,6 +6,10 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 ## Novedades de administración
 
+### 1 de diciembre de 2026 · Paneles al volver a Lectura
+
+Al volver a Lectura reaparecen el árbol del curso y las observaciones que tenías abiertos. Si cerraste un panel desde Lectura, seguirá cerrado. [Preferencias de paneles](#guia-workspace-refinamiento).
+
 ### 1 de diciembre de 2026 · Acciones de capítulo
 
 En [Contenido](/workspace-mc361/content/chapters), pulsa el lápiz junto al título para renombrar el capítulo. El menú de tres puntos queda al extremo derecho.
@@ -337,7 +341,7 @@ La franja superior mantiene los módulos permitidos, la guía, el sitio público
 
 La barra siguiente contiene una sola ruta del tema, las vistas y las acciones del documento. Pulsa el número y título con la flecha para abrir «Capítulos y temas»: conserva el filtro de capítulo, la búsqueda, la navegación entre temas y «Ver capítulos». Si hay texto pendiente, continúa apareciendo la protección antes de navegar. El icono de guardado distingue guardando, pendiente y sin cambios; su etiqueta describe el estado. Guardar no equivale a publicar.
 
-El icono de panel izquierdo abre o contrae el árbol, cuyo encabezado único es «Contenido del curso». Los números ordenan la jerarquía. Arrastra la separación entre panel y documento, o enfoca esa separación con Tab y usa las flechas: cada pulsación ajusta 16 píxeles. Inicio y Fin eligen los extremos permitidos. El panel de observaciones admite el mismo ajuste por su borde izquierdo. Los anchos y la preferencia de paneles del administrador se recuerdan en este navegador; en pantallas estrechas son paneles superpuestos y no hay tirador de ajuste. El colaborador mantiene su escritura sin árbol y sus observaciones opcionales, sin quitar anchura al código.
+El icono de panel izquierdo abre o contrae el árbol, cuyo encabezado único es «Contenido del curso». Los números ordenan la jerarquía. Arrastra la separación entre panel y documento, o enfoca esa separación con Tab y usa las flechas: cada pulsación ajusta 16 píxeles. Inicio y Fin eligen los extremos permitidos. El panel de observaciones admite el mismo ajuste por su borde izquierdo. El navegador recuerda los anchos y qué paneles dejaste abiertos en Lectura. Al regresar desde Editar, Vista dividida o la comparación, se recupera ese estado. En pantallas estrechas son paneles superpuestos y no hay tirador de ajuste. El colaborador mantiene su escritura sin árbol y sus observaciones opcionales, sin quitar anchura al código.
 
 En «Observaciones», el contador del encabezado corresponde a las pendientes cargadas. «+ Nota» es la entrada general. Las pestañas filtran la lista; el botón de actualizar consulta aportes recientes. El menú de cada observación contiene Resolver/Reabrir y Eliminar; el menú de cada respuesta contiene su eliminación cuando corresponde. «Responder» abre el campo dentro del hilo. No se cuentan los cambios de estado como respuestas; el historial sigue disponible. La confirmación centrada y la conservación del texto tras errores se mantienen.
 

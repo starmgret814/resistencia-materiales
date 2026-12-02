@@ -56,6 +56,8 @@ Este archivo es un plan de trabajo, no un informe de funciones terminadas. Las i
 
 ## Refinamiento autorizado el 1 de diciembre de 2026
 
+**Corrección del editor administrativo:** el árbol y las observaciones recuperan su estado al volver a Lectura. El cierre temporal al entrar en Editar o Vista dividida se separa de las preferencias guardadas de Lectura.
+
 **Decisión:** aprobado expresamente mediante la segunda solicitud adjunta y su referencia visual. Simplificar el workspace existente, sin modificar la página pública, permisos, reglas o publicación de contenido. No publicar esta iteración.
 
 **Alcance:** dos franjas superiores; ruta navegable única; árbol numérico y encabezados unificados; observaciones y respuestas compactas; herramientas de comentario contextuales; paneles ajustables con preferencias; nombres de perfil accesibles; refinamiento de edición y comparación; navegación y densidad comunes en los otros módulos privados. No se añaden otro sistema de comentarios, un modo adicional de concentración ni marcadores de margen potencialmente ambiguos.

@@ -81,8 +81,15 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   const deferredDocument = useDeferredValue(document)
   const [previewExpanded, setPreviewExpanded] = useState(session?.role === 'admin')
   const [editorOnly, setEditorOnly] = useState(false)
-  const [treeOpen, setTreeOpen] = useState(isAdmin)
-  const [notesOpen, setNotesOpen] = useState(isAdmin)
+  const [readingTreeOpen, setReadingTreeOpen] = useState(isAdmin)
+  const [readingNotesOpen, setReadingNotesOpen] = useState(isAdmin)
+  const [workingTreeOpen, setWorkingTreeOpen] = useState(false)
+  const [workingNotesOpen, setWorkingNotesOpen] = useState(false)
+  const useReadingPanels = isAdmin && previewExpanded
+  const treeOpen = useReadingPanels ? readingTreeOpen : workingTreeOpen
+  const notesOpen = useReadingPanels ? readingNotesOpen : workingNotesOpen
+  const setTreeOpen = useReadingPanels ? setReadingTreeOpen : setWorkingTreeOpen
+  const setNotesOpen = useReadingPanels ? setReadingNotesOpen : setWorkingNotesOpen
   const [preferencesLoaded, setPreferencesLoaded] = useState(false)
   const [pendingNotes, setPendingNotes] = useState<number | null>(null)
   const [partialNotes, setPartialNotes] = useState(false)
@@ -98,14 +105,14 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
       const preferences = JSON.parse(localStorage.getItem(preferenceKey) || 'null')
       if (Number.isFinite(preferences?.treeWidth)) setTreeWidth(Math.max(200, Math.min(320, preferences.treeWidth)))
       if (Number.isFinite(preferences?.notesWidth)) setNotesWidth(Math.max(280, Math.min(420, preferences.notesWidth)))
-      setTreeOpen(isAdmin && (typeof preferences?.tree === 'boolean' ? preferences.tree : window.innerWidth >= 1280))
-      setNotesOpen(isAdmin && (typeof preferences?.notes === 'boolean' ? preferences.notes : window.innerWidth >= 1360))
-    } catch { setTreeOpen(isAdmin && window.innerWidth >= 1280); setNotesOpen(isAdmin && window.innerWidth >= 1360) }
+      setReadingTreeOpen(isAdmin && (typeof preferences?.tree === 'boolean' ? preferences.tree : window.innerWidth >= 1280))
+      setReadingNotesOpen(isAdmin && (typeof preferences?.notes === 'boolean' ? preferences.notes : window.innerWidth >= 1360))
+    } catch { setReadingTreeOpen(isAdmin && window.innerWidth >= 1280); setReadingNotesOpen(isAdmin && window.innerWidth >= 1360) }
     setPreferencesLoaded(true)
   }, [preferenceKey, isAdmin])
   useEffect(() => {
-    if (preferencesLoaded) try { localStorage.setItem(preferenceKey, JSON.stringify({ tree: treeOpen, notes: notesOpen, treeWidth, notesWidth })) } catch { /* Panels remain usable without storage. */ }
-  }, [treeOpen, notesOpen, treeWidth, notesWidth, preferenceKey, preferencesLoaded])
+    if (preferencesLoaded) try { localStorage.setItem(preferenceKey, JSON.stringify({ tree: readingTreeOpen, notes: readingNotesOpen, treeWidth, notesWidth })) } catch { /* Panels remain usable without storage. */ }
+  }, [readingTreeOpen, readingNotesOpen, treeWidth, notesWidth, preferenceKey, preferencesLoaded])
   const reportNoteCount = useMemo(() => (count: number | null, partial: boolean) => { setPendingNotes(count); setPartialNotes(partial) }, [])
   const clearNoteAnchor = useMemo(() => () => setNoteAnchor(null), [])
   const closeNotesPanel = () => {
@@ -115,7 +122,10 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   const commentOn = (anchor: ObservationAnchor) => { if (!isAdmin) return; setNoteAnchor(anchor); setNotesOpen(true); setTreeOpen(window.innerWidth < 1280 ? false : treeOpen) }
   const locateObservation = (anchor: ObservationAnchor) => {
     setPreviewExpanded(true); setEditorOnly(false); setMobilePane('preview'); setAnchorNotice('')
-    if (window.innerWidth < 1280) setNotesOpen(false)
+    if (window.innerWidth < 1280) {
+      if (isAdmin) setReadingNotesOpen(false)
+      else setWorkingNotesOpen(false)
+    }
     setTimeout(() => {
       const root = previewRoot.current
       if (!root) return
@@ -427,14 +437,15 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
 
   function setEditorView(mode: 'edit' | 'reading' | 'split') {
     setPreviewExpanded(mode === 'reading'); setEditorOnly(mode === 'edit'); setMobilePane(mode === 'edit' ? 'edit' : 'preview')
-    if (mode === 'split') { setTreeOpen(false); setNotesOpen(false) }
+    if (mode === 'split' || (isAdmin && mode === 'edit')) {
+      setWorkingTreeOpen(false)
+      setWorkingNotesOpen(false)
+    }
   }
 
   function closeReview(mode: 'edit' | 'reading' = 'reading') {
     setReviewDocument(null)
-    setPreviewExpanded(mode === 'reading'); setEditorOnly(mode === 'edit'); setMobilePane(mode === 'reading' ? 'preview' : 'edit')
-    if (mode === 'edit') { setTreeOpen(false); setNotesOpen(false) }
-    else if (window.innerWidth >= 1360) { setTreeOpen(isAdmin); setNotesOpen(true) }
+    setEditorView(mode)
     setTimeout(() => { if (mode === 'edit') editorRef.current?.focus(); else reviewButton.current?.focus(); editorRef.current?.layout() }, 0)
   }
 
@@ -662,9 +673,9 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     <EditorNavigation chapters={courseChapters.filter(chapter => session?.role === 'admin' || session?.assignedChapters?.includes(chapter.number))} chapter={document.chapterId} slug={document.slug} disabled={isSaving || isUploading || isImporting || isRenaming || isEditingTitle || Boolean(localBackup.pending)} dirty={dirty} saving={isSaving && !publicationInFlight.current} onNavigate={requestNavigation} />
     <div className="editor-workspace-bar">
       <div className="editor-view-modes" role="group" aria-label="Vista del editor">
-      <button type="button" aria-pressed={editorOnly && !previewExpanded} onClick={() => { setMobilePane('edit'); setPreviewExpanded(false); setEditorOnly(true) }} className="editor-view-button"><Pencil className="size-4" aria-hidden="true" />Editar</button>
-      <button type="button" aria-pressed={previewExpanded} onClick={() => { setMobilePane('preview'); setPreviewExpanded(true); setEditorOnly(false) }} className="editor-view-button"><Eye className="size-4" aria-hidden="true" />Lectura</button>
-      <button type="button" aria-pressed={!previewExpanded && !editorOnly} onClick={() => { setPreviewExpanded(false); setMobilePane('preview'); setEditorOnly(false); setTreeOpen(false); setNotesOpen(false) }} className="editor-view-button editor-split-button"><PanelLeftOpen className="size-4" aria-hidden="true" />Vista dividida</button>
+      <button type="button" aria-pressed={editorOnly && !previewExpanded} onClick={() => setEditorView('edit')} className="editor-view-button"><Pencil className="size-4" aria-hidden="true" />Editar</button>
+      <button type="button" aria-pressed={previewExpanded} onClick={() => setEditorView('reading')} className="editor-view-button"><Eye className="size-4" aria-hidden="true" />Lectura</button>
+      <button type="button" aria-pressed={!previewExpanded && !editorOnly} onClick={() => setEditorView('split')} className="editor-view-button editor-split-button"><PanelLeftOpen className="size-4" aria-hidden="true" />Vista dividida</button>
       </div>
       <details className="editor-mobile-view"><summary aria-label="Cambiar vista del documento" title="Cambiar vista">{previewExpanded ? <Eye size={17} /> : editorOnly ? <Pencil size={17} /> : <PanelLeftOpen size={17} />}</summary><div>{(['edit', 'reading', 'split'] as const).map(mode => <button type="button" key={mode} aria-pressed={mode === 'reading' ? previewExpanded : mode === 'edit' ? editorOnly && !previewExpanded : !previewExpanded && !editorOnly} onClick={event => { setEditorView(mode); event.currentTarget.closest('details')?.removeAttribute('open') }}>{mode === 'edit' ? 'Editar' : mode === 'reading' ? 'Lectura' : 'Vista dividida'}</button>)}</div></details>
       {session?.role === 'admin' && (
@@ -720,7 +731,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
               {isImporting ? 'Importando…' : 'Importar del proyecto'}
             </button>
           {isAdmin && <button type="button" className="editor-compact-review" onClick={() => setReviewDocument(prepareEquationReferences(document))} disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)}><FileDiff size={16} aria-hidden="true" />Revisar cambios</button>}
-          <button type="button" disabled={isSaving || isImporting || isEditingTitle} onClick={() => { titleEditCancelled.current = false; setTitleInput(document.title); setIsEditingTitle(true); setPreviewExpanded(false); setEditorOnly(true); setMobilePane('edit') }}><Pencil size={16} aria-hidden="true" />Renombrar subtema</button>
+          <button type="button" disabled={isSaving || isImporting || isEditingTitle} onClick={() => { titleEditCancelled.current = false; setTitleInput(document.title); setIsEditingTitle(true); setEditorView('edit') }}><Pencil size={16} aria-hidden="true" />Renombrar subtema</button>
           <button type="button" onClick={downloadMarkdown} className={workspaceButtonClass()} aria-label="Descargar Markdown"><Download size={16} aria-hidden="true" />Exportar Markdown</button>
             <a
               href={guide.href}
