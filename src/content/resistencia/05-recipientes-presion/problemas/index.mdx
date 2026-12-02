@@ -1,6 +1,108 @@
 # problemas
 
 
+
+<Problem title="Problema Sustitutorio 2017 - II">
+Una roseta de deformación a $60^\circ$ se fija sobre la superficie exterior de un tanque cilíndrico de aire comprimido. Las deformaciones unitarias registradas son $\varepsilon_a = 64 \times 10^{-6}$ y $\varepsilon_b = \varepsilon_c = 220 \times 10^{-6}$. Si el tanque tiene una razón radio-espesor $r/t = 80$, módulo de elasticidad $E = 30 \times 10^6\text{ psi}$ y razón de Poisson $\mu = 0.30$, se pide:
+
+a) Determinar los esfuerzos axial y tangencial en la pared del tanque.  
+b) Dibujar los esfuerzos axial y tangencial obtenidos sobre la pared del tanque.  
+c) Determinar el valor de la presión $p$ de aire comprimido en el tanque.  
+d) Determinar el valor de los esfuerzos en un plano paralelo y perpendicular al eje $X_1$ que forma un ángulo de $30^\circ$ con el eje horizontal, y representar mediante un esquema dicho estado de esfuerzo.  
+e) Dibujar la gráfica del círculo de Mohr para el estado de esfuerzo determinado en la pregunta (d).
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796179324/z2pfptwbu78r9wke1shs.svg" alt="Descripción de la imagen" />
+
+
+<Solution>
+### Datos
+
+* Galgas (roseta delta): $\varepsilon_a = 64 \times 10^{-6}$ ($0^\circ$), $\varepsilon_b = 220 \times 10^{-6}$ ($60^\circ$), $\varepsilon_c = 220 \times 10^{-6}$ ($120^\circ$)
+* Geometría: $r/t = 80 \ge 10$ (pared delgada)
+* Material: $E = 30 \times 10^6\text{ psi}$, $\mu = 0.30$
+
+---
+
+### a) Esfuerzos axial y tangencial en la pared del tanque
+
+De las ecuaciones de transformación para una roseta delta ($0^\circ, 60^\circ, 120^\circ$) con el eje $x$ coincidiendo con la dirección axial (galga $A$) y el eje $y$ con la dirección tangencial:
+
+$$\varepsilon_x = \varepsilon_a = 64 \times 10^{-6}$$
+
+$$\varepsilon_y = \frac{2(\varepsilon_b + \varepsilon_c) - \varepsilon_x}{3} = \frac{2(220 + 220) - 64}{3} \times 10^{-6} = 272 \times 10^{-6}$$
+
+$$\gamma_{xy} = \frac{2}{\sqrt{3}}(\varepsilon_b - \varepsilon_c) = \frac{2}{\sqrt{3}}(220 - 220) \times 10^{-6} = 0$$
+
+Aplicando la ley de Hooke para estado plano de esfuerzos ($\sigma_z = 0$):
+
+$$\sigma_x = \sigma_{\text{axial}} = \frac{E}{1 - \mu^2}(\varepsilon_x + \mu\varepsilon_y) = \frac{30 \times 10^6}{1 - 0.30^2}\big(64 + 0.30(272)\big) \times 10^{-6} = 4800\text{ psi}$$
+
+$$\sigma_y = \sigma_{\text{tang}} = \frac{E}{1 - \mu^2}(\varepsilon_y + \mu\varepsilon_x) = \frac{30 \times 10^6}{1 - 0.30^2}\big(272 + 0.30(64)\big) \times 10^{-6} = 9600\text{ psi}$$
+
+$$\tau_{xy} = G\,\gamma_{xy} = 0\text{ psi}$$
+
+---
+
+### b) Esquema de los esfuerzos axial y tangencial
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796179313/x51hkoqy7satqhnra4wx.svg" alt="Descripción de la imagen"  />
+
+
+---
+
+### c) Presión interna $p$ del aire comprimido
+
+A partir de la relación para el esfuerzo tangencial (circunferencial) en pared delgada:
+
+$$\sigma_y = \frac{p r}{t} \implies p = \frac{\sigma_y}{r/t} = \frac{9600\text{ psi}}{80} = 120\text{ psi}$$
+
+---
+
+### d) Esfuerzos en los planos asociados al eje $X_1$ ($\theta = +30^\circ$)
+
+Para una rotación antihoraria de $\theta = +30^\circ$ ($2\theta = 60^\circ$) desde el eje horizontal $x$:
+
+$$\sigma_{\text{prom}} = \frac{\sigma_x + \sigma_y}{2} = \frac{4800 + 9600}{2} = 7200\text{ psi}$$
+
+$$\frac{\sigma_x - \sigma_y}{2} = \frac{4800 - 9600}{2} = -2400\text{ psi}$$
+
+Evaluando las ecuaciones de transformación:
+
+$$\sigma_{x_1} = \sigma_{\text{prom}} + \frac{\sigma_x - \sigma_y}{2}\cos(60^\circ) = 7200 + (-2400)(0.5) = 6000\text{ psi}$$
+
+$$\sigma_{y_1} = \sigma_{\text{prom}} - \frac{\sigma_x - \sigma_y}{2}\cos(60^\circ) = 7200 - (-2400)(0.5) = 8400\text{ psi}$$
+
+$$\tau_{x_1 y_1} = -\frac{\sigma_x - \sigma_y}{2}\sin(60^\circ) = -(-2400)\left(\frac{\sqrt{3}}{2}\right) = 1200\sqrt{3} \approx +2078.5\text{ psi}$$
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796179336/q2bkosiipiahre1yfzcs.svg" alt="Descripción de la imagen" />
+
+
+---
+
+### e) Círculo de Mohr
+
+* Centro: $C = (7200,\; 0)\text{ psi}$
+* Radio: $R = 2400\text{ psi}$
+* Esfuerzos principales: $\sigma_1 = 9600\text{ psi}$, $\sigma_2 = 4800\text{ psi}$
+* Estado rotado ($2\theta = 60^\circ$ antihorario desde $X$): $X_1(6000,\; +2078.5)$ y $Y_1(8400,\; -2078.5)$
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796179347/n71tgi3mfqlqt6oz6p5m.svg" alt="Descripción de la imagen" />
+
+</Solution>
+</Problem>
+
+
+
+
+
+
+
+
+
 <Problem title="Problema Sustitutorio 2023 - I">
 El tanque de aire comprimido está sometido a una presión interna de $150\text{ psi}$. Si el diámetro interior es de $25\text{ pulg}$ y su espesor de pared es de $3/8\text{ pulg}$, para el análisis de estado plano de esfuerzos en un punto $A$ de la superficie cilíndrica:
 
