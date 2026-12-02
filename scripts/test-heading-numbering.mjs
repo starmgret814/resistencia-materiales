@@ -34,11 +34,13 @@ try {
     ["'./remark-number-headings'", "'./numbering.mjs'"],
     ["'./course-markdown'", "'./markdown.mjs'"],
   ])
+  compile('lib/equation-anchor.ts', 'equation-anchor.mjs')
   compile('components/content-renderer.tsx', 'renderer.mjs', [
+    ["'@/lib/equation-anchor'", "'./equation-anchor.mjs'"],
     ["'@/components/interactive-tools'", "'./tools.mjs'"],
     ["'@/lib/remark-number-headings'", "'./numbering.mjs'"],
     ["'@/lib/course-markdown'", "'./markdown.mjs'"],
-    [/import \{ Image,.*from '@\/components\/mdx-components'/, 'const Table = ({children}) => <div>{children}</div>; const Image = Table, ImageGrid = Table, Definition = Table, Formula = Table, Example = Table, Problem = Table, Solution = Table, Summary = Table, Term = Table;'],
+    [/import \{ Image,.*from '@\/components\/mdx-components'/, 'const Table = ({children}) => <div>{children}</div>; const Image = Table, ImageGrid = Table, Definition = Table, Formula = Table, Example = Table, Problem = Table, Solution = Table, Summary = Table, Term = Table, EqRef = Table, FigRef = Table;'],
   ])
   const { ContentRenderer } = await import(pathToFileURL(path.join(temporary, 'renderer.mjs')).href)
   const { getCourseHeadings } = await import(pathToFileURL(path.join(temporary, 'headings.mjs')).href)

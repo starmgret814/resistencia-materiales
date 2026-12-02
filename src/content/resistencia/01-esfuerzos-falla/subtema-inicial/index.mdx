@@ -8,7 +8,7 @@ Considérese un cuerpo en equilibrio sometido a cargas externas. Para estudiar l
 
 Las fuerzas internas sobre el corte y las cargas externas que actúan sobre la parte aislada deben satisfacer las condiciones de equilibrio:
 
-<Formula number="1.1.1" id="eq-1.1.1">
+<Formula number="true" id="eq-1.1.1">
 
 $$
 \sum \mathbf F=\mathbf 0,
@@ -18,9 +18,9 @@ $$
 
 </Formula>
 
-En la barra de la [figura 1](#fig-1), las cargas axiales tienen igual magnitud $P$ y sentidos opuestos. Al aislar la parte izquierda, las fuerzas internas distribuidas sobre el corte deben equilibrar la carga exterior. La resultante de esas fuerzas es la fuerza normal interna $N$, por lo que:
+En la barra de la <FigRef section="1.1" fig="1" text="figura 1" />, las cargas axiales tienen igual magnitud $P$ y sentidos opuestos. Al aislar la parte izquierda, las fuerzas internas distribuidas sobre el corte deben equilibrar la carga exterior. La resultante de esas fuerzas es la fuerza normal interna $N$, por lo que:
 
-<Formula number="1.1.2" id="eq-1.1.2">
+<Formula number="true" id="eq-1.1.2">
 
 $$
 N-P=0
@@ -36,7 +36,7 @@ La distribución y su resultante son dos representaciones de la misma acción in
 
 El **<Term definition="Intensidad de la fuerza interna transmitida por unidad de área.">esfuerzo</Term>** describe la intensidad de las fuerzas internas distribuidas sobre una superficie, es decir, la fuerza transmitida por unidad de área. Si la fuerza normal interna $N$ se distribuye uniformemente sobre una sección de área $A$, la resultante es:
 
-<Formula number="1.1.3" id="eq-1.1.3">
+<Formula number="true" id="eq-1.1.3">
 
 $$
 N=\sigma A,
@@ -46,7 +46,7 @@ $$
 
 donde $\sigma$ es el <Term definition="Actúa perpendicularmente a la superficie de corte y puede ser de tensión o compresión.">esfuerzo normal</Term>. Por tanto:
 
-<Formula number="1.1.4" id="eq-concepto-esfuerzo-normal" boxed="true">
+<Formula number="true" legacyNumber="1.1.4" id="eq-concepto-esfuerzo-normal" boxed="true">
 
 $$
 \sigma=\frac{N}{A}.
@@ -62,7 +62,7 @@ Para describir esa variación, puede considerarse una pequeña región de área 
 
 El esfuerzo se expresa en unidades de fuerza por unidad de área. En el Sistema Internacional se utiliza el pascal (Pa) y, habitualmente, el megapascal (MPa):
 
-<Formula number="1.1.5" id="eq-1.1.5">
+<Formula number="true" id="eq-1.1.5">
 
 $$
 1\,\mathrm{Pa}=1\,\mathrm{N/m^2},
@@ -74,7 +74,7 @@ $$
 
 En el sistema inglés se utilizan la libra-fuerza por pulgada cuadrada (psi) y el kip por pulgada cuadrada (ksi):
 
-<Formula number="1.1.6" id="eq-1.1.6">
+<Formula number="true" id="eq-1.1.6">
 
 $$
 1\,\mathrm{psi}=1\,\mathrm{lbf/in^2},
@@ -112,7 +112,7 @@ Una cara se considera positiva cuando su normal exterior apunta en el sentido po
 
 El equilibrio de momentos del elemento también relaciona los esfuerzos cortantes que actúan sobre caras perpendiculares. En el plano $xy$, las componentes $\tau_{xy}$ y $\tau_{yx}$ producen momentos de sentidos opuestos. Para un elemento de dimensiones $dx$, $dy$ y espesor $dz$, el equilibrio alrededor del eje $z$ exige:
 
-<Formula number="1.1.7" id="eq-1.1.7">
+<Formula number="true" id="eq-1.1.7">
 
 $$
 \tau_{xy}(dy\,dz)\,dx
@@ -124,7 +124,7 @@ $$
 
 Al simplificar, se obtiene:
 
-<Formula number="1.1.8" id="eq-1.1.8">
+<Formula number="true" id="eq-1.1.8">
 
 $$
 \tau_{xy}=\tau_{yx}.
@@ -134,7 +134,7 @@ $$
 
 Aplicando el mismo razonamiento a las otras orientaciones:
 
-<Formula number="1.1.9" id="eq-1.1.9">
+<Formula number="true" id="eq-1.1.9">
 
 $$
 \tau_{xy}=\tau_{yx},
@@ -155,10 +155,10 @@ En consecuencia, el estado general de esfuerzos en un punto queda descrito por s
 <Summary title="Resumen">
 
 - Un corte imaginario permite representar las acciones internas mediante fuerzas distribuidas sobre la superficie de corte. Su resultante debe equilibrar las cargas externas que actúan sobre la parte aislada.
-- El esfuerzo expresa la fuerza interna transmitida por unidad de área. Si la distribución normal es uniforme, [$\sigma=N/A$](#eq-concepto-esfuerzo-normal); si no lo es, este cociente representa el esfuerzo normal promedio.
+- El esfuerzo expresa la fuerza interna transmitida por unidad de área. Si la distribución normal es uniforme, <EqRef section="1.1" eq="concepto-esfuerzo-normal" text="$\sigma=N/A$" />; si no lo es, este cociente representa el esfuerzo normal promedio.
 - El esfuerzo normal $\sigma$ actúa perpendicularmente a la superficie y puede ser de tensión o compresión. El esfuerzo cortante $\tau$ actúa paralelamente a ella.
 - En $\tau_{ij}$, el primer subíndice identifica el eje perpendicular a la cara y el segundo indica la dirección del esfuerzo.
-- El equilibrio de momentos exige la igualdad de los cortantes complementarios: [$\tau_{xy}=\tau_{yx}$](#eq-1.1.8), $\tau_{xz}=\tau_{zx}$ y $\tau_{yz}=\tau_{zy}$.
+- El equilibrio de momentos exige la igualdad de los cortantes complementarios: <EqRef section="1.1" eq="1.1.8" text="$\tau_{xy}=\tau_{yx}$" />, $\tau_{xz}=\tau_{zx}$ y $\tau_{yz}=\tau_{zy}$.
 - El estado general de esfuerzos en un punto se describe mediante seis componentes independientes: tres normales y tres cortantes.
 
 </Summary>

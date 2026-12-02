@@ -43,6 +43,66 @@ import { imageTableSnippet } from '@/lib/table-snippets';
           <a href="#guia-completa" class="inline-flex items-center gap-1.5 rounded-md py-1 text-xs font-semibold text-[#7f0303] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-[#fca5a5]">Ir a la guía completa <ArrowRight size={15} aria-hidden="true" /></a>
         </div>
         <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Identificadores de ecuación automáticos</summary>
+          <p class="mt-4 text-sm leading-6">El editor asigna un identificador estable al insertar una fórmula y completa los que faltan al guardar. Puedes cambiar el orden de las fórmulas sin que las referencias creadas con el selector cambien de destino. <a href="#guia-formulas" class="underline">Ver cómo insertar fórmulas</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Fórmulas con numeración automática en el editor</summary>
+          <p class="mt-4 text-sm leading-6">El botón Fórmula inserta <code>number="true"</code> y una descripción vacía. El editor actualiza los números antiguos en los borradores abiertos y mantiene sus identificadores. <a href="#guia-formulas" class="underline">Ver cómo numerar o dejar una fórmula sin número</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Numeración de ecuaciones y referencias a figuras</summary>
+          <p class="mt-4 text-sm leading-6">Las ecuaciones numeradas siguen el capítulo, la sección y su orden. FigRef permite ver la imagen y saltar a la figura citada. Al abrir un borrador, el editor también actualiza los enlaces antiguos dentro de notas y otros bloques. <a href="#guia-referencias-ecuaciones" class="underline">Ver los formatos</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Sección de destino en cada referencia</summary>
+          <p class="mt-4 text-sm leading-6">EqRef indica la sección donde está la ecuación. El editor completa ese dato al convertir las referencias anteriores. Si una cita no encuentra la fórmula, conserva su etiqueta y muestra «sin resolver». <a href="#guia-referencias-ecuaciones" class="underline">Ver cómo indicar el destino</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Conversión de referencias en documentos guardados</summary>
+          <p class="mt-4 text-sm leading-6">Al abrir un documento guardado, el editor convierte sus enlaces Markdown a ecuaciones en EqRef. La conversión aparece en el texto para que puedas revisarla. Pulsa «Guardar avance» para conservarla. <a href="#guia-referencias-ecuaciones" class="underline">Ver el formato de las referencias</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · EqRef con texto personalizado</summary>
+          <p class="mt-4 text-sm leading-6">Usa EqRef para citar ecuaciones. Puedes añadir <code>text</code> para elegir la frase del enlace u omitirlo para mostrar la etiqueta de la ecuación. Se actualizaron las referencias antiguas del repositorio. <a href="#guia-referencias-ecuaciones" class="underline">Ver ejemplos para la misma sección y para otras secciones</a>.</p>
+        </details>
+        <details class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Vista previa para enlaces de ecuaciones ya escritos</summary>
+          <p class="mt-4 text-sm leading-6">Los enlaces Markdown a ecuaciones ahora muestran la fórmula al pasar el cursor. Conservan el texto y el destino originales. <a href="#guia-referencias-ecuaciones" class="underline">Ver cuándo usar EqRef</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Barra del editor y vistas previas de ecuaciones</summary>
+          <p class="mt-4 text-sm leading-6">La barra reúne todas las herramientas y las distribuye en otra fila si falta espacio. Las referencias muestran un solo control y abren una vista previa a la vez. <a href="#guia-referencias-ecuaciones" class="underline">Ver los gestos de consulta y navegación</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Referencias más sencillas y ajustes de lectura</summary>
+          <p class="mt-4 text-sm leading-6">Nuevo: escribe una referencia con el número o título de la sección, sin rutas internas. Ajustes: el selector se abre con un icono de libro y usa los menús de la plataforma; la fórmula de la vista previa tiene mayor tamaño. Corrección: el resaltado del destino dura cuatro segundos en todos los capítulos y desaparece antes al pulsar fuera o Escape. <a href="#guia-referencias-ecuaciones" class="underline">Ver sintaxis corta y uso del selector</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Nuevo: elegir ecuaciones desde el editor</summary>
+          <p class="mt-4 text-sm leading-6">Pulsa «Referenciar ecuación», elige capítulo y sección, reconoce la fórmula y pulsa «Insertar referencia». El editor completa el enlace y obtiene el número original: no necesitas conocer rutas, identificadores ni acceder al repositorio. <a href="#guia-referencias-ecuaciones" class="underline">Ver cómo insertar una referencia</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Nuevo: referencias cruzadas de ecuaciones</summary>
+          <p class="mt-4 text-sm leading-6">Usa EqRef para citar una ecuación de otra sección o capítulo. Su número y vista previa con KaTeX se obtienen del contenido publicado. <a href="#guia-referencias-ecuaciones" class="underline">Ver sintaxis y requisitos</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-12-01">1 de diciembre de 2026</time> · Navegación y respuestas más compactas</summary>
+          <p class="mt-4 text-sm leading-6">Refinamiento de uso: pulsa la ruta del tema (número y título con flecha) para cambiar de capítulo o subtema. Las vistas y acciones ocupan una sola barra; en pantallas estrechas las vistas se eligen con un icono. «Renombrar subtema» pasa a Más acciones. En Observaciones, «Responder» abre el campo dentro del hilo y los tres puntos de una respuesta permiten eliminarla con confirmación. Se prioriza el nombre de perfil disponible. <a href="#guia-observaciones" class="underline">Consultar y responder observaciones</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-30">30 de noviembre de 2026</time> · Respuestas y borrado con confirmación visible</summary>
+          <p class="mt-4 text-sm leading-6">Ajuste de permisos: en Notas puedes consultar las observaciones recibidas y responder; la creación de observaciones y sus cambios de estado corresponden a la revisión administrativa. Corrección: al pulsar la papelera de una respuesta propia, la confirmación aparece centrada en pantalla y muestra allí cualquier error de borrado. <a href="#guia-observaciones" class="underline">Responder y eliminar respuestas</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-30">30 de noviembre de 2026</time> · Escritura sin paneles invasivos y eliminación de mensajes propios</summary>
+          <p class="mt-4 text-sm leading-6">Mejora de uso: el editor abre sin árbol lateral, con Vista dividida en escritorio y Notas cerradas. El selector superior <strong>Capítulos y temas</strong> permite navegar, y Notas se abre cuando lo necesitas sin estrechar la escritura. Corrección: el foco se indica en el borde del campo. Funciones nuevas: puedes eliminar tus observaciones o respuestas, previa confirmación, y los nombres institucionales se presentan como <strong>Nombre Apellido L.</strong>. <a href="#guia-observaciones" class="underline">Uso y eliminación de observaciones</a>.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
+          <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-30">30 de noviembre de 2026</time> · Paneles y observaciones privadas del editor</summary>
+          <p class="mt-4 text-sm leading-6">Funciones nuevas: árbol de capítulos y subtemas, paneles contraíbles y observaciones privadas generales o asociadas a la lectura. Puedes responder, resolver, reabrir y filtrar notas de los capítulos a los que tienes acceso. Las preferencias de paneles se recuerdan en este navegador; Vista dividida los contrae. <a href="#guia-observaciones" class="underline">Cómo comentar y revisar</a>. La entrega está preparada localmente; su disponibilidad requiere publicar la aplicación y sus reglas privadas.</p>
+        </details>
+        <details open class="mt-5 border-t border-[#ead5d4] pt-4 dark:border-[#382022]">
           <summary class="cursor-pointer text-sm font-semibold text-[#7f0303] dark:text-[#fca5a5]"><time datetime="2026-11-30">30 de noviembre de 2026</time> · Corrección de fórmulas en leyendas y títulos</summary>
           <p class="mt-4 text-sm leading-6">Las expresiones entre dólares en las leyendas de imágenes, las etiquetas de ecuaciones y los títulos de bloques, tablas y herramientas se muestran mediante KaTeX. Se conserva la sintaxis de los documentos, la numeración y el texto alternativo. <a href="#guia-imagenes" class="underline">Ver leyendas con fórmulas</a> y <a href="#guia-formulas" class="underline">etiquetas de ecuaciones</a>.</p>
         </details>
@@ -276,10 +336,24 @@ import { imageTableSnippet } from '@/lib/table-snippets';
             <li><strong>Revisar el aspecto:</strong> Lectura usa los mismos estilos, fuente, interlineado y márgenes predeterminados que la página pública: contenedor máximo de 940 px y texto de 18 px. El código también se edita a 18 px. En pantallas estrechas, el contenido se adapta; la vista dividida tiene menos espacio que una página completa. Las imágenes relativas se resuelven dentro del mismo subtema.</li>
             <li><strong>Presentación académica:</strong> los párrafos y las listas se justifican automáticamente, con la última línea alineada al inicio. Los pies de figura y las descripciones de ecuaciones quedan centrados y siguen el tamaño de lectura del contenido: 18 px de forma predeterminada. No necesitas añadir espacios ni estilos al texto. Los títulos, las ecuaciones, las tablas y los controles conservan su alineación propia.</li>
             <li><strong>Usar el teclado:</strong> el selector de capítulo permite elegir con las flechas y Enter. En la lista de temas, recorre los botones con Tab y abre uno con Enter. Escape cierra el menú y devuelve el foco al acceso del tema actual.</li>
-            <li><strong>Guardar y enviar:</strong> Guardar Avance permanece visible junto a las vistas, incluso en Lectura. También tienes acceso directo a Solicitar Revisión. En Más acciones, identificado por tres puntos, están Importar del proyecto, Exportar Markdown y Guía de uso.</li>
+            <li><strong>Guardar y enviar:</strong> Guardar Avance permanece visible junto a las vistas, incluso en Lectura. También tienes acceso directo a Solicitar Revisión. En Más acciones, identificado por tres puntos, están Renombrar subtema, Importar del proyecto, Exportar Markdown y Guía de uso.</li>
             <li><strong>Proteger los cambios:</strong> al cambiar de documento con cambios pendientes, puedes seguir editando, salir sin guardar en la nube o Guardar y continuar. Si el guardado falla, permaneces en el documento. Guardar el borrador no publica ni envía a revisión. El respaldo local no sustituye el guardado.</li>
           </ol>
           <p class="mt-4 text-xs leading-6 text-[#765e5e] dark:text-[#cbb0ae]">Los antiguos valores predeterminados guardados de 840 px y 20 px se actualizan a 940 px y 18 px. Los demás ajustes personales se conservan y pueden hacer que tu página pública se vea diferente de la vista previa, que muestra los valores predeterminados. El editor conserva el tema claro.</p>
+        </section>
+
+        <section id="guia-observaciones" class="scroll-mt-24 rounded-xl border border-[#ead5d4] bg-white p-6 dark:border-[#382022] dark:bg-[#1a0f10]">
+          <h2 class="font-sans text-2xl font-bold">Observaciones privadas del subtema</h2>
+          <p class="mt-4 text-sm leading-7">Tu espacio de escritura abre sin árbol lateral: en escritorio verás Vista dividida y, en pantallas estrechas, Editar. Pulsa la ruta superior del tema (número y título con flecha) para buscar o cambiar de contenido. <strong>Observaciones</strong> empieza cerrado y se abre sobre la vista previa cuando lo necesitas, sin estrechar el área de escritura. Cierra con su botón o Escape; el foco vuelve a Observaciones.</p>
+          <ol class="mt-4 list-decimal space-y-3 pl-5 text-sm leading-7">
+            <li>Pulsa la <strong>ruta del tema</strong> para abrir Capítulos y temas y cambiar de contenido. Si hay texto sin guardar, puedes guardarlo antes de salir. La barra superior mantiene el acceso a Contenido, tu guía, el sitio público y tu cuenta.</li>
+            <li>Abre <strong>Observaciones</strong> para consultar las observaciones recibidas. El panel muestra autor, fecha, estado y referencia al contenido cuando existe.</li>
+            <li>Pulsa una referencia para localizarla en Lectura. Si ya no coincide con el contenido, aparece un aviso y se conserva el fragmento original.</li>
+            <li>Pulsa <strong>Responder</strong>, escribe cómo atendiste la indicación y pulsa <strong>Enviar respuesta</strong>. El hilo permite consultar las respuestas y el historial. Usa los filtros Todas, Pendientes y Resueltas, y Actualizar para consultar cambios.</li>
+            <li>Tu participación en este panel consiste en consultar y responder. Crear observaciones y decidir cuándo quedan resueltas corresponde a la revisión administrativa. Responder no envía a revisión ni publica; conserva el uso de <strong>Guardar Avance</strong> y <strong>Solicitar Revisión</strong> cuando corresponda.</li>
+          </ol>
+          <p class="mt-4 text-sm leading-7">Puedes eliminar tus propias respuestas desde sus tres puntos, con <strong>Eliminar respuesta</strong>. Se abre una ventana centrada para confirmar o cancelar, incluso si hay un historial largo. Eliminar la respuesta conserva el resto de la conversación y registra la eliminación. Si falla, el error aparece en esa misma ventana para reintentar. No se puede deshacer. Se muestra el nombre de perfil cuando está disponible. Si no lo está, los correos institucionales con el formato correspondiente se presentan como <strong>Nombre Apellido L.</strong>; el correo sigue identificando la cuenta.</p>
+          <p class="mt-4 text-sm leading-7">En móvil, Notas se muestra sobre el documento; al localizar una referencia se cierra. Se cargan 100 notas por página y se pueden cargar más; los contadores son parciales mientras quedan páginas. Las notas y respuestas admiten 5000 caracteres y cada conversación 200 eventos. Comprueba el guardado antes de salir: el respaldo local del documento no incluye notas pendientes.</p>
         </section>
 
         <section id="guia-respaldo" aria-labelledby="guia-respaldo-titulo" class="scroll-mt-24 rounded-xl border border-[#ead5d4] bg-white p-6 shadow-sm sm:p-8 dark:border-[#382022] dark:bg-[#1a0f10]">
@@ -438,8 +512,8 @@ Fuerza interna perpendicular al plano de corte por unidad de área.
               <p class="mb-3 text-xs leading-6 text-[#6e5051] dark:text-[#c4aba9]">Las fracciones con <code>\frac</code> y <code>\dfrac</code> se centran automáticamente. No añadas espacios ni cambies el contenido para compensar una desalineación visual; comunícala para revisar los estilos.</p>
               <p class="mb-3 text-xs leading-6 text-[#6e5051] dark:text-[#c4aba9]">El texto de <code>label</code> se muestra centrado debajo de la ecuación, con la fuente académica y el tamaño de lectura del contenido. Escribe solo su descripción; el formato se aplica automáticamente.</p>
               <p class="font-bold text-[#7f0303] dark:text-[#fca5a5] font-mono text-xs">&lt;Formula label="..."&gt;</p>
-              <p class="mt-1 text-xs text-[#6e5051] dark:text-[#c4aba9]">Ecuación centrada; usa <code>number</code> para numerarla, <code>boxed="true"</code> para destacar un resultado y <code>bold="true"</code> para escribirla en negrita. Puedes combinar estas opciones.</p>
-              <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs font-mono text-[#8B0000] dark:text-[#fca5a5] overflow-x-auto"><code>&lt;Formula number="8.3.1"&gt;
+              <p class="mt-1 text-xs text-[#6e5051] dark:text-[#c4aba9]">Usa <code>number="true"</code> para numerar automáticamente según el capítulo, la sección y el orden. Con <code>number="false"</code> o sin el atributo, la fórmula queda sin número y no avanza el contador. Puedes dejar <code>label=""</code> y combinarlo con <code>boxed="true"</code> y <code>bold="true"</code>. El botón Fórmula añade el identificador por ti. Si escribes el bloque a mano, «Guardar Avance» completa el identificador de la fórmula numerada.</p>
+              <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs font-mono text-[#8B0000] dark:text-[#fca5a5] overflow-x-auto"><code>&lt;Formula number="true" label=""&gt;
 $$
 N(x) = \int_{A(x)} \sigma\,dA
 $$
@@ -457,8 +531,45 @@ $$</code></pre>
             <div id="guia-referencias" class="scroll-mt-24 rounded-lg border border-[#ebd0cf] dark:border-[#3a1f22] p-4 bg-[#fcf8f7] dark:bg-[#1e1012]">
               <p class="font-bold text-[#7f0303] dark:text-[#fca5a5] text-xs">Referencias y términos con explicación</p>
               <p class="mt-2 text-xs leading-6">La propiedad <code>label</code> admite texto con fórmulas en línea: <code>label="Relación entre $N$ y $A$"</code>. También puedes usar <code>$...$</code> en <code>title</code> de Definition, Note, Example, Problem, Summary, Table y Tool; las preguntas de Quiz y las explicaciones de Term conservan su soporte matemático.</p>
+              <div id="guia-referencias-ecuaciones" class="scroll-mt-24 my-4">
+                <h4 class="font-semibold">Referencias a ecuaciones con EqRef</h4>
+                <p class="mt-2 text-xs leading-6">El curso calcula el número visible de cada fórmula con <code>number="true"</code>. En la sección 4.2, la primera numerada se muestra como «4.2.1». Usa el selector para insertar una cita con el identificador que asignó el editor. Al convertir un borrador se conservan los identificadores y las referencias antiguas. Pulsa «Guardar Avance» para guardar la conversión. Para mostrar solo el número entre paréntesis en una cita, añade <code>format="number"</code>.</p>
+                <p class="mt-2 text-xs leading-6">Indica siempre la sección de destino en <code>section</code> y la ecuación en <code>eq</code>. Puedes añadir <code>text</code> para mostrar una frase propia, incluso con matemáticas entre <code>$...$</code>. Sin <code>text</code> se muestra la etiqueta de la ecuación, por ejemplo «ecuación (4.1.9)».</p>
+                <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs overflow-x-auto"><code>&lt;EqRef section="4.1" eq="4.1.9" /&gt;
+&lt;EqRef section="4.1" eq="4.1.9" text="la expresión del esfuerzo normal" /&gt;
+&lt;EqRef section="1.3" eq="factor-seguridad" text="factor de seguridad" /&gt;</code></pre>
+                <p class="mt-2 text-xs leading-6">Si la sección de destino es la actual, EqRef lee la fórmula del texto abierto, incluso mientras la editas. Al abrir un documento guardado o recuperar una copia local, el editor convierte los enlaces antiguos y completa la sección en los EqRef que la omitían. Revisa el resultado y pulsa «Guardar avance» para conservarlo. Si aparece «sin resolver», comprueba en qué sección está la fórmula y cuál es su identificador. Usa enlaces Markdown para figuras, encabezados y páginas.</p>
+                <ol class="mt-2 text-xs leading-6 list-decimal pl-5">
+                  <li>Coloca el cursor donde quieras citar la ecuación y pulsa el <strong>icono de libro «Referenciar ecuación»</strong> en la barra del editor. Su nombre aparece al pasar el cursor. También está en Insertar componente → Referencia a ecuación.</li>
+                  <li>Elige el <strong>capítulo</strong> y la <strong>sección</strong> por sus nombres. Selecciona la fórmula que aparece en la lista; puedes reconocerla por su número, su expresión matemática y su descripción.</li>
+                  <li>Pulsa <strong>Insertar referencia</strong>. El editor escribe el enlace correcto en el cursor. Puedes deshacerlo con Deshacer.</li>
+                </ol>
+                <p class="mt-2 text-xs leading-6">No copies la dirección del navegador: la dirección privada del editor no es la del tema público. El selector resuelve esa dirección automáticamente. Solo muestra ecuaciones del contenido publicado; si un tema todavía no está publicado o no tiene ecuaciones disponibles, lo indica. Cancelar o pulsar Escape cierra el selector sin cambiar el texto.</p>
+                <p class="mt-2 text-xs leading-6 font-semibold">Sintaxis manual opcional</p>
+                <p class="mt-2 text-xs leading-6">Para citar desde otra sección, escribe su número o título en <code>section</code>. En <code>eq</code> usa el identificador sin el prefijo <code>eq-</code> o el número de una ecuación que se pueda identificar de forma inequívoca.</p>
+                <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs overflow-x-auto"><code>Según la &lt;EqRef section="1.1" eq="1.1.2" /&gt;, continuamos.
+
+Según la &lt;EqRef section="Concepto de esfuerzo" eq="1.1.2" /&gt;, continuamos.</code></pre>
+                <p class="mt-2 text-xs leading-6">Ambos ejemplos buscan la ecuación con id <code>eq-1.1.2</code> en «1.1 Concepto de esfuerzo». La ruta interna se resuelve automáticamente. Si el título se repite en varias secciones, usa el número de sección. Si reorganizas las secciones, revisa las referencias escritas por su número; si cambias un título usado en una referencia, actualízalo también. Los enlaces anteriores con <code>href</code> siguen siendo compatibles.</p>
+                <p class="mt-2 text-xs leading-6">La ecuación original se define una sola vez con Formula. Para usar un identificador descriptivo:</p>
+                <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs overflow-x-auto"><code>&lt;Formula id="eq-esfuerzo-axial" number="true" label=""&gt;
+$$
+\sigma = \frac{N}{A}
+$$
+&lt;/Formula&gt;
+
+Según la &lt;EqRef section="4.5" eq="esfuerzo-axial" /&gt;, podemos continuar.</code></pre>
+                <p class="mt-2 text-xs leading-6">Ejemplo ilustrativo: Formula está en la sección 4.5. La referencia muestra automáticamente «ecuación (4.5.1)» y obtiene la fórmula del original. No copies la fórmula en EqRef. El valor de <code>eq</code> identifica la ecuación: si cambias su número visible y conservas el id, las referencias siguen encontrándola.</p>
+                <p class="mt-2 text-xs leading-6">En escritorio, pasa el cursor o enfoca el enlace con Tab para ver la fórmula. Haz clic o pulsa Enter para ir al original. En pantallas táctiles, toca el texto subrayado para abrir la vista previa y elige «Ir a la ecuación» para navegar. Escape o pulsar fuera cierra la vista previa. Las fórmulas anchas se deslizan dentro del popover. El destino debe estar publicado y tener un id único; el número se toma de Formula (no se renumeran las ecuaciones existentes). La vista previa del editor también consulta la versión publicada del destino, nunca borradores. Si no está disponible, se muestra un aviso. Al volver a abrir el contenido, la consulta puede reutilizar durante un minuto la respuesta anterior; recarga la página para consultar una nueva publicación inmediatamente.</p>
+              </div>
+              <div id="guia-referencias-figuras" class="scroll-mt-24 my-4">
+                <h4 class="font-semibold">Referencias a figuras con FigRef</h4>
+                <p class="mt-2 text-xs leading-6">Si una imagen tiene <code>number="3"</code>, puedes citarla con <code>fig="3"</code>. Si tiene un <code>id</code> propio, usa ese identificador. Indica la sección de la figura y añade <code>text</code> si quieres otra etiqueta. Pasa el cursor o usa Tab para ver la imagen. Haz clic para ir al original. En móvil, toca la cita y elige «Ir a la figura». El editor convierte los enlaces Markdown anteriores cuando abre el borrador. Usa «Guardar Avance» para conservar la conversión.</p>
+                <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs overflow-x-auto"><code>&lt;FigRef section="4.2" fig="3" /&gt;
+&lt;FigRef section="4.2" fig="3" text="planos principales" /&gt;</code></pre>
+              </div>
               <p class="mt-2 text-xs leading-6">Las ecuaciones numeradas tienen destinos como <code>#eq-8.3.2</code>. Las figuras aceptan <code>number</code> y crean destinos como <code>#fig-8.3.3</code>. También puedes asignar un <code>id</code> propio a Formula o Image. Usa números e identificadores únicos en cada página.</p>
-              <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs overflow-x-auto"><code>Consulta la [ecuación (8.3.2)](#eq-8.3.2).
+              <pre is:raw class="mt-2 p-3 rounded bg-white dark:bg-[#281315] border border-[#ead0ce] dark:border-[#3b1e21] text-xs overflow-x-auto"><code>Consulta la &lt;EqRef section="8.3" eq="8.3.2" /&gt;.
 Como muestra la [Figura 8.3.3](#fig-8.3.3), la carga es axial.
 
 &lt;Image src="barra.png" alt="Barra a tracción" number="8.3.3" caption="Carga axial" /&gt;

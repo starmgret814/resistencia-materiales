@@ -1,145 +1,173 @@
-# Transformación de Esfuerzos
 
-La Transformación de esfuerzos es es una técnica analítica que permite determinar los esfuerzos normales y cortantes que actúan sobre un elemento dentro de un cuerpo cuando este se analiza en cualquier orientación o plano inclinado.
+# Estado plano y ecuaciones de transformación de esfuerzos
 
-### Importancia
+## Estado de esfuerzos en un punto
 
-- **Identificar Esfuerzos Principales:** Nos permiite calcular esfuerzos normales maximo y mínimo ($\sigma_{min}, \sigma_{máx}$) , ademas del esfuerzo cortante máximo $\tau_{máx}$ que son las solicitaciones críticas del material.
+Un cuerpo cargado transmite fuerzas internas. Si se le corta con un plano que pasa por un punto $P$, el material de un lado ejerce sobre el otro una fuerza distribuida. Esa fuerza depende de la orientación del plano: **el mismo punto soporta esfuerzos distintos según el plano que se considere**. Por eso el esfuerzo en un punto no es un solo número. Este capítulo enseña a calcular el esfuerzo sobre cualquier plano a partir de los esfuerzos sobre dos planos perpendiculares conocidos.
 
-- **Criterios de Diseño:** Es indispensable para aplicar teorías de falla estructural como Tresca (esfuerzo cortante máximo) o Von Mises (energía de distorsión), fundamentales para determinar el factor de seguridad en ejes, vigas, tanques a presión y estructuras mecánicas.
+### El elemento diferencial y las componentes de esfuerzo
 
+Sea $\Delta A$ un área pequeña del plano de corte alrededor de $P$. La fuerza interna sobre ella se descompone en $\Delta F_n$, perpendicular al plano, y $\Delta F_t$, contenida en el plano.
 
+<Definition title="Esfuerzo normal y esfuerzo cortante">
+El esfuerzo normal $\sigma$ es la fuerza interna por unidad de área, perpendicular al plano de corte. El esfuerzo cortante $\tau$ es la fuerza interna por unidad de área, contenida en el plano de corte. Se expresan en MPa, donde $1\ \text{MPa} = 1\ \text{N/mm}^2$.
+</Definition>
 
-## Fundamento Teórico
-
-Calcular la distribución de esfuerzos implica obtener los esfuerzos en cada elementro diferencial del cuerpo. Estos se definen por el tensor de esfuerzos de Cauchy.
-
-<ImageGrid columns={2}>
-  <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792702283/qpjxgy3piuwa98uczwno.svg" 
-  width="150" height="150"
-   alt="Esfuerzo en un objeto deformado bajo cargas" 
-   caption="Figura 1" /> 
-
-  <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792696541/mpmb8lpccivb7crfxhev.svg" alt="Descripción de la imagen" caption="Figura 2" />
-</ImageGrid>
-
-
-<Formula label="Tensor de esfuerzos de Cauchy">
+<Formula number="true" id="eq-4.1.1">
 $$
-\boldsymbol{\sigma} = \begin{bmatrix} \sigma_{11} & \sigma_{12} & \sigma_{13} \\ \sigma_{21} & \sigma_{22} & \sigma_{23} \\ \sigma_{31} & \sigma_{32} & \sigma_{33} \end{bmatrix}
-\equiv
-\begin{bmatrix} \sigma_x & \tau_{xy} & \tau_{xz} \\ \tau_{yx} & \sigma_y & \tau_{yz} \\ \tau_{zx} & \tau_{zy} & \sigma_z \end{bmatrix}
+\sigma = \lim_{\Delta A \to 0} \frac{\Delta F_n}{\Delta A}
 $$
 </Formula>
 
-
-En dos dimensiones, el tensor de esfuerzos en un punto P del material esta definido unicamente por los esfuerzos normales ($\sigma_x,\sigma_y$) y el esfuerzo cortante ($\tau_{xy}$).
-
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792697319/l7xjvkupnurtaou5ec30.svg" alt="Descripción de la imagen" caption="Figura" 
-width={10}/>
-
-Del equilibro de Momentos se obtiene que $\tau_{xy}$=$\tau_{yx}$, por lo que el tensor de esfueroz se reescribe como:
-
-<Formula label="Tensor de esfuerzos de Cauchy en 2D">
-$$\boldsymbol{\sigma} = \begin{bmatrix} \sigma_x & \tau_{xy} & 0 \\ \tau_{yx} & \sigma_y & 0 \\ 0 & 0 & 0 \end{bmatrix}$$
+<Formula number="true" id="eq-4.1.2">
+$$
+\tau = \lim_{\Delta A \to 0} \frac{\Delta F_t}{\Delta A}
+$$
 </Formula>
 
-Para determinar los esfuerzos en cualquier plano inclinado que atraviesa un elemento material, se realiza un corte imaginario a un ángulo $\theta$ respecto al eje vertical. Esto genera un elemento en forma de cuña.
+Para describir el estado completo del punto se aísla un <Term definition="Cuadrado (o cubo, en 3D) de lados infinitesimales que rodea al punto y cuyas caras son planos de corte paralelos a los ejes elegidos.">elemento diferencial</Term> con sus caras paralelas a los ejes $x$ e $y$. Sobre cada cara actúan un esfuerzo normal y uno cortante, como muestra la <FigRef section="4.1" fig="1" />.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792697419/jxo3imhmznzhqsn7f6pp.svg" alt="Descripción de la imagen" caption="Figura3" />
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796080529/geaztv4xmngcnthorpmf.svg" alt="Elemento diferencial con esfuerzos normales σx, σy y cortantes τxy, τyx en sentido positivo" number="1" caption="Elemento diferencial en estado plano de esfuerzos, con todas las componentes en sentido positivo." />
 
+Cada componente lleva dos subíndices. El primero indica la normal de la cara donde actúa y el segundo, la dirección de la componente. Así, $\tau_{xy}$ actúa sobre la cara de normal $x$ y apunta en la dirección $y$.
 
-Si el área del plano inclinado (cara normal al nuevo eje $x'$) es $\Delta A$, por geometría geométrica simple, las áreas de las caras vertical y horizontal originales son $\Delta A \cos\theta$ y $\Delta A \sin\theta$, respectivamente.
+<Note title="Convención de signos">
+- Un esfuerzo normal es positivo si es de **tracción**, es decir, si sale de la cara.
+- Un esfuerzo cortante es positivo si, sobre una cara cuya normal exterior apunta en el sentido positivo de un eje, apunta en el sentido positivo del otro eje. Sobre la cara opuesta es positivo si apunta en sentido negativo.
+- El ángulo $\theta$ es positivo en sentido antihorario, medido desde el eje $x$.
+</Note>
 
-Para mantener el equilibrio estático de esta cuña, la suma de fuerzas en las nuevas direcciones $x'$ (normal) e $y'$ (tangencial) debe ser igual a cero. Multiplicando los esfuerzos por sus respectivas áreas para convertirlos en fuerzas, obtenemos:
+### Simetría del esfuerzo cortante
 
+Los esfuerzos cortantes sobre caras perpendiculares no son independientes. Se demuestra con el equilibrio de momentos del elemento de la <FigRef section="4.1" fig="1" />, de lados $dx$ y $dy$ y espesor $dz$.
 
-$\sum F_{x'} = \sigma_{x'} \Delta A - (\sigma_x \Delta A \cos\theta)\cos\theta - (\sigma_y \Delta A \sin\theta)\sin\theta - (\tau_{xy} \Delta A \cos\theta)\sin\theta - (\tau_{xy} \Delta A \sin\theta)\cos\theta = 0$
+1. **Fuerzas.** Cada fuerza es el esfuerzo por el área de su cara. Sobre las caras de normal $\pm x$ (área $dy\,dz$) actúan fuerzas cortantes $\tau_{xy}\,dy\,dz$. Sobre las caras de normal $\pm y$ (área $dx\,dz$) actúan fuerzas cortantes $\tau_{yx}\,dx\,dz$.
+2. **Esfuerzos normales.** Las fuerzas normales de caras opuestas están sobre la misma recta. No producen momento respecto al centro del elemento.
+3. **Pares.** Las dos fuerzas de las caras $\pm x$ forman un par antihorario de brazo $dx$. Las dos de las caras $\pm y$ forman un par horario de brazo $dy$.
 
-Dividiendo entre $\Delta A$ y reordenando, obtenemos el esfuerzo normal en el plano inclinado:
+Con $\sum M = 0$ respecto al centro:
 
-$$\sigma_{x'} = \sigma_x \cos^2\theta + \sigma_y \sin^2\theta + 2\tau_{xy} \sin\theta \cos\theta$$
-
-Sumatoria de fuerzas en la dirección $y'$:
-
-$$\sum F_{y'} = \tau_{x'y'} \Delta A + (\sigma_x \Delta A \cos\theta)\sin\theta - (\sigma_y \Delta A \sin\theta)\cos\theta - (\tau_{xy} \Delta A \cos\theta)\cos\theta + (\tau_{xy} \Delta A \sin\theta)\sin\theta = 0$$
-
-$$\tau_{x'y'} = -(\sigma_x - \sigma_y) \sin\theta \cos\theta + \tau_{xy} (\cos^2\theta - \sin^2\theta)$$
-
-Para simplificar estas expresiones y facilitar su uso, aplicamos las identidades trigonométricas del ángulo doble ($\cos^2\theta = \frac{1 + \cos 2\theta}{2}$, $\sin^2\theta = \frac{1 - \cos 2\theta}{2}$ y $2\sin\theta\cos\theta = \sin 2\theta$). 
-
-El resultado son las **Ecuaciones Generales de Transformación**:
-<Formula>
-   $$\sigma_{x'} = \frac{\sigma_x + \sigma_y}{2} + \frac{\sigma_x - \sigma_y}{2} \cos 2\theta + \tau_{xy} \sin 2\theta$$
+<Formula number="true" id="eq-4.1.3">
+$$
+(\tau_{xy}\,dy\,dz)\,dx - (\tau_{yx}\,dx\,dz)\,dy = 0
+$$
 </Formula>
 
-<Formula>
-   $$\tau_{x'y'} = -\frac{\sigma_x - \sigma_y}{2} \sin 2\theta + \tau_{xy} \cos 2\theta$$
-</Formula>
-(Nota: El esfuerzo normal perpendicular a este plano, $\sigma_{y'}$, se obtiene evaluando la primera ecuación con $\theta + 90^\circ$).
+Al simplificar $dx\,dy\,dz$ resulta:
 
-
-## Esfuerzos Principales y Esfuerzo Cortante Máximo
-
-
-### 1. Esfuerzos Principales ($\sigma_1, \sigma_2$)
-
-Para maximizar o minimizar $\sigma_{x'}$, derivamos su ecuación respecto a $\theta$ e igualamos a cero:
-
-$$\frac{d\sigma_{x'}}{d\theta} = -(\sigma_x - \sigma_y) \sin 2\theta + 2\tau_{xy} \cos 2\theta = 0$$
-
-Despejando, obtenemos el ángulo de los planos principales ($\theta_p$):
-
-$$\tan 2\theta_p = \frac{2\tau_{xy}}{\sigma_x - \sigma_y}$$
-
-Si sustituimos $\sin 2\theta_p$ y $\cos 2\theta_p$ de vuelta en la ecuación de $\sigma_{x'}$, obtenemos los esfuerzos principales (máximo y mínimo). En estos planos principales, el esfuerzo cortante siempre es cero.
-
-<Formula label="Ecuacion para hallar los efuerzos principales">
-$$\sigma_{1,2} = \frac{\sigma_x + \sigma_y}{2} \pm \sqrt{\left(\frac{\sigma_x - \sigma_y}{2}\right)^2 + \tau_{xy}^2}$$
+<Formula number="true" id="eq-4.1.4">
+$$
+\tau_{xy} = \tau_{yx}
+$$
 </Formula>
 
-### 2. Esfuerzo Cortante Máximo ($\tau_{máx}$)
-2. 
-De forma análoga, derivando la ecuación de $\tau_{x'y'}$ e igualando a cero, encontramos los planos de cortante máximo ($\theta_s$):
+Por tanto, los cortantes sobre caras perpendiculares son iguales y, en el elemento, ambos apuntan hacia la misma arista o ambos se alejan de ella. En estado plano quedan solo tres componentes independientes.
 
-$$\tan 2\theta_s = -\frac{\sigma_x - \sigma_y}{2\tau_{xy}}$$
+### Estado plano de esfuerzos
 
-La magnitud del esfuerzo cortante máximo en el plano se define por:
+<Definition title="Estado plano de esfuerzos">
+Un punto está en estado plano de esfuerzos si $\sigma_z = \tau_{xz} = \tau_{yz} = 0$. El estado queda definido por $\sigma_x$, $\sigma_y$ y $\tau_{xy}$.
+</Definition>
 
+Es el caso de una placa delgada cargada en su plano y de cualquier punto de una superficie libre, donde el esfuerzo normal a la superficie es nulo. Todo el capítulo trabaja con este estado.
 
-<Formula label="Ecuacion para hallar el cortante máximo">
-$$\tau_{máx} = \sqrt{\left(\frac{\sigma_x - \sigma_y}{2}\right)^2 + \tau_{xy}^2}$$
+<Quiz question="¿Cuántas componentes independientes definen un estado plano de esfuerzos?">
+Tres: $\sigma_x$, $\sigma_y$ y $\tau_{xy}$, porque $\tau_{yx} = \tau_{xy}$ por la <EqRef section="4.1" eq="4.1.4" />.
+</Quiz>
+
+## Ecuaciones de transformación del esfuerzo plano
+
+Se conocen $\sigma_x$, $\sigma_y$ y $\tau_{xy}$ en un elemento alineado con los ejes $x$, $y$. Se quieren los esfuerzos en un elemento girado un ángulo $\theta$ antihorario, con ejes $x'$, $y'$. El eje $x'$ es la normal del plano de interés.
+
+### Deducción por equilibrio de un elemento en cuña
+
+Se corta el elemento con un plano inclinado de normal exterior $x'$. Queda una cuña con tres caras (<FigRef section="4.1" fig="2" />):
+
+- **Cara inclinada**, de área $\Delta A$. Sobre ella actúan $\sigma_{x'}$ y $\tau_{x'y'}$, las incógnitas.
+- **Cara izquierda**, de normal $-x$. Su área es $\Delta A\cos\theta$, la proyección de $\Delta A$. Actúan $\sigma_x$ hacia $-x$ y $\tau_{xy}$ hacia $-y$.
+- **Cara inferior**, de normal $-y$. Su área es $\Delta A\sin\theta$. Actúan $\sigma_y$ hacia $-y$ y $\tau_{yx}=\tau_{xy}$ hacia $-x$, por la <EqRef section="4.1" eq="4.1.4" />.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796080997/ig0zvgoiqi1fxjh7spo1.svg" alt="Cuña con cara inclinada de normal x' y caras de normal -x y -y" number="2" caption="Cuña de equilibrio. La cara inclinada, de área ΔA, tiene normal x′ a un ángulo θ del eje x." />
+
+Los vectores unitarios de los ejes girados son $x' = (\cos\theta,\ \sin\theta)$ e $y' = (-\sin\theta,\ \cos\theta)$. Se proyecta cada fuerza (esfuerzo por área) sobre ellos.
+
+**Equilibrio en la dirección $x'$** ($\sum F_{x'}=0$):
+
+<Formula number="true" id="eq-4.1.5">
+$$
+\sigma_{x'}\Delta A - \sigma_x(\Delta A\cos\theta)\cos\theta - \tau_{xy}(\Delta A\cos\theta)\sin\theta - \sigma_y(\Delta A\sin\theta)\sin\theta - \tau_{xy}(\Delta A\sin\theta)\cos\theta = 0
+$$
 </Formula>
 
-## Circulo de Mohr de Esfuerzos
+**Equilibrio en la dirección $y'$** ($\sum F_{y'}=0$):
 
-El ingeniero alemán Christian Otto Mohr demostró que las ecuaciones de transformación pueden representarse gráficamente como un círculo. Esta es la herramienta más poderosa para visualizar estados de esfuerzo.
+<Formula number="true" id="eq-4.1.6">
+$$
+\tau_{x'y'}\Delta A + \sigma_x(\Delta A\cos\theta)\sin\theta - \tau_{xy}(\Delta A\cos\theta)\cos\theta - \sigma_y(\Delta A\sin\theta)\cos\theta + \tau_{xy}(\Delta A\sin\theta)\sin\theta = 0
+$$
+</Formula>
 
-Partimos de las ecuaciones de transformación y reordenamos agrupando los términos independientes del ángulo:
+Se divide entre $\Delta A$ y se despejan las incógnitas:
 
-$$\sigma_{x'} - \left(\frac{\sigma_x + \sigma_y}{2}\right) = \frac{\sigma_x - \sigma_y}{2} \cos 2\theta + \tau_{xy} \sin 2\theta$$
+<Formula number="true" id="eq-4.1.7">
+$$
+\sigma_{x'} = \sigma_x\cos^2\theta + \sigma_y\sin^2\theta + 2\tau_{xy}\sin\theta\cos\theta
+$$
+</Formula>
 
-$$\tau_{x'y'} = -\frac{\sigma_x - \sigma_y}{2} \sin 2\theta + \tau_{xy} \cos 2\theta$$
+<Formula number="true" id="eq-4.1.8">
+$$
+\tau_{x'y'} = -(\sigma_x - \sigma_y)\sin\theta\cos\theta + \tau_{xy}\left(\cos^2\theta - \sin^2\theta\right)
+$$
+</Formula>
 
-Elevando al cuadrado ambas ecuaciones y sumándolas, los términos cruzados se cancelan dando como resultado:
+La cuña se dibujó para $0^\circ < \theta < 90^\circ$, pero las expresiones valen para cualquier $\theta$. Con $\theta = 0$ se recupera $\sigma_{x'} = \sigma_x$ y $\tau_{x'y'} = \tau_{xy}$.
 
-$$\left[ \sigma_{x'} - \left(\frac{\sigma_x + \sigma_y}{2}\right) \right]^2 + \tau_{x'y'}^2 = \left(\frac{\sigma_x - \sigma_y}{2}\right)^2 + \tau_{xy}^2$$
+### Forma con ángulo doble
 
-Esta expresión tiene la forma algebraica exacta de la ecuación de una circunferencia en el plano cartesiano $(\sigma - h)^2 + (\tau - k)^2 = R^2$, donde las variables son el esfuerzo normal ($\sigma_{x'}$) en las abscisas y el cortante ($\tau_{x'y'}$) en las ordenadas.
+Se usan las identidades $\cos^2\theta = \tfrac{1}{2}(1+\cos 2\theta)$, $\sin^2\theta = \tfrac{1}{2}(1-\cos 2\theta)$ y $2\sin\theta\cos\theta = \sin 2\theta$ en las ecuaciones <EqRef section="4.1" eq="4.1.7" format="number" /> y <EqRef section="4.1" eq="4.1.8" format="number" />:
 
+<Formula number="true" id="eq-4.1.9">
+$$
+\sigma_{x'} = \frac{\sigma_x + \sigma_y}{2} + \frac{\sigma_x - \sigma_y}{2}\cos 2\theta + \tau_{xy}\sin 2\theta
+$$
+</Formula>
 
-### Propiedades del circulo de Mohr
+<Formula number="true" id="eq-4.1.10">
+$$
+\tau_{x'y'} = -\frac{\sigma_x - \sigma_y}{2}\sin 2\theta + \tau_{xy}\cos 2\theta
+$$
+</Formula>
 
-- Centro del círculo ($C$): Se ubica en el eje normal horizontal en el punto del esfuerzo promedio.
+El esfuerzo normal sobre el plano perpendicular, de normal $y'$, se obtiene evaluando la <EqRef section="4.1" eq="4.1.9" /> en $\theta + 90^\circ$. Como $\cos(2\theta + 180^\circ) = -\cos 2\theta$ y $\sin(2\theta + 180^\circ) = -\sin 2\theta$:
 
-$$C = \left( \sigma_{prom}, 0 \right) \quad $$donde$$ \quad \sigma_{prom} = \frac{\sigma_x + \sigma_y}{2}$$
+<Formula number="true" id="eq-4.1.11">
+$$
+\sigma_{y'} = \frac{\sigma_x + \sigma_y}{2} - \frac{\sigma_x - \sigma_y}{2}\cos 2\theta - \tau_{xy}\sin 2\theta
+$$
+</Formula>
 
-- Radio ($R$): Corresponde exactamente al esfuerzo cortante máximo en el plano.
+### Invariante de esfuerzos normales
 
-$$R = \sqrt{\left(\frac{\sigma_x - \sigma_y}{2}\right)^2 + \tau_{xy}^2} = \tau_{máx}$$
+Al sumar las ecuaciones <EqRef section="4.1" eq="4.1.9" format="number" /> y <EqRef section="4.1" eq="4.1.11" format="number" />, los términos con $\theta$ se cancelan:
 
+<Formula number="true" id="eq-4.1.12">
+$$
+\sigma_{x'} + \sigma_{y'} = \sigma_x + \sigma_y
+$$
+</Formula>
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1792696571/knzbdeoclkrpiegwhx6y.webp" alt="-" caption="Figura" />
+<Note title="Uso práctico">
+La suma de los esfuerzos normales sobre dos planos perpendiculares no depende de $\theta$. Sirve para comprobar un cálculo: si $\sigma_{x'}$ y $\sigma_{y'}$ no suman $\sigma_x + \sigma_y$, hay un error.
+</Note>
 
+<Quiz question="Si $\sigma_x = 80\ \text{MPa}$ y $\sigma_y = -20\ \text{MPa}$, ¿cuánto vale $\sigma_{x'} + \sigma_{y'}$ para cualquier $\theta$?">
+$60\ \text{MPa}$, porque $\sigma_{x'} + \sigma_{y'} = \sigma_x + \sigma_y = 80 + (-20)$, según la <EqRef section="4.1" eq="4.1.12" />.
+</Quiz>
 
-
+<Summary title="Resumen">
+- El esfuerzo en un punto depende del plano. Se describe con un elemento diferencial y, en estado plano, con $\sigma_x$, $\sigma_y$ y $\tau_{xy}$.
+- El equilibrio de momentos da $\tau_{xy} = \tau_{yx}$.
+- El equilibrio de una cuña da las ecuaciones de transformación <EqRef section="4.1" eq="4.1.9" format="number" /> y <EqRef section="4.1" eq="4.1.10" format="number" />, con $\theta$ antihorario desde $x$.
+- La suma $\sigma_x + \sigma_y$ es invariante.
+</Summary>

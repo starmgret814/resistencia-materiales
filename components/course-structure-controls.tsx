@@ -3,6 +3,7 @@ import { Archive, ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, X } from 'lucide-
 import type { Chapter } from '@/lib/course-data'
 import { COURSE_TITLE_MAX_LENGTH, courseTitleError, type CourseStructureAction } from '@/lib/course-structure'
 import { workspaceButtonClass, workspaceInputClass } from '@/lib/workspace-controls'
+import WorkspaceSecondaryActions from '@/components/workspace-secondary-actions'
 
 type Apply = (action: CourseStructureAction) => Promise<boolean>
 const button = workspaceButtonClass()
@@ -73,9 +74,11 @@ export function ChapterActions({ chapter, first, last, busy, onApply }: { chapte
   const [error, setError] = useState('')
   return <div role="group" aria-label={`Acciones del capítulo ${chapter.number}`} className="flex flex-wrap items-center gap-1 pb-2 pl-5 sm:pb-0 sm:pl-0">
     <TitleDialog iconOnly title={`Renombrar capítulo ${chapter.number}`} initial={chapter.title} label="Título del capítulo" busy={busy} onSave={title => onApply({ type: 'rename-chapter', chapter: chapter.number, title })} trigger={<Pencil className="size-4" aria-hidden="true" />} />
+    <WorkspaceSecondaryActions label={`Más acciones del capítulo ${chapter.number}`}>
     <button type="button" className={iconButton} disabled={busy || first} onClick={() => void onApply({ type: 'move-chapter', chapter: chapter.number, direction: 'up' })} title={`Subir capítulo ${chapter.number}`} aria-label={`Subir capítulo ${chapter.number}`}><ArrowUp className="size-4" aria-hidden="true" /></button>
     <button type="button" className={iconButton} disabled={busy || last} onClick={() => void onApply({ type: 'move-chapter', chapter: chapter.number, direction: 'down' })} title={`Bajar capítulo ${chapter.number}`} aria-label={`Bajar capítulo ${chapter.number}`}><ArrowDown className="size-4" aria-hidden="true" /></button>
     {chapter.archived ? <button type="button" className={button} disabled={busy} title={`Restaurar capítulo ${chapter.number}`} onClick={() => void onApply({ type: 'restore-chapter', chapter: chapter.number })}><RotateCcw className="size-4" aria-hidden="true" />Restaurar</button> : <button type="button" className={iconButton} disabled={busy} onClick={() => { setError(''); dialog.current?.showModal() }} title={`Archivar capítulo ${chapter.number}`} aria-label={`Archivar capítulo ${chapter.number}`}><Archive className="size-4" aria-hidden="true" /></button>}
+    </WorkspaceSecondaryActions>
     <dialog ref={dialog} aria-labelledby={id} className="m-auto w-[calc(100%_-_2rem)] max-w-md rounded-xl border border-[#e3caca] bg-white p-6 text-[#4d3838] shadow-xl backdrop:bg-[#3b2022]/40" onCancel={event => { if (busy) event.preventDefault() }}>
       <h2 id={id} className="font-sans text-xl font-semibold">Archivar capítulo</h2><p className="mt-3 text-sm leading-7">«{chapter.title}» dejará de aparecer en la página pública. Sus secciones, borradores y publicaciones se conservan. Puedes recuperarlo en «Ver archivados».</p>
       {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}

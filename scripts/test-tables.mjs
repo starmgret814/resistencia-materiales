@@ -11,12 +11,14 @@ const temporary = fs.mkdtempSync(path.join(root, '.table-tests-'))
 function compile(file, name, replacements = []) {
   let source = fs.readFileSync(path.join(root, file), 'utf8')
   source = source.replaceAll("'@/components/inline-markdown'", "'./inline-markdown.mjs'")
+  source = source.replaceAll("'@/lib/equation-anchor'", "'./equation-anchor.mjs'")
   for (const [from, to] of replacements) source = source.replace(from, to)
   fs.writeFileSync(path.join(temporary, name), ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText)
 }
 try {
+  compile('lib/equation-anchor.ts', 'equation-anchor.mjs')
   compile('components/inline-markdown.tsx', 'inline-markdown.mjs')
   compile('lib/utils.ts', 'utils.mjs')
   compile('lib/content-context.tsx', 'context.mjs')

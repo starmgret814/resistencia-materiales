@@ -9,6 +9,7 @@ export interface WorkspaceSession {
   uid: string
   role: 'admin' | 'editor'
   assignedChapters: string[]
+  displayName?: string
 }
 
 export class SessionError extends Error {
@@ -50,7 +51,8 @@ export async function verifyWorkspaceSession(idToken: string): Promise<Workspace
   const assignedChapters = (user.fields?.assignedChapters?.arrayValue?.values || [])
     .map((value: { stringValue?: string }) => value.stringValue)
     .filter((value: unknown): value is string => typeof value === 'string')
-  return { email: payload.email, uid: payload.sub, role, assignedChapters }
+  const profileName = user.fields?.displayName?.stringValue || user.fields?.name?.stringValue || payload.name
+  return { email: payload.email, uid: payload.sub, role, assignedChapters, ...(typeof profileName === 'string' && profileName.trim() ? { displayName: profileName.trim().slice(0, 120) } : {}) }
 }
 
 export function setWorkspaceSession(cookies: AstroCookies, session: WorkspaceSession, idToken: string) {

@@ -39,10 +39,50 @@ try {
     await setDoc(doc(db, 'users', 'admin@example.invalid'), { role: 'admin', assignedChapters: [] });
     await setDoc(doc(db, 'users', 'editor@example.invalid'), { role: 'editor', assignedChapters: ['01'] });
     await setDoc(doc(db, 'users', 'victim@example.invalid'), { role: 'editor', assignedChapters: [] });
+    await setDoc(doc(db, 'users', 'reviewer@example.invalid'), { role: 'editor', assignedChapters: ['01'] });
     await setDoc(doc(db, 'course', 'chapters'), { list: structure });
     await setDoc(doc(db, 'drafts', '01_topic'), draft);
   });
   await assertFails(getDoc(doc(anonymous, 'users', 'admin@example.invalid')));
+  const observationPath = ['contentReviews', '01', 'sections', 'topic', 'observations', 'note'];
+  const observation = { text: 'Review the equation', anchor: { kind: 'equation', quote: 'F = 0', targetId: '' }, author: 'admin@example.invalid', createdAt: new Date().toISOString(), status: 'pending', events: [] };
+  await assertFails(setDoc(doc(editor, ...observationPath), { ...observation, author: 'editor@example.invalid' }));
+  await assertSucceeds(setDoc(doc(admin, ...observationPath), observation));
+  await assertFails(setDoc(doc(admin, ...observationPath.slice(0, -1), 'forged-admin'), { ...observation, author: 'editor@example.invalid' }));
+  await assertSucceeds(getDoc(doc(admin, ...observationPath)));
+  await assertSucceeds(getDocs(collection(editor, 'contentReviews', '01', 'sections', 'topic', 'observations')));
+  await assertFails(getDoc(doc(anonymous, ...observationPath)));
+  await assertFails(getDocs(collection(anonymous, 'contentReviews', '01', 'sections', 'topic', 'observations')));
+  await assertFails(getDoc(doc(account('victim@example.invalid'), ...observationPath)));
+  await assertFails(setDoc(doc(editor, 'contentReviews', '02', 'sections', 'topic', 'observations', 'note'), observation));
+  await assertFails(setDoc(doc(editor, ...observationPath.slice(0, -1), 'forged'), { ...observation, author: 'admin@example.invalid' }));
+  const replyEvent = { id: 'reply', kind: 'reply', text: 'Checked', author: 'editor@example.invalid', at: new Date().toISOString() };
+  await assertSucceeds(updateDoc(doc(editor, ...observationPath), { events: [replyEvent] }));
+  await assertFails(updateDoc(doc(editor, ...observationPath), { text: 'Rewrite original' }));
+  await assertFails(updateDoc(doc(editor, ...observationPath), { events: [] }));
+  await assertFails(updateDoc(doc(editor, ...observationPath), { status: 'resolved' }));
+  await assertFails(updateDoc(doc(editor, ...observationPath), { events: [replyEvent, { ...replyEvent, id: 'forged', author: 'admin@example.invalid' }] }));
+  const resolveEvent = { id: 'resolve', kind: 'resolve', text: '', author: 'admin@example.invalid', at: new Date().toISOString() };
+  await assertFails(updateDoc(doc(editor, ...observationPath), { status: 'resolved', events: [replyEvent, { ...resolveEvent, author: 'editor@example.invalid' }] }));
+  await assertSucceeds(updateDoc(doc(admin, ...observationPath), { status: 'resolved', events: [replyEvent, resolveEvent] }));
+  await assertFails(updateDoc(doc(editor, ...observationPath), { status: 'pending', events: [replyEvent, resolveEvent, { ...replyEvent, id: 'reopen', kind: 'reopen', text: '' }] }));
+  const reviewer = account('reviewer@example.invalid');
+  const reopenEvent = { ...resolveEvent, id: 'reopen', kind: 'reopen' };
+  await assertSucceeds(updateDoc(doc(admin, ...observationPath), { status: 'pending', events: [replyEvent, resolveEvent, reopenEvent] }));
+  const deletionEvent = { id: 'delete', kind: 'delete-reply', text: '', author: 'editor@example.invalid', at: new Date().toISOString(), targetId: replyEvent.id, targetIndex: 0 };
+  await assertFails(updateDoc(doc(reviewer, ...observationPath), { events: [resolveEvent, reopenEvent, { ...deletionEvent, author: 'reviewer@example.invalid' }] }));
+  await assertSucceeds(updateDoc(doc(editor, ...observationPath), { events: [resolveEvent, reopenEvent, deletionEvent] }));
+  await assertFails(updateDoc(doc(editor, ...observationPath), { events: [reopenEvent, deletionEvent, { ...deletionEvent, id: 'erase-audit', targetId: resolveEvent.id }] }));
+  await assertFails(deleteDoc(doc(reviewer, ...observationPath)));
+  const ownDeletionPath = [...observationPath.slice(0, -1), 'own-deletion'];
+  await environment.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(), ...ownDeletionPath), { ...observation, author: 'editor@example.invalid' }));
+  await assertSucceeds(deleteDoc(doc(editor, ...ownDeletionPath)));
+  const adminDeletionPath = [...observationPath.slice(0, -1), 'admin-deletion'];
+  await environment.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(), ...adminDeletionPath), { ...observation, author: 'editor@example.invalid' }));
+  await assertSucceeds(updateDoc(doc(editor, ...adminDeletionPath), { events: [replyEvent] }));
+  await assertSucceeds(updateDoc(doc(admin, ...adminDeletionPath), { events: [{ ...deletionEvent, author: 'admin@example.invalid' }] }));
+  await assertSucceeds(deleteDoc(doc(admin, ...adminDeletionPath)));
+  console.log('PASS: private observations, author/admin deletion, reply text removal and protected remaining history.');
   await assertFails(deleteDoc(doc(anonymous, 'users', 'victim@example.invalid')));
   await assertFails(deleteDoc(doc(editor, 'users', 'victim@example.invalid')));
   await assertFails(updateDoc(doc(editor, 'users', 'editor@example.invalid'), { role: 'admin' }));
@@ -122,11 +162,13 @@ try {
 
   // Keep the exact same authenticated client after revoking permissions.
   await assertSucceeds(updateDoc(doc(admin, 'users', 'editor@example.invalid'), { assignedChapters: [] }));
+  await assertFails(getDoc(doc(editor, ...observationPath)));
   await assertFails(updateDoc(doc(editor, 'drafts', '01_topic'), { contentMarkdown: '# Unauthorized' }));
   await assertSucceeds(updateDoc(doc(admin, 'users', 'admin@example.invalid'), { role: 'editor', assignedChapters: [] }));
   await assertFails(deleteDoc(doc(admin, 'users', 'victim@example.invalid')));
   await assertFails(updateDoc(doc(admin, 'users', 'admin@example.invalid'), { role: 'admin' }));
   await assertFails(getDoc(doc(admin, 'platformAnalytics', 'test-cache')));
+  await assertFails(getDoc(doc(admin, ...observationPath)));
   await environment.withSecurityRulesDisabled((context) => deleteDoc(doc(context.firestore(), 'users', 'editor@example.invalid')));
   await assertSucceeds(getDoc(doc(editor, 'users', 'editor@example.invalid'))); // deletion listener
   await assertSucceeds(getDoc(doc(editor, 'course', 'chapters'))); // public catalog remains readable

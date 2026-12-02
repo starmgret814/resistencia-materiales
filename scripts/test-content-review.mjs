@@ -221,6 +221,7 @@ function uiHarness(initialBaseline) {
     '@/lib/content-review-client': { loadContentReview: async () => { loads++; if (loadFailure) throw loadFailure; return nextBaseline } },
     '@/lib/markdown-editor-theme': {}, '@/lib/workspace-controls': load('lib/workspace-controls.ts'),
     '@/components/workspace-switch': { default: WorkspaceSwitch },
+    '@/components/workspace-secondary-actions': { default: 'secondary-actions' },
     '@/lib/content-review-editor': diffSettings, '@/lib/content-context': { ContentProvider: 'content-provider' },
     '@/components/review-source-pane': { default: 'independent-pane' },
     '@/components/preview-error-boundary': { default: 'boundary' },
@@ -246,10 +247,11 @@ let tree = ui.render()
 assert.equal(ui.counts().publications, 0, 'Opening the review never publishes')
 assert.equal(tree.type, 'section', 'Review is a normal workspace view, not a dialog overlay')
 assert.equal(find(tree, node => node.props?.['aria-modal']), undefined)
-assert.equal(button(tree, 'Leer propuesta').props['aria-pressed'], true, 'Review starts with a full-width reading view of the proposed page.')
-assert.equal(find(tree, node => node.props?.title === 'Publicado · antes'), undefined)
+assert.equal(button(tree, 'Leer propuesta'), undefined, 'The redundant proposal-only view is removed.')
+assert.equal(button(tree, 'Comparar páginas').props['aria-pressed'], true)
+assert(find(tree, node => node.props?.title === 'Publicado · antes'))
 assert(find(tree, node => node.props?.title === 'Propuesta · después'))
-button(tree, 'Vista de la página').props.onClick(); tree = ui.render()
+button(tree, 'Comparar páginas').props.onClick(); tree = ui.render()
 assert(find(tree, node => node.props?.title === 'Publicado · antes' && node.props.document === baseline.published), 'The published/proposed comparison remains available.')
 button(tree, 'Cambios resaltados').props.onClick(); tree = ui.render()
 const diff = find(tree, node => node.type === 'diff-editor')
@@ -279,7 +281,7 @@ independentAfter.props.onScroll({ line: 40, left: 18 })
 synchronize().props.onChange({ target: { checked: true } }); tree = ui.render()
 assert.equal(find(tree, node => node.type === 'independent-pane'), undefined)
 assert(mountedDiff.restorations.some(item => item.side === 'modified' && item.line === 40), 'Resynchronizing follows the last independently scrolled pane')
-button(tree, 'Vista de la página').props.onClick(); tree = ui.render()
+button(tree, 'Comparar páginas').props.onClick(); tree = ui.render()
 assert(find(tree, node => node.props?.title === 'Publicado · antes' && node.props.document === baseline.published))
 assert(find(tree, node => node.props?.title === 'Propuesta · después'))
 ui.failPublish(new Error(review.REVIEW_CONFLICT_MESSAGE))
@@ -294,7 +296,7 @@ assert.equal(button(tree, 'Aprobar y publicar').props.disabled, false)
 ui.failPublish(null)
 button(tree, 'Aprobar y publicar').props.onClick(); await settle(); tree = ui.render()
 assert.equal(ui.counts().publications, 2)
-button(tree, 'Volver al editor').props.onClick()
+button(tree, 'Editar contenido').props.onClick()
 assert.equal(ui.counts().closes, 1)
 const empty = uiHarness(newSection); empty.render(); await settle(); tree = empty.render()
 button(tree, 'Cambios resaltados').props.onClick(); tree = empty.render()
@@ -331,6 +333,10 @@ const { default: ContentEditor } = load('components/content-editor.tsx', {
   '@/lib/content-context': { ContentProvider: 'content-provider' },
   '@/components/course-preview-frame': { default: 'preview-frame' },
   '@/components/editor-navigation': { default: 'editor-navigation' },
+  '@/components/editor-course-tree': { default: 'editor-course-tree' },
+  '@/components/workspace-panel-resizer': { default: 'panel-resizer' },
+  '@/components/preview-observation-tools': { default: 'preview-observation-tools' },
+  '@/components/review-observations': { default: 'review-observations' },
   '@/lib/firebase': { db: {} }, 'firebase/firestore': { doc: () => '01_normal', getDoc: async () => ({ exists: () => true, data: () => structuredClone(record) }) },
   '@/lib/workspace-api': { workspaceFetch: async () => { backups++; return new Response('{}') } },
   '@/lib/workspace-controls': load('lib/workspace-controls.ts'),
@@ -344,6 +350,7 @@ const { default: ContentEditor } = load('components/content-editor.tsx', {
   '@/lib/course-data': { chapters: catalog }, '@/lib/course-structure-store': { loadCourseCatalog: async () => catalog },
   '@/lib/course-titles': load('lib/course-titles.ts'),
   '@/lib/chapter-one-revision': { matchesPreviousChapterOneRevision: async () => false },
+  '@/lib/migrate-equation-links': { createEquationId: () => 'eq-f-test', migrateEquationLinks: markdown => ({ markdown, count: 0 }) },
   '@/lib/use-local-draft': { useLocalDraft: () => ({ pending: null, failed: false, savedAt: null, acknowledge() { acknowledgements++ } }) },
   '@/lib/local-draft': { localDraftKey: () => 'isolated-review' },
   '@/components/local-draft-notice': { LocalDraftStatus: 'local-status', LocalDraftNotice: 'local-notice' },

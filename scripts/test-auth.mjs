@@ -11,6 +11,7 @@ let role = 'admin';
 let assigned = ['01'];
 let dbStatus = 200;
 let databaseReads = 0;
+let profileName;
 function loadModule(file, dependencies) {
   const source = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
     .replaceAll('import.meta.env.PROD', 'false');
@@ -21,6 +22,7 @@ function loadModule(file, dependencies) {
     fetch: async () => {
       databaseReads++;
       return Response.json({ fields: {
+        ...(profileName ? { displayName: { stringValue: profileName } } : {}),
         role: { stringValue: role },
         assignedChapters: { arrayValue: { values: assigned.map((stringValue) => ({ stringValue })) } },
       } }, { status: dbStatus });
@@ -40,12 +42,17 @@ const subchapters = loadModule('src/pages/api/subchapters.ts', {
   '@/lib/chapters.json': [],
   'fs/promises': {}, path: {},
 });
-const makeToken = (verified = true, expiration = '1h') => new jose.SignJWT({ email: 'test@example.invalid', email_verified: verified })
+const makeToken = (verified = true, expiration = '1h', name) => new jose.SignJWT({ email: 'test@example.invalid', email_verified: verified, ...(name ? { name } : {}) })
   .setProtectedHeader({ alg: 'RS256' }).setSubject('test-user')
   .setIssuer('https://securetoken.google.com/resistencia-materiales')
   .setAudience('resistencia-materiales').setIssuedAt().setExpirationTime(expiration).sign(privateKey);
 const token = await makeToken();
 assert.equal((await session.verifyWorkspaceSession(token)).role, 'admin');
+const namedToken = await makeToken(true, '1h', 'Nombre de Google');
+assert.equal((await session.verifyWorkspaceSession(namedToken)).displayName, 'Nombre de Google');
+profileName = 'Nombre de perfil';
+assert.equal((await session.verifyWorkspaceSession(namedToken)).displayName, 'Nombre de perfil', 'A stored profile name takes priority without changing authorization.');
+profileName = undefined;
 role = 'editor';
 assert.equal((await session.verifyWorkspaceSession(token)).role, 'editor', 'An existing token must use the current role.');
 assert(session.canEditChapter(await session.verifyWorkspaceSession(token), '01'));

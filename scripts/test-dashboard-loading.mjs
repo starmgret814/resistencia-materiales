@@ -40,6 +40,7 @@ function load(react) {
       '@/lib/course-structure-store': { changeCourseStructure: async () => { writes++; throw new Error('Unexpected mutation') } },
       '@/lib/course-structure': { shortSectionSlug: section => section.slug?.split('/').pop() || section.id },
       '@/components/course-structure-controls': { CourseStructureControls: () => null, ChapterActions: () => null },
+      '@/components/workspace-secondary-actions': { default: ({ children }) => React.createElement('div', null, children) },
       'firebase/firestore': {
         doc: () => ({}), collection: () => ({}), query: value => value,
         getDoc: () => { reads++; return never }, getDocs: () => { reads++; return never },

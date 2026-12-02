@@ -4,17 +4,19 @@ import type { ReactNode, CSSProperties, FC } from 'react'
 import { Children, isValidElement, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react'
-import { MathText } from '@/components/inline-markdown'
+import { InlineMarkdown, MathText } from '@/components/inline-markdown'
 import { cn } from '@/lib/utils'
 import { useContentSlug } from '@/lib/content-context'
 import { useModalFocus } from '@/lib/use-modal-focus'
+import { equationAnchor, equationTarget, figureAnchor, findCourseEquation, type CourseEquation, type CourseFigure } from '@/lib/equation-anchor'
 
 export function Definition({ children, title = 'Definición' }: { children: ReactNode; title?: string }) {
   return <aside className="my-7 rounded-r-lg border border-y-0 border-r-0 border-l-4 border-l-[#7f0303] dark:border-l-[#f87171] bg-[#f8eaea] dark:bg-[#281517] px-5 py-4"><p className="academic-label mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#765e5e] dark:text-[#fca5a5]"><MathText>{title}</MathText></p><div className="academic-body text-[#4d3838] dark:text-[#ead4d2]">{children}</div></aside>
 }
 
-export function Formula({ children, label, number, id, boxed = false, bold = false }: { children: ReactNode; label?: string; number?: string; id?: string; boxed?: boolean; bold?: boolean }) {
-  const anchor = id || (number ? `eq-${number}` : undefined)
+export function Formula({ children, label, number: suppliedNumber, id, boxed = false, bold = false }: { children: ReactNode; label?: string; number?: string | boolean; id?: string; boxed?: boolean; bold?: boolean }) {
+  const number = typeof suppliedNumber === 'string' && !/^(?:true|false|auto)$/i.test(suppliedNumber.trim()) ? suppliedNumber : undefined
+  const anchor = equationAnchor(id, number)
   return <figure id={anchor} className="formula-block my-5 px-4 py-0">
     <div className={cn('formula-row', number && 'formula-row-numbered')}>
       {number && <span aria-hidden="true" />}
@@ -25,41 +27,175 @@ export function Formula({ children, label, number, id, boxed = false, bold = fal
   </figure>
 }
 
-export function Term({ children, definition }: { children: ReactNode; definition: ReactNode }) {
+// Share one request per destination section; expired results can refresh on later visits.
+type PublishedEquations = { equations: CourseEquation[]; figures: CourseFigure[]; slug: string }
+const equationRequests = new Map<string, { expires: number; request: Promise<PublishedEquations> }>()
+function publishedEquations(slug: string): Promise<PublishedEquations> {
+  const cached = equationRequests.get(slug)
+  if (cached && cached.expires > Date.now()) return cached.request
+  const request = fetch(`/api/course-equations?section=${encodeURIComponent(slug)}`).then(async (response): Promise<PublishedEquations> => {
+    if (!response.ok) throw new Error('Ecuación no disponible')
+    const data = await response.json()
+    return { equations: data.equations as CourseEquation[], figures: data.figures || [], slug: data.slug || slug }
+  }).catch(error => { equationRequests.delete(slug); throw error })
+  equationRequests.set(slug, { expires: Date.now() + 60_000, request })
+  return request
+}
+
+export function EqRef({ href = '', section = '', eq = '', text = '', format = '', localEquation, children }: {
+  href?: string; section?: string; eq?: string; text?: string; format?: string; localEquation?: CourseEquation; children?: ReactNode
+}) {
+  const target = equationTarget(href)
+  const source = section || target?.slug || ''
+  const key = JSON.stringify([href, section, eq])
+  const valid = Boolean(section && eq || target || localEquation)
+  const [result, setResult] = useState<{ key: string; href?: string; equation?: CourseEquation }>()
+  useEffect(() => {
+    if (!source || localEquation || !valid) return
+    let active = true
+    void publishedEquations(source).then(({ equations, slug }) => {
+      const equation = section
+        ? findCourseEquation(new Map(equations.map(item => [item.id, item])), eq)
+        : equations.find(item => item.id === target?.id)
+      if (active) setResult({ key, equation, href: equation ? `/curso/${slug}#${encodeURIComponent(equation.id)}` : href || undefined })
+    }).catch(() => { if (active) setResult({ key, href: href || undefined }) })
+    return () => { active = false }
+  }, [key, Boolean(localEquation)])
+  const current = result?.key === key ? result : undefined
+  const equation = localEquation || current?.equation
+  const reference = eq || target?.id.replace(/^eq-/, '')
+  const unresolvedLabel = reference ? `ecuación (${reference})` : 'Referencia de ecuación inválida'
+  if (!valid || (current && !equation)) {
+    const message = !valid && !href && !section && eq
+      ? 'Busca una fórmula con este número o identificador en esta sección. Si está en otra, añade el atributo section.'
+      : current ? 'Revisa la sección, el identificador y si la fórmula se ha publicado.' : 'Revisa la sintaxis de EqRef.'
+    const label = children ?? (text ? <InlineMarkdown>{text}</InlineMarkdown> : unresolvedLabel)
+    return <span className="course-reference-error" title={message}>
+      {target ? <a className="course-reference" href={href}>{label}</a> : label}
+      {' '}<small>(sin resolver)</small>
+    </span>
+  }
+  const title = equation ? (equation.number ? `${format === 'number' ? '' : 'ecuación '}(${equation.number})` : equation.label || 'ecuación') : reference ? unresolvedLabel : 'ecuación (…)'
+  const preview = equation ? <><strong>{equation.number ? `Ecuación (${equation.number})` : 'Ecuación'}</strong><InlineMarkdown>{`$$\n${equation.latex}\n$$`}</InlineMarkdown>{equation.label && <MathText>{equation.label}</MathText>}</> : current ? 'No se pudo obtener la ecuación publicada. Revisa la sección y el identificador.' : 'Cargando ecuación…'
+  const numericText = reference && (text === `(${reference})` || text === `ecuación (${reference})`)
+  const label = equation?.number && numericText ? text.replace(`(${reference})`, `(${equation.number})`) : text
+  const visibleLabel = label ? <InlineMarkdown>{label}</InlineMarkdown> : <MathText>{title}</MathText>
+  return <Term href={current?.href || (target || localEquation ? href : undefined)} definition={preview} wrapReference={children != null || Boolean(text)}>{children ?? visibleLabel}</Term>
+}
+
+function courseImageSource(src: string, slug?: string | null) {
+  return slug && !src.startsWith('/') && !src.startsWith('http')
+    ? `/api/imagen/${slug}/${src.replace(/^\.\//, '')}`
+    : src
+}
+
+export function FigRef({ section = '', fig = '', href = '', text = '', localFigure }: {
+  section?: string; fig?: string; href?: string; text?: string; localFigure?: CourseFigure
+}) {
+  const contextSlug = useContentSlug()
+  const target = equationTarget(href)
+  const source = section || target?.slug
+  const key = JSON.stringify([section, fig, href])
+  const [result, setResult] = useState<{ key: string; figure?: CourseFigure; slug?: string }>()
+  useEffect(() => {
+    if (!source || localFigure || (!fig && !target)) return
+    let active = true
+    void publishedEquations(source).then(({ figures, slug }) => {
+      const id = target?.id || fig
+      const figure = figures.find(item => item.id === id) || figures.find(item => item.id === `fig-${id}`)
+      if (active) setResult({ key, figure, slug })
+    }).catch(() => { if (active) setResult({ key }) })
+    return () => { active = false }
+  }, [key, Boolean(localFigure)])
+  const current = result?.key === key ? result : undefined
+  const figure = localFigure || current?.figure
+  const label = text ? <InlineMarkdown>{text}</InlineMarkdown> : `Figura ${figure?.number || fig || target?.id.replace(/^fig-/, '') || ''}`
+  const destination = localFigure ? `#${encodeURIComponent(localFigure.id)}`
+    : figure && current?.slug ? `/curso/${current.slug}#${encodeURIComponent(figure.id)}` : target ? href : ''
+  if (!figure && (!source || current)) return <span className="course-reference-error">{label} <small>(sin resolver)</small></span>
+  const preview = figure ? <>
+    <img className="course-reference-image" src={courseImageSource(figure.src, localFigure ? contextSlug : current?.slug)} alt={figure.alt} />
+    {figure.caption && <MathText>{figure.caption}</MathText>}
+  </> : 'Cargando figura…'
+  return <Term href={destination || undefined} definition={preview} wrapReference={Boolean(text)} figureReference>{label}</Term>
+}
+
+export function Term({ children, definition, href, wrapReference, figureReference = false }: { children: ReactNode; definition: ReactNode; href?: string; wrapReference?: boolean; figureReference?: boolean }) {
   const [open, setOpen] = useState(false)
+  const [showDestination, setShowDestination] = useState(false)
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null)
   const root = useRef<HTMLSpanElement>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
   const tooltip = useRef<HTMLSpanElement>(null)
+  const touchTrigger = useRef<HTMLButtonElement>(null)
+  const destination = useRef<HTMLAnchorElement>(null)
   const hideTimer = useRef<ReturnType<typeof setTimeout>>()
   const descriptionId = useId()
-  const show = () => { clearTimeout(hideTimer.current); if (!open) { setPosition(null); setOpen(true) } }
+  const show = () => {
+    clearTimeout(hideTimer.current)
+    if (open) return
+    if (href) document.dispatchEvent(new CustomEvent('course-equation-preview-open', { detail: root.current }))
+    setPosition(null)
+    setOpen(true)
+  }
   const contains = (target: Node | null) => root.current?.contains(target) || tooltip.current?.contains(target)
   const hide = () => { hideTimer.current = setTimeout(() => { if (!contains(document.activeElement)) setOpen(false) }, 180) }
   useEffect(() => () => clearTimeout(hideTimer.current), [])
   useEffect(() => {
+    if (!href) return
+    const closeOther = (event: Event) => {
+      if ((event as CustomEvent).detail === root.current) return
+      clearTimeout(hideTimer.current)
+      setOpen(false)
+      setShowDestination(false)
+    }
+    document.addEventListener('course-equation-preview-open', closeOther)
+    return () => document.removeEventListener('course-equation-preview-open', closeOther)
+  }, [href])
+  useEffect(() => {
+    if (open && showDestination && position) destination.current?.focus({ preventScroll: true })
+  }, [open, showDestination, Boolean(position)])
+  useEffect(() => {
     if (!open) return
     const place = () => {
-      if (!trigger.current || !tooltip.current) return
-      const target = trigger.current.getBoundingClientRect()
+      if (!root.current || !tooltip.current) return
+      const target = root.current.getBoundingClientRect()
       const box = tooltip.current.getBoundingClientRect()
       const left = Math.max(16, Math.min(target.left + target.width / 2 - box.width / 2, window.innerWidth - box.width - 16))
       const below = target.bottom + 8
       const top = below + box.height <= window.innerHeight - 16 ? below : Math.max(16, target.top - box.height - 8)
       setPosition({ left, top })
     }
-    const outside = (event: PointerEvent) => { if (!contains(event.target as Node)) setOpen(false) }
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    const outside = (event: PointerEvent) => { if (!contains(event.target as Node)) { setOpen(false); setShowDestination(false) } }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (showDestination) touchTrigger.current?.focus()
+      setOpen(false)
+      setShowDestination(false)
+    }
     place()
+    const observer = new ResizeObserver(place)
+    if (tooltip.current) observer.observe(tooltip.current)
     document.addEventListener('pointerdown', outside)
     document.addEventListener('keydown', escape)
     window.addEventListener('resize', place)
     window.addEventListener('scroll', place, true)
-    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true) }
-  }, [open, definition])
-  return <span ref={root} className="course-term" onMouseEnter={show} onMouseLeave={hide} onBlur={event => { if (!contains(event.relatedTarget as Node)) setOpen(false) }}>
-    <button ref={trigger} type="button" className="course-term-trigger" aria-expanded={open} aria-describedby={open ? descriptionId : undefined} onFocus={show} onClick={show}>{children}</button>
-    {open && createPortal(<span ref={tooltip} id={descriptionId} role="tooltip" className="course-term-tooltip" onMouseEnter={show} onMouseLeave={hide} style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? 'visible' : 'hidden' }}><MathText>{definition}</MathText></span>, document.body)}
+    return () => { observer.disconnect(); document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true) }
+  }, [open, definition, showDestination])
+  return <span ref={root} className={cn('course-term', href && 'course-equation-reference', wrapReference && 'course-equation-reference-wrap')} onPointerEnter={event => { if (!href || event.pointerType === 'mouse') show() }} onPointerLeave={event => { if (!href || event.pointerType === 'mouse') hide() }} onBlur={event => {
+    if (!contains(event.relatedTarget as Node)) { setOpen(false); setShowDestination(false) }
+  }}>
+    {href ? <>
+      <a className="course-reference" href={href} onFocus={show} aria-describedby={open ? descriptionId : undefined}>{children}</a>
+      <button ref={touchTrigger} type="button" className="equation-preview-trigger" aria-expanded={open} aria-controls={open ? descriptionId : undefined} onClick={() => {
+        if (open) { setOpen(false); setShowDestination(false); return }
+        setShowDestination(true)
+        show()
+      }}>{children}</button>
+    </> : <button type="button" className="course-term-trigger" aria-expanded={open} aria-describedby={open ? descriptionId : undefined} onFocus={show} onClick={show}>{children}</button>}
+    {open && createPortal(<span ref={tooltip} id={descriptionId} role={showDestination ? 'group' : 'tooltip'} aria-label={showDestination ? (figureReference ? 'Vista previa de la figura' : 'Vista previa de la ecuación') : undefined} className={`course-term-tooltip${href ? ' course-equation-preview' : ''}`} onMouseEnter={show} onMouseLeave={hide} style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? 'visible' : 'hidden' }}>
+      <MathText>{definition}</MathText>
+      {showDestination && <a ref={destination} className="equation-preview-destination" href={href}>{figureReference ? 'Ir a la figura' : 'Ir a la ecuación'}</a>}
+    </span>, document.body)}
   </span>
 }
 
@@ -171,15 +307,8 @@ export function Image({
   }, [expanded])
   const contextSlug = useContentSlug()
   const slug = propSlug || contextSlug
-  const anchor = id || (number ? `fig-${number}` : undefined)
-
-  // Resolve relative paths (./image.png or image.png) to the content API
-  let resolvedSrc = src
-  if (slug && !src.startsWith('/') && !src.startsWith('http')) {
-    // Strip leading ./ if present
-    const filename = src.replace(/^\.\//, '')
-    resolvedSrc = `/api/imagen/${slug}/${filename}`
-  }
+  const anchor = figureAnchor(id, number)
+  const resolvedSrc = courseImageSource(src, slug)
 
   if (variant === 'table-cell') {
     const length = (value?: string | number) => {
@@ -310,6 +439,6 @@ export const Table: FC<TableProps> = ({ children, title, caption, align = 'cente
   );
 };
 
-export const mdxComponents = { Definition, Formula, Term, Example, Problem, Solution, Summary, Image, ImageGrid, Table };
+export const mdxComponents = { Definition, Formula, EqRef, FigRef, Term, Example, Problem, Solution, Summary, Image, ImageGrid, Table };
 
 export default mdxComponents;

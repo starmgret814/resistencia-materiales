@@ -10,6 +10,52 @@
 
 Este archivo es un plan de trabajo, no un informe de funciones terminadas. Las ideas se decidirán una por una; incluir una propuesta aquí no significa que esté aprobada ni que vaya a implementarse automáticamente.
 
+## Referencias cruzadas de ecuaciones autorizadas el 1 de diciembre de 2026
+
+**Decisión:** aprobado expresamente por el usuario. Extender Formula y sus destinos existentes con referencias entre secciones y capítulos, número obtenido del original, popover con KaTeX y navegación directa; mantener temas y uso móvil.
+
+**Refinamiento solicitado:** sintaxis breve con sección por número o título y ecuación por identificador, manteniendo compatibilidad con href y las rutas históricas. Icono de acceso con nombre accesible, menús del componente EditorSelect existente, fórmulas de vista previa ampliadas y resaltado de destino uniforme durante cuatro segundos, con cierre al pulsar fuera o Escape. Implementado localmente; pruebas de resolución, inserción, navegador y compilación aprobadas. Pendiente revisión con contenido publicado real; sin despliegue. No se renombran rutas almacenadas ni se modifica la numeración académica de origen.
+
+**Ajuste de interacción aprobado:** barra de edición sin desplazamiento horizontal, con los iconos en el mismo grupo y ajuste a varias filas en pantallas estrechas. Se muestra una sola vista previa de ecuación a la vez. En escritorio el texto abre la vista previa al pasar el cursor o recibir foco y navega al activarlo. En pantallas táctiles el texto abre la vista previa, que contiene el enlace «Ir a la ecuación». Implementado localmente.
+
+**Compatibilidad de referencias anteriores:** los enlaces Markdown a ecuaciones usan la misma vista previa de EqRef al leer el documento. Se conserva el texto de cada enlace y se evita reescribir material publicado o borradores. Las referencias dentro de un documento usan sus fórmulas actuales. Las referencias entre documentos consultan la publicación. Implementación y compilación locales verificadas, con pruebas de navegador para enlaces locales y entre secciones. Sin despliegue.
+
+**Estandarización solicitada:** EqRef es la sintaxis recomendada para ecuaciones. Acepta texto personalizado y usa la etiqueta original por defecto. Se convirtieron 15 referencias a ecuaciones en seis archivos del repositorio y se corrigieron dos enlaces a tablas que apuntaban a identificadores de ecuación inexistentes. Se mantiene la compatibilidad para documentos ya guardados en la plataforma. Implementación local verificada con compilación, revisión de destinos y pruebas de navegador. Sin despliegue.
+
+**Corrección en el editor:** aplicar la conversión de enlaces Markdown a EqRef también al documento guardado que abre el editor y al recuperar una copia local. La conversión queda pendiente de «Guardar avance» y conserva el flujo de publicación existente.
+
+**Ajuste aprobado:** las 25 citas del repositorio indican la sección de destino, incluidas cuatro citas Markdown restantes del capítulo 4. El editor prioriza las ecuaciones del texto abierto y completa las referencias antiguas al cargar el borrador. Una cita que queda sin destino conserva su etiqueta y se distingue en la lectura. Se mantiene temporalmente la compatibilidad con las citas que todavía existen en documentos guardados. Compilación y pruebas del capítulo 4 y del contenido del repositorio verificadas localmente.
+
+**Ampliación aprobada:** numeración visible por capítulo, sección y orden de las fórmulas numeradas. Se conservan los identificadores para enlaces existentes. FigRef usa los identificadores de figura y el mismo comportamiento de vista previa y navegación que EqRef. Se migran las citas de figuras del repositorio y los enlaces antiguos dentro de notas y otros bloques al abrir un borrador. Los enlaces a tablas y encabezados mantienen Markdown. Cambios locales, sin despliegue.
+
+**Sintaxis aprobada para Formula:** `number="true"` activa la numeración. `number="false"` y omitir el atributo conservan la fórmula sin número y excluida del contador. El botón del editor inserta una fórmula numerada con descripción vacía. Los documentos del repositorio se actualizaron y los borradores se convierten al abrir, con identificadores históricos conservados. Cambios locales, sin despliegue.
+
+**Identificadores automáticos:** el editor los asigna al insertar una fórmula y completa los que faltan en fórmulas numeradas al abrir, guardar o preparar la revisión. El selector reutiliza ese identificador para que las citas sobrevivan a los cambios de orden. Las fórmulas con identificadores existentes los conservan. Cambios locales, sin despliegue.
+
+**Ajuste solicitado:** flujo intuitivo dentro del editor para todos los roles de edición. Botón «Referenciar ecuación» y selector por capítulo, sección y fórmula, sin copiar rutas ni conocer el repositorio. Conserva el cursor, Deshacer y la consulta al contenido publicado. Implementación local terminada; compilación y pruebas de historial, navegación y revisión aprobadas. Recorrido de navegador aislado con administrador y colaborador, pantalla móvil, inserción en el cursor guardado, Deshacer/Rehacer y estados de sección vacía o sin publicar aprobado; capturas revisadas. Monaco y persistencia simulados en ese recorrido, sin escrituras de producción. Pendiente comprobación con cuentas y publicaciones reales; sin despliegue.
+
+**Estado:** implementación local terminada. Pruebas automáticas de extracción y referencias, contenido publicado, matemáticas, tablas, encabezados y problemas aprobadas; compilación con 0 errores de tipos. Recorrido de navegador aislado aprobado con cursor, teclado, navegación al destino y pantalla móvil de 390 px en tema oscuro; capturas revisadas. Pendiente comprobación con contenido publicado real. Sin despliegue. No incluye renumeración de ecuaciones ni cambios del contenido académico. Los otros pasos de la etapa 3 conservan su decisión.
+
+## Refinamiento autorizado el 1 de diciembre de 2026
+
+**Decisión:** aprobado expresamente mediante la segunda solicitud adjunta y su referencia visual. Simplificar el workspace existente, sin modificar la página pública, permisos, reglas o publicación de contenido. No publicar esta iteración.
+
+**Alcance:** dos franjas superiores; ruta navegable única; árbol numérico y encabezados unificados; observaciones y respuestas compactas; herramientas de comentario contextuales; paneles ajustables con preferencias; nombres de perfil accesibles; refinamiento de edición y comparación; navegación y densidad comunes en los otros módulos privados. No se añaden otro sistema de comentarios, un modo adicional de concentración ni marcadores de margen potencialmente ambiguos.
+
+**Estado:** implementación local terminada; compilación, tipos, pruebas de lógica y recorrido de navegador aislado aprobados. Capturas revisadas de ambos roles en escritorio y móvil, comparación y módulos de colaboradores, solicitudes y exámenes. Pendiente el recorrido con cuentas reales. Decisiones y límites en `docs/workspace-academico.md`. Sin despliegue de aplicación o reglas en esta iteración.
+
+## Rediseño autorizado el 30 de noviembre de 2026
+
+**Decisión:** aprobado expresamente mediante la solicitud adjunta de rediseño integral del workspace. Esta autorización amplía el alcance visual anterior para las pantallas privadas y el flujo de revisión; no autoriza modificar las páginas públicas ni publicar en producción.
+
+**Alcance:** navegación por permisos, árbol del curso y observaciones en el editor, paneles contraíbles con preferencias, herramientas jerarquizadas, acciones secundarias agrupadas y conversaciones privadas integradas con la comparación y publicación existentes. Los demás pasos mantienen su decisión previa.
+
+**Ajuste autorizado posterior:** separar la revisión administrativa de la escritura del colaborador; árbol solo para administradores, notas opcionales superpuestas para colaboradores, selector superior más claro, comparación sin lectura redundante, salidas explícitas a edición y lectura, foco en el borde del campo, nombres institucionales y eliminación de mensajes propios o moderación administrativa.
+
+**Corrección solicitada:** creación de observaciones, resolución y reapertura reservadas a administradores; colaboradores consultan y responden. Corregidos el menú de eliminación y su confirmación fuera de la vista. Verificación local y reglas de permisos publicadas y comprobadas en Firebase; sin despliegue de la aplicación.
+
+**Estado:** implementación local terminada; compilación, pruebas del flujo de publicación, permisos en emulador y recorrido visual aislado del editor aprobados. Las reglas privadas se publicaron y verificaron en Firebase el 30/11/2026 para corregir el guardado de observaciones. Pendientes el recorrido manual con cuentas reales y el despliegue de la aplicación. Decisiones, comprobaciones y límites en `docs/workspace-academico.md`.
+
 ## 1. Cómo trabajaremos
 
 1. Elegir un paso del plan y revisar el problema que busca resolver.

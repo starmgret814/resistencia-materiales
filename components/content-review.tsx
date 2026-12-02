@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { DiffEditor, type MonacoDiffEditor } from '@monaco-editor/react'
-import { ArrowLeft, CheckCircle2, Columns2, Eye, FileDiff, Loader2, RefreshCw } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Columns2, Eye, Pencil, FileDiff, Loader2, RefreshCw } from 'lucide-react'
 import CoursePreviewFrame from '@/components/course-preview-frame'
 import type { CourseDocument } from '@/lib/content-schema'
 import { reviewHasChanges, type ContentReviewBaseline } from '@/lib/content-review'
@@ -8,6 +8,7 @@ import { loadContentReview } from '@/lib/content-review-client'
 import { defineCourseEditorTheme } from '@/lib/markdown-editor-theme'
 import { workspaceButtonClass } from '@/lib/workspace-controls'
 import WorkspaceSwitch from '@/components/workspace-switch'
+import WorkspaceSecondaryActions from '@/components/workspace-secondary-actions'
 import { captureReviewScroll, configureReviewDiff, restoreReviewScroll, reviewDiffOptions, type ReviewLineChange, type ReviewSide, type ReviewScrollPosition } from '@/lib/content-review-editor'
 import ReviewSourcePane from '@/components/review-source-pane'
 import { ContentProvider } from '@/lib/content-context'
@@ -17,7 +18,7 @@ const ContentRenderer = lazy(() => import('@/components/content-renderer'))
 
 interface Props {
   candidate: CourseDocument
-  onClose: () => void
+  onClose: (mode?: 'edit' | 'reading') => void
   onPublish: (candidate: CourseDocument, baseline: ContentReviewBaseline) => Promise<void>
   onReloadDraft: (document: CourseDocument) => void
 }
@@ -29,7 +30,7 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
   const [error, setError] = useState('')
   const [publishing, setPublishing] = useState(false)
   const [retry, setRetry] = useState(0)
-  const [view, setView] = useState<'changes' | 'page' | 'reading'>('reading')
+  const [view, setView] = useState<'changes' | 'page'>('page')
   const [wide, setWide] = useState(false)
   const [wrap, setWrap] = useState(true)
   const [syncScroll, setSyncScroll] = useState(true)
@@ -150,37 +151,36 @@ export default function ContentReview({ candidate, onClose, onPublish, onReloadD
   }
 
   return <section ref={region} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} tabIndex={-1} className="content-review flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#fbf7f4] text-[#3b2022]">
-      <header className="content-review-header flex shrink-0 items-start justify-between gap-3 border-b border-[#e3caca] bg-white px-4 py-3 sm:px-6">
-        <div className="min-w-0"><h1 id={`${id}-title`} className="text-lg font-bold">Revisar cambios</h1><p id={`${id}-description`} className="mt-1 break-words text-sm text-[#765e5e]">Capítulo {candidate.chapterId} · {candidate.title}</p></div>
-        <button type="button" disabled={publishing} onClick={onClose} className={workspaceButtonClass()}><ArrowLeft className="size-4" aria-hidden="true" />Volver al editor</button>
-      </header>
-      <div className="content-review-toolbar flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#e3caca] px-4 py-3 sm:px-6">
-        <div role="group" aria-label="Forma de comparar" className="flex flex-wrap gap-2">
-          <button type="button" disabled={publishing} aria-pressed={view === 'reading'} onClick={() => setView('reading')} className={`${workspaceButtonClass()} aria-pressed:bg-[#f1dddd]`}><Eye className="size-4" aria-hidden="true" />Leer propuesta</button>
-          <button type="button" disabled={publishing} aria-pressed={view === 'changes'} onClick={() => setView('changes')} className={`${workspaceButtonClass()} aria-pressed:bg-[#f1dddd]`}><FileDiff className="size-4" aria-hidden="true" />Cambios resaltados</button>
-          <button type="button" disabled={publishing} aria-pressed={view === 'page'} onClick={() => setView('page')} className={`${workspaceButtonClass()} aria-pressed:bg-[#f1dddd]`}><Columns2 className="size-4" aria-hidden="true" />Vista de la página</button>
-          {view === 'changes' && <WorkspaceSwitch label="Ajustar líneas" checked={wrap} disabled={publishing} onCheckedChange={setWrap} />}
-          {wide && view !== 'reading' && <WorkspaceSwitch label="Sincronizar desplazamiento" checked={syncScroll} disabled={publishing} onCheckedChange={changeScrollMode} />}
+      <header className="content-review-header review-command-bar">
+        <div className="content-review-heading"><button type="button" disabled={publishing} onClick={() => onClose('reading')} className={`${workspaceButtonClass('quiet')} review-exit`} title="Salir de comparación"><ArrowLeft className="size-4" aria-hidden="true" /><span>Salir de comparación</span></button><div className="review-document-label"><h1 id={`${id}-title`}>{candidate.title}</h1><p id={`${id}-description`} className="sr-only">Comparación de cambios · Capítulo {candidate.chapterId} · {loading ? 'Consultando publicación' : kind}</p></div></div>
+        <div role="group" aria-label="Forma de comparar" className="review-compare-modes">
+          <button type="button" disabled={publishing} title="Cambios resaltados" aria-pressed={view === 'changes'} onClick={() => setView('changes')}><FileDiff size={16} aria-hidden="true" /><span>Cambios resaltados</span></button>
+          <button type="button" disabled={publishing} title="Comparar páginas" aria-pressed={view === 'page'} onClick={() => setView('page')}><Columns2 size={16} aria-hidden="true" /><span>Comparar páginas</span></button>
         </div>
-        <div className="flex flex-wrap items-center gap-3"><span className="text-sm font-semibold" role="status">{loading ? 'Consultando publicación…' : kind}</span><button type="button" disabled={loading || publishing} onClick={() => setRetry(value => value + 1)} className={workspaceButtonClass()}><RefreshCw className="size-4" aria-hidden="true" />Actualizar comparación</button></div>
-      </div>
+        <div className="content-review-return-actions"><WorkspaceSecondaryActions label="Opciones de comparación">
+          <span className="review-comparison-status" role="status">{loading ? 'Consultando publicación…' : kind}</span>
+          {view === 'changes' && <WorkspaceSwitch label="Ajustar líneas" checked={wrap} disabled={publishing} onCheckedChange={setWrap} />}
+          {wide && <WorkspaceSwitch label="Sincronizar desplazamiento" checked={syncScroll} disabled={publishing} onCheckedChange={changeScrollMode} />}
+          <button type="button" disabled={loading || publishing} onClick={() => setRetry(value => value + 1)}><RefreshCw size={15} aria-hidden="true" />Actualizar comparación</button>
+        </WorkspaceSecondaryActions><button type="button" disabled={publishing} onClick={() => onClose('edit')} className={`${workspaceButtonClass()} review-edit-return`} title="Editar contenido"><Pencil className="size-4" aria-hidden="true" /><span>Editar contenido</span></button><button type="button" disabled={publishing} onClick={() => onClose('reading')} className={`${workspaceButtonClass('quiet')} review-reading-return`} title="Lectura y notas"><Eye className="size-4" aria-hidden="true" /><span>Lectura y notas</span></button></div>
+      </header>
       {error && <div role="alert" className="shrink-0 border-b border-[#d5baba] bg-[#f8eaea] px-4 py-3 text-sm text-[#8B0000] sm:px-6">{error}</div>}
       {sourceChanged && baseline && <div className="shrink-0 border-b border-[#dcc3c3] bg-white px-4 py-3 text-sm sm:px-6">
         {baseline.draft ? <><p className="mb-2 text-[#765e5e]">Cargarlo reemplaza el texto abierto por la edición actual del servidor. Puedes recuperar el texto anterior con Deshacer.</p><button type="button" disabled={publishing} className={workspaceButtonClass()} onClick={() => { onReloadDraft(baseline.draft!); firstRevision.current = baseline.revision; setSourceChanged(false); setNeedsRefresh(false); setError('') }}>Cargar borrador actual</button></> : <p>El documento se eliminó durante la revisión. Vuelve al panel para comprobar la sección antes de continuar.</p>}
       </div>}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {loading ? <div role="status" className="flex min-h-48 flex-1 items-center justify-center gap-3 p-6 text-sm"><Loader2 className="size-5 animate-spin" aria-hidden="true" />Cargando la versión que ven los estudiantes…</div> : !baseline ? <p className="p-6 text-sm">No se puede aprobar hasta comprobar la publicación. Usa «Actualizar comparación» para reintentar.</p> : <>
-          <div className="shrink-0 space-y-2 px-4 py-3 text-sm sm:px-6">
+          {(!baseline.published || baseline.published.title !== candidate.title) && <div className="shrink-0 space-y-2 px-4 py-3 text-sm sm:px-6">
             {!baseline.published ? <p className="rounded-md border border-[#d5baba] bg-white p-3"><strong>Antes: sin contenido publicado.</strong> Todo el contenido de la propuesta se publicará por primera vez.</p> : <p className="text-[#765e5e]">Se compara la versión publicada con el texto que tienes abierto en el editor.{!changed && ' El texto y el título coinciden.'}</p>}
             {baseline.published && baseline.published.title !== candidate.title && <div className="grid gap-2 rounded-md border border-[#dcc3c3] bg-white p-3 sm:grid-cols-2"><p><strong>Título anterior:</strong> {baseline.published.title}</p><p><strong>Título propuesto:</strong> {candidate.title}</p></div>}
-          </div>
+          </div>}
           {view === 'changes' ? <div className="flex min-h-[24rem] flex-1 flex-col px-3 pb-3 sm:px-6 sm:pb-5">
             <div className={`grid shrink-0 gap-1 rounded-t-lg border border-[#dcc3c3] bg-white px-3 py-2 text-xs font-semibold ${wide ? 'grid-cols-2' : ''}`}><span>Publicado · antes{!baseline.published ? ' · vacío' : ''}</span><span>Propuesta · después</span></div>
-            <p className="shrink-0 border-x border-[#dcc3c3] bg-white px-3 py-2 text-xs text-[#765e5e]">Rojo: texto eliminado. Verde: texto añadido. Se muestra Markdown y LaTeX; usa «Vista de la página» para revisar las fórmulas y figuras.</p>
+            <p className="shrink-0 border-x border-[#dcc3c3] bg-white px-3 py-2 text-xs text-[#765e5e]">Rojo: texto eliminado. Verde: texto añadido. Se muestra Markdown y LaTeX; usa «Comparar páginas» para revisar las fórmulas y figuras.</p>
             {independent && <p className="border-x border-[#dcc3c3] bg-white px-3 py-2 text-xs text-[#765e5e]" role="status">Desplazamiento independiente: cada columna se mueve por separado.{lineChanges === null ? ' Calculando el resaltado de cambios…' : ''}</p>}
             <div className="relative min-h-[20rem] flex-1 overflow-hidden rounded-b-lg border border-[#dcc3c3]">
               <div aria-hidden={independent || undefined} className={`absolute inset-0 ${independent ? 'invisible pointer-events-none' : ''}`}>
-                <DiffEditor key={baseline.revision} height="100%" language="markdown" original={baseline.published?.contentMarkdown || ''} modified={candidate.contentMarkdown} originalModelPath={`inmemory://mc361/review/${encodeURIComponent(id)}/before.md`} modifiedModelPath={`inmemory://mc361/review/${encodeURIComponent(id)}/after.md`} beforeMount={defineCourseEditorTheme} theme="resistenciaTheme" onMount={mountDiff} loading={<p role="status" className="p-6 text-sm">Cargando diferencias… También puedes usar «Vista de la página».</p>} options={reviewDiffOptions(wide, wrap)} />
+                <DiffEditor key={baseline.revision} height="100%" language="markdown" original={baseline.published?.contentMarkdown || ''} modified={candidate.contentMarkdown} originalModelPath={`inmemory://mc361/review/${encodeURIComponent(id)}/before.md`} modifiedModelPath={`inmemory://mc361/review/${encodeURIComponent(id)}/after.md`} beforeMount={defineCourseEditorTheme} theme="resistenciaTheme" onMount={mountDiff} loading={<p role="status" className="p-6 text-sm">Cargando diferencias… También puedes usar «Comparar páginas».</p>} options={reviewDiffOptions(wide, wrap)} />
               </div>
               {independent && <div className="absolute inset-0 grid min-h-0 grid-cols-2 divide-x divide-[#dcc3c3]">
                 {(['original', 'modified'] as const).map(side => <ReviewSourcePane key={`${baseline.revision}-${side}`} side={side} value={side === 'original' ? baseline.published?.contentMarkdown || '' : candidate.contentMarkdown} path={`inmemory://mc361/review/${encodeURIComponent(id)}/independent-${side}.md`} changes={lineChanges} wrap={wrap} position={positions.current[side]} onScroll={position => { positions.current[side] = position; lastScrolled.current = side }} />)}

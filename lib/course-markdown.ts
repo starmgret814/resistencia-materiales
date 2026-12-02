@@ -18,6 +18,7 @@ export function normalizeLegacyMdx(markdown: string): string {
   let normalized = markdown
     .replace(/&#x20;|&nbsp;/gi, ' ')
     .replace(/\\([#*<>_])/g, '$1')
+    .replace(/\]\\\(((?:\/curso\/[a-z0-9_/-]+)?#(?:eq|fig)-[^\s()\\]+)\\?\)/gi, ']($1)')
 
   // Accept standard LaTeX delimiters pasted from academic sources, outside code.
   normalized = normalized
@@ -37,6 +38,15 @@ export function normalizeLegacyMdx(markdown: string): string {
   normalized = normalized.replace(/<Term\b((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/Term>/gi, (_match, attrs, body) => {
     const definition = attribute(attrs, 'definition').replace(/"/g, '&quot;')
     return `:term[${body.trim()}]{definition="${definition}"}`
+  })
+
+  normalized = normalized.replace(/<(EqRef|FigRef)\b((?:"[^"]*"|'[^']*'|[^'">])*?)\s*\/>/gi, (_match, tag, attrs) => {
+    const properties = ['href', 'section', tag.toLowerCase() === 'eqref' ? 'eq' : 'fig', 'text', 'format'].map(name => {
+      const raw = attribute(attrs, name)
+      const value = (name === 'text' ? raw.replace(/&quot;/g, '"') : raw).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/\\/g, '&#92;').replace(/\|/g, '&#124;')
+      return `${name}="${value}"`
+    }).join(' ')
+    return `:${tag.toLowerCase()}[]{${properties}}`
   })
 
   normalized = normalized.replace(/<Image\b([\s\S]*?)\/>/gi, (match, attrs, offset, source) => {
@@ -115,11 +125,12 @@ export function normalizeLegacyMdx(markdown: string): string {
   normalized = normalized.replace(/<Formula([^>]*)>\s*([\s\S]*?)\s*<\/Formula>/gi, (_match, attrs, body) => {
     const label = attribute(attrs, 'label')
     const number = attribute(attrs, 'number')
+    const legacyNumber = attribute(attrs, 'legacyNumber')
     const boxed = attribute(attrs, 'boxed')
     const bold = attribute(attrs, 'bold')
     const id = attribute(attrs, 'id')
     const latex = body.trim().replace(/^\$\$\s*/, '').replace(/\s*\$\$$/, '')
-    const options = [label && `title="${label}"`, number && `number="${number}"`, id && `id="${id}"`, boxed && `boxed="${boxed}"`, bold && `bold="${bold}"`].filter(Boolean).join(' ')
+    const options = [label && `title="${label}"`, number && `number="${number}"`, legacyNumber && `legacyNumber="${legacyNumber}"`, id && `id="${id}"`, boxed && `boxed="${boxed}"`, bold && `bold="${bold}"`].filter(Boolean).join(' ')
     return `:::formula${options ? `{${options}}` : ''}\n$$\n${latex}\n$$\n:::`
   })
 

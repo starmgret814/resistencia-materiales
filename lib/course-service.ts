@@ -50,7 +50,7 @@ export async function approvedSubtopicFromData(data: Record<string, any>, chapte
   };
 }
 
-export async function getApprovedSubtopic(chapterNumber: string, slug: string, strict = false): Promise<ApprovedSubtopicContent | null> {
+export async function getApprovedSubtopic(chapterNumber: string, slug: string, strict = false, latest = false): Promise<ApprovedSubtopicContent | null> {
   try {
     const cleanSlug = slug.includes('/') ? slug.split('/').pop()! : slug;
     const docId = `${chapterNumber}_${cleanSlug}`;
@@ -58,7 +58,24 @@ export async function getApprovedSubtopic(chapterNumber: string, slug: string, s
     // 1. Consultar en drafts (donde reside el contenido aprobado / publicado con permisos ya otorgados)
     const snap = await getDoc(doc(db, 'drafts', docId));
     if (snap.exists()) {
-      return await approvedSubtopicFromData(snap.data(), chapterNumber, cleanSlug);
+      const data = snap.data();
+      if (latest) {
+        const draftUpdated = data.updatedAt || data.publishedAt || '';
+        const publishedUpdated = data.publishedAt || '';
+        const useDraft = !data.publishedContent || (draftUpdated && publishedUpdated && draftUpdated > publishedUpdated) || !data.publishedContent;
+        if (useDraft && data.contentMarkdown) {
+          const contentMarkdown = await effectiveCourseMarkdown(chapterNumber, cleanSlug, data.contentMarkdown);
+          return {
+            title: data.title,
+            chapterId: data.chapterId,
+            slug: data.slug,
+            contentMarkdown,
+            updatedAt: data.updatedAt || data.publishedAt,
+            authorEmail: data.authorEmail,
+          };
+        }
+      }
+      return await approvedSubtopicFromData(data, chapterNumber, cleanSlug);
     }
   } catch (err) {
     if (strict) throw err;

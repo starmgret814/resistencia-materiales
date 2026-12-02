@@ -106,6 +106,60 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // Private review conversations never live in publicly readable drafts.
+    match /contentReviews/{chapter}/sections/{slug}/observations/{observationId} {
+      function validObservation() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['text', 'anchor', 'author', 'createdAt', 'status', 'events'])
+          && data.text is string && data.text.size() > 0 && data.text.size() <= 5000
+          && data.author is string && data.createdAt is string && data.createdAt.size() <= 40
+          && data.status in ['pending', 'resolved'] && data.events is list && data.events.size() <= 200
+          && (data.anchor == null || (data.anchor is map
+            && data.anchor.keys().hasOnly(['kind', 'quote', 'targetId'])
+            && data.anchor.kind in ['text', 'equation', 'figure', 'table', 'section']
+            && data.anchor.quote is string && data.anchor.quote.size() > 0 && data.anchor.quote.size() <= 1000
+            && data.anchor.targetId is string && data.anchor.targetId.size() <= 300));
+      }
+      function appendOnly() {
+        let data = request.resource.data;
+        let previous = resource.data;
+        let event = data.events[data.events.size() - 1];
+        return data.diff(previous).affectedKeys().hasOnly(['events', 'status'])
+          && data.events.size() == previous.events.size() + 1
+          && data.events.removeAll([event]) == previous.events
+          && event.keys().hasOnly(['id', 'kind', 'text', 'author', 'at'])
+          && event.id is string && event.id.size() <= 100
+          && event.author == request.auth.token.email && event.at is string && event.at.size() <= 40
+          && event.text is string && event.text.size() <= 5000
+          && ((event.kind == 'reply' && event.text.size() > 0 && data.status == previous.status)
+            || (admin() && event.kind == 'resolve' && previous.status == 'pending' && data.status == 'resolved' && event.text == '')
+            || (admin() && event.kind == 'reopen' && previous.status == 'resolved' && data.status == 'pending' && event.text == ''));
+      }
+      function removeReply() {
+        let data = request.resource.data;
+        let previous = resource.data;
+        let event = data.events[data.events.size() - 1];
+        let target = previous.events[event.targetIndex];
+        return data.diff(previous).affectedKeys().hasOnly(['events'])
+          && data.events.size() == previous.events.size()
+          && event.keys().hasOnly(['id', 'kind', 'text', 'author', 'at', 'targetId', 'targetIndex'])
+          && event.kind == 'delete-reply' && event.text == ''
+          && event.author == request.auth.token.email
+          && event.id is string && event.id.size() <= 100
+          && event.at is string && event.at.size() <= 40
+          && event.targetIndex is int && event.targetIndex >= 0 && event.targetIndex < previous.events.size()
+          && target.kind == 'reply' && event.targetId == target.id
+          && (admin() || target.author == request.auth.token.email)
+          && data.events.removeAll([event]) == previous.events.removeAll([target]);
+      }
+      allow read: if canEditChapter(chapter);
+      allow create: if admin() && validObservation()
+        && request.resource.data.author == request.auth.token.email
+        && request.resource.data.status == 'pending' && request.resource.data.events.size() == 0;
+      allow update: if canEditChapter(chapter) && validObservation() && (appendOnly() || removeReply());
+      allow delete: if canEditChapter(chapter) && (admin() || resource.data.author == request.auth.token.email);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -158,7 +158,7 @@ export default function UserManagement({ currentUserEmail }: { currentUserEmail?
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-6 text-[#3b2022] relative">
+    <div data-workspace-module className="max-w-6xl mx-auto p-6 text-[#3b2022] relative">
       {toast && (
         <div className={`fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-xl shadow-[#4b1719]/10 border flex items-center gap-3 z-50 animate-in slide-in-from-bottom-5 fade-in duration-300 ${toast.type === 'success' ? 'bg-[#f4fbf7] border-[#d1e8da] text-[#1c663b]' : 'bg-[#fdf6f6] border-[#f1dada] text-[#8B0000]'}`}>
           {toast.type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <X className="w-5 h-5" />}
@@ -200,7 +200,7 @@ export default function UserManagement({ currentUserEmail }: { currentUserEmail?
                 users.map((user) => {
                   const isMe = user.email.toLowerCase() === (currentUserEmail || '').toLowerCase();
                   return (
-                    <div key={user.email} className="flex flex-col xl:flex-row xl:items-start justify-between px-4 sm:px-6 py-5 hover:bg-[#FCF9F7] transition-colors gap-4">
+                    <div key={user.email} className="flex flex-col xl:flex-row xl:items-start justify-between px-4 sm:px-6 py-3 hover:bg-[#FCF9F7] transition-colors gap-4">
                       {/* Info del usuario */}
                       <div className="flex min-w-0 items-center gap-4 xl:w-[300px] xl:shrink-0">
                         <div className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold ${user.role === 'admin' ? 'bg-[#f8eaea] text-[#8B0000]' : 'bg-[#E5D7D4] text-[#5A4A4A]'}`}>

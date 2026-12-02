@@ -132,7 +132,7 @@ export default function ExamManagement() {
     finally { setBusy(false) }
   }
 
-  return <div className="text-[#4d3838]">
+  return <div data-workspace-module className="text-[#4d3838]">
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-sans text-3xl font-bold text-[#4b1719]">Exámenes pasados</h1><p className="mt-2 text-sm">Publica evaluaciones como páginas web, con fórmulas, imágenes y soluciones.</p></div><a href="/examenes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#7f0303]">Ver archivo público <ExternalLink className="size-3.5" aria-hidden="true" /></a></div>
     {message && <p role="status" className="mb-5 rounded-lg bg-green-50 p-4 text-sm text-green-800">{message}</p>}
     {error && <p role="alert" className="mb-5 rounded-lg bg-red-50 p-4 text-sm text-red-800">{error}</p>}

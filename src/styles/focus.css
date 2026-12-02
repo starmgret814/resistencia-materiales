@@ -37,3 +37,20 @@ label:has(input.sr-only:focus-visible) {
 @media (forced-colors: active) {
   :root, .dark, .focus-on-color { --control-focus-color: Highlight; }
 }
+
+/* Workspace fields focus on their own border, including pointer focus. */
+[data-workspace] :where(input:not([type="checkbox"]):not([type="radio"]):not(.sr-only), textarea, select, .editor-select-trigger):is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: var(--control-focus-color) !important;
+  box-shadow: inset 0 0 0 1px var(--control-focus-color) !important;
+}
+[data-workspace] :is(.editor-document-search, .workspace-panel-search):focus-within {
+  outline: none !important;
+  border-color: var(--control-focus-color) !important;
+  box-shadow: inset 0 0 0 1px var(--control-focus-color) !important;
+}
+[data-workspace] :is(.editor-document-search, .workspace-panel-search) input:is(:focus, :focus-visible) {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}

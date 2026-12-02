@@ -1,5 +1,6 @@
 'use client'
 
+import WorkspaceSecondaryActions from '@/components/workspace-secondary-actions'
 import { useEffect, useRef, useState } from 'react'
 import { auth, db } from '@/lib/firebase'
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore'
@@ -227,7 +228,7 @@ export default function Dashboard({ session }: { session: any }) {
   const allChaptersExpanded = visibleChapters.length > 0 && visibleChapters.every((chapter) => expandedChapters.includes(chapter.number))
 
   return (
-    <div className="max-w-6xl mx-auto p-6 text-[#3b2022] relative">
+    <div data-workspace-module className="max-w-6xl mx-auto p-6 text-[#3b2022] relative">
       {toast && (
         <div className={`fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-xl shadow-[#4b1719]/10 border flex items-center gap-3 z-50 animate-in slide-in-from-bottom-5 fade-in duration-300 ${toast.type === 'success' ? 'bg-[#f4fbf7] border-[#d1e8da] text-[#1c663b]' : 'bg-[#fdf6f6] border-[#f1dada] text-[#8B0000]'}`}>
           {toast.type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <X className="w-5 h-5" />}
@@ -259,7 +260,7 @@ export default function Dashboard({ session }: { session: any }) {
       {!visibleChapters.length && <p className="rounded-lg border border-dashed border-[#d5baba] p-6 text-sm">{session.role === 'admin' ? 'El curso todavía no tiene capítulos.' : 'Tu cuenta no tiene capítulos asignados. Un administrador debe asignarte los capítulos que puedes editar.'}</p>}
       <div className="space-y-3">
         {visibleChapters.map(chapter => (
-          <div key={chapter.number} className="bg-white rounded-xl border border-[#eadada] overflow-hidden shadow-sm">
+          <div key={chapter.number} className="workspace-chapter-card bg-white rounded-xl border border-[#eadada] shadow-sm">
             <div className={`bg-[#fbf7f4] flex flex-wrap items-center gap-2 pr-3 transition-colors hover:bg-[#f5ecec] focus-within:bg-[#f5ecec] ${expandedChapters.includes(chapter.number) ? 'border-b border-[#eadada]' : ''}`}>
               <h2 className="min-w-0 w-full flex-none lg:w-auto lg:flex-1">
                 <button
@@ -267,11 +268,11 @@ export default function Dashboard({ session }: { session: any }) {
                   onClick={() => toggleChapter(chapter.number)}
                   aria-expanded={expandedChapters.includes(chapter.number)}
                   aria-controls={`chapter-sections-${chapter.number}`}
-                  className="flex w-full items-center gap-3 rounded-lg px-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#8B0000]"
+                  className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#8B0000]"
                 >
                   <ChevronRight aria-hidden="true" className={`size-4 shrink-0 text-[#8b6d6d] transition-transform ${expandedChapters.includes(chapter.number) ? 'rotate-90' : ''}`} />
                   <Folder aria-hidden="true" className="size-5 shrink-0 text-[#8b6d6d]" />
-                  <span className="min-w-0 flex-1 break-words font-sans text-lg font-bold text-[#4b1719]">Capítulo {chapter.number}: {chapter.title}</span>
+                  <span className="min-w-0 flex-1 break-words font-sans text-sm font-semibold text-[#4b1719]">Capítulo {chapter.number}: {chapter.title}</span>
                   <span className="hidden shrink-0 text-xs font-normal text-[#8b6d6d] sm:inline">{chapter.sections.length} {chapter.sections.length === 1 ? 'subtema' : 'subtemas'}</span>
                 </button>
               </h2>
@@ -353,6 +354,8 @@ export default function Dashboard({ session }: { session: any }) {
                            <button type="button" onClick={() => { setEditingSection({chapter: chapter.number, index: idx}); setEditTitle(section.title); }} disabled={isProcessing || !dataReady || Boolean(chapter.archived)} className={workspaceButtonClass('quiet', true)} title="Renombrar subtema" aria-label={`Renombrar subtema ${section.id}`}>
                              <Pencil className="w-4 h-4" />
                            </button>
+                        </div>
+                        <WorkspaceSecondaryActions label={`Más acciones del subtema ${section.id}`}>
                            {canEditChapter(chapter.number) && (
                              <button 
                                type="button"
@@ -368,15 +371,14 @@ export default function Dashboard({ session }: { session: any }) {
                                <Trash2 className="w-4 h-4" />
                              </button>
                            )}
-                        </div>
-                        <div role="group" aria-label={`Orden del subtema ${section.id}`} className="flex items-center gap-1">
+
                           <button type="button" onClick={() => handleReorder(chapter.number, idx, 'up')} disabled={idx === 0 || isProcessing || !dataReady} className={workspaceButtonClass('secondary', true)} title="Subir subtema" aria-label={`Subir subtema ${section.id}`}>
                             <ArrowUp className="size-4" aria-hidden="true" />
                           </button>
                           <button type="button" onClick={() => handleReorder(chapter.number, idx, 'down')} disabled={idx === chapter.sections.length - 1 || isProcessing || !dataReady} className={workspaceButtonClass('secondary', true)} title="Bajar subtema" aria-label={`Bajar subtema ${section.id}`}>
                             <ArrowDown className="size-4" aria-hidden="true" />
                           </button>
-                        </div>
+                        </WorkspaceSecondaryActions>
                         <a data-astro-reload href={`/workspace-mc361/content/chapters/${chapter.number}/edit?slug=${docSlug}`} className={workspaceButtonClass('quiet', true)} title="Abrir contenido" aria-label={`Abrir el contenido de ${section.title}`}>
                           <ChevronRight className="w-5 h-5 text-[#dcc3c3] hover:text-[#8B0000] transition-colors" />
                         </a>

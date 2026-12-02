@@ -8,11 +8,12 @@ import ReactMarkdown from 'react-markdown'
 import remarkDirective from 'remark-directive'
 import remarkNumberHeadings from '@/lib/remark-number-headings'
 import { normalizeLegacyMdx } from '@/lib/course-markdown'
+import { equationTarget, findCourseEquation, indexCourseEquations, indexCourseFigures, localEquationId } from '@/lib/equation-anchor'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { visit } from 'unist-util-visit'
-import { Image, ImageGrid, Definition, Formula, Example, Problem, Solution, Summary, Term } from '@/components/mdx-components'
+import { Image, ImageGrid, Definition, Formula, Example, Problem, Solution, Summary, Term, EqRef, FigRef } from '@/components/mdx-components'
 import type { CourseDocument } from '@/lib/content-schema'
 import { InlineMarkdown, MathText, rehypeClassifyGreekMath } from '@/components/inline-markdown'
 import { Tool } from '@/components/interactive-tools'
@@ -170,6 +171,17 @@ function remarkCourseDirectives({ chapterNumber, problemOffset = 0 }: { chapterN
   return (tree: unknown) => {
     let problemIndex = problemOffset
     visit(tree as never, 'textDirective', (node: any) => {
+      if (node.name === 'eqref' || node.name === 'figref') {
+        node.data = { hName: 'span', hProperties: {
+          'data-course-reference': node.name,
+          'data-reference-href': node.attributes?.href || '',
+          'data-reference-section': node.attributes?.section || '',
+          'data-reference-id': node.attributes?.eq || node.attributes?.fig || '',
+          'data-reference-text': node.attributes?.text || '',
+          'data-reference-format': node.attributes?.format || '',
+        } }
+        return
+      }
       if (node.name === 'cellimage') {
         node.data ||= {}
         node.data.hName = 'span'
@@ -427,12 +439,76 @@ function DirectiveDiv(props: ComponentPropsWithoutRef<'div'> & { node?: unknown 
 }
 
 export function ContentRenderer({ document, headingPrefix, problemOffset = 0 }: { document: CourseDocument; headingPrefix?: string; problemOffset?: number }) {
-  return <article className="mdx-content course-reading-defaults">
+  const article = useRef<HTMLElement>(null)
+  let localEquations: ReturnType<typeof indexCourseEquations>
+  let localFigures: ReturnType<typeof indexCourseFigures>
+  function remarkIndexEquations() {
+    return (tree: unknown) => {
+      localEquations = indexCourseEquations(tree, headingPrefix, true)
+      localFigures = indexCourseFigures(tree)
+    }
+  }
+  useEffect(() => {
+    let highlighted: HTMLElement | null = null
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let frame = 0
+    const clear = () => { clearTimeout(timer); highlighted?.removeAttribute('data-equation-target'); highlighted = null }
+    const highlight = () => {
+      clear()
+      let id: string
+      try { id = decodeURIComponent(window.location.hash.slice(1)) } catch { return }
+      const element = window.document.getElementById(id)
+      if (!element?.matches('.formula-block') || !article.current?.contains(element)) return
+      highlighted = element
+      element.setAttribute('data-equation-target', 'true')
+      element.scrollIntoView({ block: 'center' })
+      timer = setTimeout(clear, 4000)
+    }
+    const outside = (event: PointerEvent) => { if (!highlighted?.contains(event.target as Node)) clear() }
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') clear() }
+    const link = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      const anchor = (event.target as Element).closest('a[href]')
+      if (!anchor) return
+      const url = new URL((anchor as HTMLAnchorElement).href, window.location.href)
+      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash === window.location.hash) { cancelAnimationFrame(frame); frame = requestAnimationFrame(highlight) }
+    }
+    frame = requestAnimationFrame(highlight)
+    window.addEventListener('hashchange', highlight)
+    window.document.addEventListener('pointerdown', outside)
+    window.document.addEventListener('keydown', escape)
+    window.document.addEventListener('click', link)
+    return () => { clear(); cancelAnimationFrame(frame); window.removeEventListener('hashchange', highlight); window.document.removeEventListener('pointerdown', outside); window.document.removeEventListener('keydown', escape); window.document.removeEventListener('click', link) }
+  }, [document.chapterId, document.slug])
+  return <article ref={article} className="mdx-content course-reading-defaults">
     <ReactMarkdown
-      remarkPlugins={[remarkGfm, remarkMath, remarkDirective, [remarkCourseDirectives, { chapterNumber: headingPrefix?.split('.')[0], problemOffset }], [remarkNumberHeadings, { prefix: headingPrefix }]]}
+      remarkPlugins={[remarkGfm, remarkMath, remarkDirective, remarkIndexEquations, [remarkCourseDirectives, { chapterNumber: headingPrefix?.split('.')[0], problemOffset }], [remarkNumberHeadings, { prefix: headingPrefix }]]}
       rehypePlugins={[rehypeKatex, rehypeClassifyGreekMath]}
       components={{
+        a: ({ node: _node, href, children, ...rest }) => {
+          const id = href && localEquationId(href)
+          const local = id ? findCourseEquation(localEquations, id) : undefined
+          if (href && (local || equationTarget(href)?.id.startsWith('eq-'))) {
+            return <EqRef href={local ? `#${encodeURIComponent(local.id)}` : href} localEquation={local}>{children}</EqRef>
+          }
+          return <a href={href} {...rest}>{children}</a>
+        },
         span: ({ node: _node, children, ...rest }: ComponentPropsWithoutRef<'span'> & { node?: unknown }) => {
+          if ('data-course-reference' in rest) {
+            const href = String(rest['data-reference-href' as keyof typeof rest] || '')
+            const section = String(rest['data-reference-section' as keyof typeof rest] || '')
+            const id = String(rest['data-reference-id' as keyof typeof rest] || '')
+            const text = String(rest['data-reference-text' as keyof typeof rest] || '')
+            const referencesCurrentSection = !href && (!section || section === headingPrefix)
+            const remoteSection = referencesCurrentSection ? undefined : section
+            if (rest['data-course-reference' as keyof typeof rest] === 'figref') {
+              const localFigure = referencesCurrentSection ? localFigures.get(id) || localFigures.get(`fig-${id}`) : undefined
+              return <FigRef href={href} section={remoteSection} fig={id} text={text} localFigure={localFigure} />
+            }
+            const local = referencesCurrentSection ? findCourseEquation(localEquations, id) : undefined
+            const format = String(rest['data-reference-format' as keyof typeof rest] || '')
+            return <EqRef href={local ? `#${encodeURIComponent(local.id)}` : href} section={remoteSection} eq={id} text={text} format={format} localEquation={local} />
+          }
           if (rest['data-course-cell-image' as keyof typeof rest]) {
             const value = (name: string) => String(rest[`data-course-${name}` as keyof typeof rest] || '')
             return <MarkdownImage inline src={value('src')} alt={value('alt')} caption={value('caption') || undefined} width={value('width') || undefined} height={value('height') || undefined} />

@@ -6,6 +6,42 @@ Instrucciones y novedades para las cuentas administradoras de MC361. Para escrib
 
 ## Novedades de administración
 
+### 1 de diciembre de 2026 · Workspace más compacto
+
+- **Refinamiento:** una franja global y una barra del documento sustituyen las barras de navegación repetidas. Pulsa la ruta del tema (número y título con flecha) para buscar o cambiar de capítulo y subtema. Los paneles usan un solo encabezado, se contraen con iconos y admiten arrastre o flechas de teclado para ajustar su ancho en escritorio. [Usar la interfaz compacta](#guia-workspace-refinamiento).
+- **Observaciones:** pendientes en el encabezado, filtros discretos, avatar y nombre de perfil cuando está disponible. «+ Nota» crea una observación general; resolver, reabrir y eliminar están en los tres puntos. Pulsa «Responder» para abrir la escritura de una respuesta dentro del hilo. [Revisión académica](#guia-workspace-refinamiento).
+- **Comentarios contextuales:** seleccionar texto muestra la acción junto al fragmento. Al pasar el cursor o enfocar una ecuación, figura, tabla o sección aparece su acción; también puedes usar Ctrl + Alt + M o el icono de comentarios en la esquina de Lectura. La referencia se resalta temporalmente y se informa si ya no coincide.
+- **Comparación:** las vistas y las salidas se reúnen en una barra; sincronización, ajuste de líneas y actualización pasan a «Opciones de comparación» (tres puntos). Renombrar el subtema pasa a «Más acciones» del documento, sin repetir su título sobre el editor.
+- **Estado:** entrega local, sin publicación de la aplicación ni cambios de reglas de Firebase en esta iteración. Se conservan los permisos y el flujo de aprobación existentes.
+
+### 30 de noviembre de 2026 · Permisos de revisión y confirmación de borrado corregidos
+
+- **Permisos ajustados:** solo los administradores crean observaciones generales o contextuales, las resuelven y las reabren. Los colaboradores consultan y responden dentro de sus capítulos asignados, y pueden eliminar sus respuestas propias. La restricción se aplica también en la API y Firestore. [Revisión académica](#guia-workspace-academico).
+- **Corrección de uso:** la papelera abre una confirmación centrada y visible, incluso con un historial largo. Antes la confirmación aparecía debajo de todas las respuestas y podía quedar fuera de la vista. Si falla el borrado, el error aparece dentro de esa ventana, con opción de reintentar o cancelar.
+- **Corrección visual:** «Eliminar observación» muestra el icono y el texto alineados en una fila. [Eliminar mensajes](#guia-workspace-academico).
+- **Estado:** restricción publicada y verificada en Firebase. Compilación, pruebas de API y emulador, clics reales del navegador en historial largo y reintento tras fallo aprobados. La interfaz y la API están actualizadas localmente; no se desplegó la aplicación web.
+
+### 30 de noviembre de 2026 · Revisión enfocada y eliminación de mensajes
+
+- **Mejora de uso:** el administrador inicia en Lectura con árbol y notas en pantallas amplias. El árbol tiene un botón identificado como **Capítulos**; el selector superior muestra **Capítulos y temas**. Los colaboradores inician sin árbol, con edición dividida y notas opcionales. [Experiencias por rol](#guia-workspace-academico).
+- **Corrección:** se quitó la lectura de propuesta aislada dentro de la comparación. Ahora se comparan páginas o cambios resaltados; **Editar contenido** lleva directamente a escribir y **Lectura y notas** regresa a revisar el subtema. El foco de campos se dibuja sobre su borde, sin un recuadro adicional dentro del buscador.
+- **Función nueva:** el autor puede eliminar sus observaciones y respuestas; un administrador también puede moderar mensajes ajenos. Eliminar una observación borra toda su conversación, previa confirmación; eliminar una respuesta quita su texto y registra quién la eliminó. [Eliminar mensajes](#guia-workspace-academico).
+- **Mejora de identificación:** los correos `uni.pe` y `uni.edu.pe` con el patrón institucional se muestran como **Nombre Apellido L.**. No se inventan apellidos completos ni tildes; el correo sigue siendo la identidad de la cuenta.
+- **Estado:** reglas de eliminación publicadas en Firebase y verificadas contra el archivo local; compilación, pruebas de permisos en emulador y comprobación visual aislada de ambos roles aprobadas. La aplicación no se desplegó; queda pendiente el recorrido con cuentas reales.
+
+### 30 de noviembre de 2026 · Habilitadas las observaciones en Firebase
+
+- **Corrección de configuración:** se publicaron las reglas privadas de Firestore que faltaban para guardar y consultar observaciones. Se comprobó que la versión activa coincide con el archivo del proyecto y se conservó un respaldo de la anterior.
+- Si una nota quedó sin guardar, pulsa **Guardar nota** otra vez; **Reintentar carga** únicamente vuelve a consultar la lista. No recargues la página antes de guardar o copiar el texto pendiente. [Usar observaciones](#guia-workspace-academico).
+- **Estado:** reglas publicadas y verificadas; pendiente confirmar el guardado desde una sesión real. Esta operación no desplegó la aplicación web ni publicó contenido académico.
+
+### 30 de noviembre de 2026 · Navegación común y revisión académica
+
+- **Funciones nuevas:** navegación permanente entre los módulos privados; árbol del curso y panel de observaciones contraíbles, con preferencias por cuenta y navegador. [Usar el workspace](#guia-workspace-academico).
+- **Funciones nuevas:** notas generales o vinculadas a texto, ecuaciones, figuras, tablas y secciones; respuestas, autor, fecha, historial, filtros y resolución/reapertura. Son privadas y no se publican con el subtema. [Comentar y revisar](#guia-workspace-academico).
+- **Reorganización:** las operaciones de orden y archivo de capítulos, y las de orden y eliminación de subtemas, pasan a «Más acciones». Renombrar y abrir siguen accesibles. Se reutilizan la comparación publicada, el guardado, el respaldo local y la aprobación.
+- **Publicación pendiente:** se debe desplegar también `firestore.rules`. Con las reglas anteriores aparece un error; las notas nunca se guardan en documentos públicos. Esta entrega no está desplegada.
+
 ### 30 de noviembre de 2026 · Recursos compactos y actualización de Tiempo real
 
 - **Corrección visual:** las tarjetas de Recursos tienen alturas independientes. Se muestran las métricas principales y el resto se consulta en **Más métricas y detalles**. Analytics muestra inicialmente las cuotas diarias de Core y Realtime; se conserva el engranaje individual de cada proveedor. CPU activa se expresa en CPU-h y memoria provisionada en GB-h. [Interpretar Recursos](#guia-recursos-compactos).
@@ -165,8 +201,8 @@ Las conexiones y reglas deben configurarse antes de obtener datos reales. Variab
 
 1. Abre una solicitud de revisión o entra al subtema y pulsa **Revisar cambios**. La comparación sustituye la vista de edición y ocupa todo su ancho, sin ventana flotante. Si hay una copia local pendiente, primero decide si recuperarla o descartarla.
 2. En **Cambios resaltados**, compara **Publicado · antes** con **Propuesta · después**. Rojo indica texto eliminado y verde texto añadido. **Ajustar líneas** actúa sobre ambos lados: activado, ambos adaptan las líneas a su columna; desactivado, ambos permiten desplazamiento horizontal. En dos columnas, **Sincronizar desplazamiento** está activado por defecto; desactívalo para mover cada panel por separado conservando los resaltados. Al activarlo de nuevo, se retoma la zona del último panel desplazado. En pantallas estrechas se utiliza una vista unificada, sin este control de sincronización.
-3. Abre **Vista de la página** para comprobar cómo se presentan las fórmulas, figuras y bloques en cada versión. Si antes no había publicación, el lado anterior lo indica y toda la propuesta es nueva.
-4. Para corregir la propuesta, pulsa **Volver al editor**. Entrar o salir de la comparación no guarda en la plataforma ni publica; el editor conserva su historial de Deshacer.
+3. Usa **Comparar páginas**, la vista inicial, para comprobar cómo se presentan las fórmulas, figuras y bloques en cada versión. Si antes no había publicación, el lado anterior lo indica y toda la propuesta es nueva.
+4. Para corregir la propuesta, pulsa **Editar contenido**. Para volver a revisar el subtema con sus observaciones, pulsa **Lectura y notas**. Entrar o salir de la comparación no guarda en la plataforma ni publica; el editor conserva su historial de Deshacer.
 5. Cuando estés conforme, pulsa **Aprobar y publicar** dentro de la revisión. Se publica el texto de la propuesta revisada, incluidos los cambios aún no guardados que tuviera el editor al abrirla.
 6. Si aparece un aviso de otra edición, pulsa **Actualizar comparación**. Cuando corresponda, utiliza **Cargar borrador actual** y vuelve a revisarlo. Esta acción reemplaza el texto abierto por el actual del servidor; el anterior se puede recuperar con **Deshacer**. Un documento eliminado debe comprobarse desde el panel.
 
@@ -266,3 +302,43 @@ Para diagnosticar un fallo, comparte únicamente el JSON de esta herramienta, nu
 Las funciones del panel actúan sobre contenidos, estructura y accesos. Modificar el diseño, añadir una herramienta o cambiar la configuración técnica requiere trabajar en el código del proyecto. El rol de administrador de la web no concede por sí mismo permisos en GitHub o Firebase. Los cambios de reglas deben publicarse desde una cuenta autorizada en Firebase; guardar este documento o desplegar la web no los publica automáticamente.
 
 La autoría del material académico original corresponde al **Ing. Eden Angel Molina Capcha**. La adaptación de los contenidos a la web y el desarrollo de la plataforma son contribuciones diferentes.
+
+<a id="guia-workspace-academico"></a>
+
+## Espacio de trabajo y observaciones académicas
+
+**Experiencias por rol.** El administrador abre el subtema en Lectura y, en escritorio amplio, ve árbol y notas. Puede contraer ambos paneles; se recuerdan sus preferencias por cuenta y rol en este navegador. El colaborador abre en Vista dividida en escritorio y Editar en pantallas estrechas, sin árbol lateral. Usa **Capítulos y temas** para navegar y abre **Notas** solo cuando lo necesita; se muestran sobre la vista previa sin estrechar el área de escritura. Las notas del colaborador empiezan cerradas al entrar. El cierre devuelve el foco al botón Notas y también se puede usar Escape.
+
+**Comparación y regreso.** «Revisar cambios» abre la comparación publicada/propuesta en páginas. «Cambios resaltados» muestra diferencias del código. Ya no hay una tercera vista que repita la lectura de la propuesta. «Editar contenido» sale directamente al modo Editar, con paneles contraídos; «Lectura y notas» y «Salir de comparación» regresan a la lectura del subtema. No se descarta el contenido ni su historial de deshacer.
+
+**Eliminar mensajes.** En el menú de tres puntos de una observación, «Eliminar observación» pide confirmar el borrado de toda la conversación, incluidas sus respuestas. En una respuesta, el icono de papelera pide confirmar la eliminación de ese mensaje: el texto se borra y queda un evento de eliminación en el historial; las demás intervenciones se conservan. El autor puede borrar sus mensajes; un administrador puede borrar cualquiera de los capítulos a los que tiene acceso. Los permisos se comprueban en el servidor y en Firestore. No hay deshacer después de confirmar.
+
+La barra superior permite cambiar entre módulos sin regresar a capítulos. La sección actual queda resaltada; la guía, el sitio público y la cuenta siguen disponibles. Los módulos exclusivos de administración solo se muestran a administradores.
+
+En un subtema, «Contenido del curso» abre el árbol de capítulos. Selecciona otro tema para navegar; si hay cambios de texto, conserva el diálogo para guardar y continuar, seguir editando o salir sin guardar en la nube. «Notas» abre las observaciones y muestra las pendientes cargadas. Ambos paneles se contraen con su botón de cierre y recuerdan su estado por cuenta y navegador. En pantallas estrechas se abren sobre el documento; al localizar una referencia se cierra Notas para mostrarla. Vista dividida contrae ambos paneles para aprovechar el espacio.
+
+Para una nota general, abre Observaciones y pulsa «+ Nota». Para una nota contextual, selecciona texto en Lectura y pulsa «Comentar selección», o abre «Comentar elemento» y elige una ecuación, figura, tabla o sección. Escribe y guarda la nota. Pulsar su referencia abre Lectura y resalta el elemento. Si el contenido cambió y ya no coincide, se conserva el fragmento y aparece un aviso; las referencias no se actualizan automáticamente.
+
+El hilo permite consultar intervenciones e historial; pulsa «Responder» para escribir una respuesta. «Resolver observación» y «Reabrir observación» añaden eventos sin borrar mensajes anteriores. Actualiza la lista para consultar aportes de otras personas; no hay escucha permanente. Se cargan hasta 100 notas por página, con «Cargar más observaciones»; mientras quedan páginas, los contadores se identifican como parciales. Cada nota admite 5000 caracteres, una referencia de hasta 1000 y 200 eventos; al alcanzar este límite continúa en otra observación.
+
+Solo los administradores crean observaciones, las resuelven y las reabren. Los editores con acceso al capítulo pueden consultarlas y responder. La eliminación conserva los permisos de autor o administrador descritos arriba, también para observaciones propias anteriores a este ajuste. La confirmación de eliminación siempre se abre centrada en la pantalla; puedes cancelar o confirmar, y los errores se muestran en esa misma ventana. Una nota resuelta no aprueba el contenido. Usa «Revisar cambios» para comparar con lo publicado y «Aprobar y publicar» para aprobar, o la publicación directa existente. El flujo de solicitudes y las comprobaciones de concurrencia se conservan. Las notas no bloquean la publicación: revisarlas antes de aprobar es una decisión docente.
+
+Las conversaciones se almacenan separadas de los borradores públicos. No forman parte del Markdown, su exportación ni la página del curso. Publicar una ampliación de permisos requiere desplegar también sus reglas privadas de Firestore. El historial está protegido frente a reescrituras; la eliminación autorizada de mensajes se realiza como se explica arriba. Si falla un guardado, el texto de la nota o respuesta se conserva para reintentar mientras permanezca abierta la página; el respaldo local del documento no incluye notas sin guardar.
+
+<a id="guia-workspace-refinamiento"></a>
+
+## Usar la interfaz compacta del workspace
+
+La franja superior mantiene los módulos permitidos, la guía, el sitio público y la cuenta. En pantallas estrechas las secciones se desplazan horizontalmente dentro de esa franja; el documento no se desplaza horizontalmente por esa navegación.
+
+La barra siguiente contiene una sola ruta del tema, las vistas y las acciones del documento. Pulsa el número y título con la flecha para abrir «Capítulos y temas»: conserva el filtro de capítulo, la búsqueda, la navegación entre temas y «Ver capítulos». Si hay texto pendiente, continúa apareciendo la protección antes de navegar. El icono de guardado distingue guardando, pendiente y sin cambios; su etiqueta describe el estado. Guardar no equivale a publicar.
+
+El icono de panel izquierdo abre o contrae el árbol, cuyo encabezado único es «Contenido del curso». Los números ordenan la jerarquía. Arrastra la separación entre panel y documento, o enfoca esa separación con Tab y usa las flechas: cada pulsación ajusta 16 píxeles. Inicio y Fin eligen los extremos permitidos. El panel de observaciones admite el mismo ajuste por su borde izquierdo. Los anchos y la preferencia de paneles del administrador se recuerdan en este navegador; en pantallas estrechas son paneles superpuestos y no hay tirador de ajuste. El colaborador mantiene su escritura sin árbol y sus observaciones opcionales, sin quitar anchura al código.
+
+En «Observaciones», el contador del encabezado corresponde a las pendientes cargadas. «+ Nota» es la entrada general. Las pestañas filtran la lista; el botón de actualizar consulta aportes recientes. El menú de cada observación contiene Resolver/Reabrir y Eliminar; el menú de cada respuesta contiene su eliminación cuando corresponde. «Responder» abre el campo dentro del hilo. No se cuentan los cambios de estado como respuestas; el historial sigue disponible. La confirmación centrada y la conservación del texto tras errores se mantienen.
+
+Selecciona texto en Lectura para ver «Comentar selección». Para un elemento estructurado, pasa el cursor o enfócalo y usa la acción contextual, o pulsa Ctrl + Alt + M. En móvil y con teclado, el icono de comentarios situado en la esquina superior derecha de Lectura ofrece la lista de ecuaciones, figuras, tablas y secciones. Estas herramientas siguen siendo exclusivas de administración. Al pulsar una referencia, se abre Lectura, se localiza y se resalta durante unos segundos; los fragmentos ausentes o ambiguos muestran un aviso.
+
+«Revisar cambios» conserva la comparación y la aprobación. En «Opciones de comparación» están Actualizar comparación, Sincronizar desplazamiento y, cuando se muestra el código, Ajustar líneas. «Editar contenido» vuelve a escribir; «Lectura y notas» vuelve a revisar. En pantallas estrechas las vistas se eligen con el selector de icono y algunas acciones secundarias pasan a Más acciones.
+
+Se prioriza el nombre de perfil disponible. Si no existe o no es accesible, se conserva la presentación institucional o el identificador anterior. El nombre mostrado nunca sustituye al correo verificado para los permisos. El respaldo local muestra una indicación breve; al pasar el cursor se conserva la explicación completa, y sus fallos permanecen visibles.

@@ -6,6 +6,11 @@ import { ContentProvider } from '@/lib/content-context'
 import { useModalFocus } from '@/lib/use-modal-focus'
 import CoursePreviewFrame from '@/components/course-preview-frame'
 import EditorNavigation from '@/components/editor-navigation'
+import EditorCourseTree from '@/components/editor-course-tree'
+import WorkspacePanelResizer from '@/components/workspace-panel-resizer'
+import PreviewObservationTools from '@/components/preview-observation-tools'
+import ReviewObservations from '@/components/review-observations'
+import type { ObservationAnchor } from '@/lib/review-observations'
 import {
   Bold,
   Pencil,
@@ -23,6 +28,7 @@ import {
   ListOrdered,
   MoreHorizontal,
   PanelLeftOpen,
+  MessageSquare,
   Redo2,
   Sigma,
   Undo2,
@@ -55,6 +61,7 @@ import { chapters, type Chapter } from '@/lib/course-data'
 import { changeCourseStructure, loadCourseCatalog } from '@/lib/course-structure-store'
 import { findSubtopicNumber, findSubtopicTitle, withSubtopicTitle } from '@/lib/course-titles'
 import { matchesPreviousChapterOneRevision } from '@/lib/chapter-one-revision'
+import { createEquationId, migrateEquationLinks } from '@/lib/migrate-equation-links'
 import { loadContentReview } from '@/lib/content-review-client'
 import { sameReviewBaseline, REVIEW_CONFLICT_MESSAGE, type ContentReviewBaseline } from '@/lib/content-review'
 import { publishReviewedContent, saveDraftPreservingPublication } from '@/lib/content-publication'
@@ -65,13 +72,69 @@ import {
 } from '@/lib/content-schema'
 
 const ContentReview = lazy(() => import('@/components/content-review'))
+const EquationReferencePicker = lazy(() => import('@/components/equation-reference-picker'))
 
 export default function ContentEditor({ session, initialChapter, initialSlug }: { session?: any, initialChapter: string, initialSlug: string }) {
+  const isAdmin = session?.role === 'admin'
   const guide = workspaceGuide(session?.role)
   const [document, setDocument] = useState<CourseDocument>(() => ({ ...structuredClone(starterDocument), chapterId: initialChapter, slug: initialSlug }))
   const deferredDocument = useDeferredValue(document)
   const [previewExpanded, setPreviewExpanded] = useState(session?.role === 'admin')
   const [editorOnly, setEditorOnly] = useState(false)
+  const [treeOpen, setTreeOpen] = useState(isAdmin)
+  const [notesOpen, setNotesOpen] = useState(isAdmin)
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false)
+  const [pendingNotes, setPendingNotes] = useState<number | null>(null)
+  const [partialNotes, setPartialNotes] = useState(false)
+  const [noteAnchor, setNoteAnchor] = useState<ObservationAnchor | null>(null)
+  const [treeWidth, setTreeWidth] = useState(232)
+  const [notesWidth, setNotesWidth] = useState(320)
+  const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [anchorNotice, setAnchorNotice] = useState('')
+  const previewRoot = useRef<HTMLDivElement>(null)
+  const preferenceKey = `mc361:workspace-panels:v2:${session?.role}:${session?.email || 'unknown'}`
+  useEffect(() => {
+    try {
+      const preferences = JSON.parse(localStorage.getItem(preferenceKey) || 'null')
+      if (Number.isFinite(preferences?.treeWidth)) setTreeWidth(Math.max(200, Math.min(320, preferences.treeWidth)))
+      if (Number.isFinite(preferences?.notesWidth)) setNotesWidth(Math.max(280, Math.min(420, preferences.notesWidth)))
+      setTreeOpen(isAdmin && (typeof preferences?.tree === 'boolean' ? preferences.tree : window.innerWidth >= 1280))
+      setNotesOpen(isAdmin && (typeof preferences?.notes === 'boolean' ? preferences.notes : window.innerWidth >= 1360))
+    } catch { setTreeOpen(isAdmin && window.innerWidth >= 1280); setNotesOpen(isAdmin && window.innerWidth >= 1360) }
+    setPreferencesLoaded(true)
+  }, [preferenceKey, isAdmin])
+  useEffect(() => {
+    if (preferencesLoaded) try { localStorage.setItem(preferenceKey, JSON.stringify({ tree: treeOpen, notes: notesOpen, treeWidth, notesWidth })) } catch { /* Panels remain usable without storage. */ }
+  }, [treeOpen, notesOpen, treeWidth, notesWidth, preferenceKey, preferencesLoaded])
+  const reportNoteCount = useMemo(() => (count: number | null, partial: boolean) => { setPendingNotes(count); setPartialNotes(partial) }, [])
+  const clearNoteAnchor = useMemo(() => () => setNoteAnchor(null), [])
+  const closeNotesPanel = () => {
+    setNotesOpen(false)
+    window.document.querySelector<HTMLButtonElement>('[aria-controls="editor-notes-panel"]')?.focus()
+  }
+  const commentOn = (anchor: ObservationAnchor) => { if (!isAdmin) return; setNoteAnchor(anchor); setNotesOpen(true); setTreeOpen(window.innerWidth < 1280 ? false : treeOpen) }
+  const locateObservation = (anchor: ObservationAnchor) => {
+    setPreviewExpanded(true); setEditorOnly(false); setMobilePane('preview'); setAnchorNotice('')
+    if (window.innerWidth < 1280) setNotesOpen(false)
+    setTimeout(() => {
+      const root = previewRoot.current
+      if (!root) return
+      if (highlightTimer.current) clearTimeout(highlightTimer.current)
+      root.querySelectorAll('[data-observation-highlight]').forEach(element => element.removeAttribute('data-observation-highlight'))
+      const identified = anchor.targetId ? Array.from(root.querySelectorAll<HTMLElement>('[id]')).find(element => element.id === anchor.targetId) : null
+      const candidates = Array.from(root.querySelectorAll<HTMLElement>('p, h1, h2, h3, h4, figure, table, .katex-display, [id]'))
+      const matching = candidates.filter(element => element.textContent?.includes(anchor.quote) || element.querySelector('img')?.alt === anchor.quote)
+      const ordered = matching.sort((a, b) => (a.textContent?.length || 0) - (b.textContent?.length || 0))
+      const identifiedMatches = identified && (identified.textContent?.includes(anchor.quote) || identified.querySelector('img')?.alt === anchor.quote)
+      if (!identifiedMatches && ordered.length > 1 && ordered[0].textContent === ordered[1].textContent && !ordered[0].contains(ordered[1]) && !ordered[1].contains(ordered[0])) { setAnchorNotice('Hay varios elementos que coinciden con este fragmento. Consulta la referencia de la observación para identificarlo.'); return }
+      const target = identifiedMatches ? identified : ordered[0]
+      if (!target) { setAnchorNotice('La referencia ya no coincide con la lectura actual. Consulta el fragmento conservado en la observación.'); return }
+      target.setAttribute('data-observation-highlight', 'true'); target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      if (!target.hasAttribute('tabindex')) target.tabIndex = -1
+      target.focus({ preventScroll: true })
+      highlightTimer.current = setTimeout(() => target.removeAttribute('data-observation-highlight'), 4000)
+    }, 200)
+  }
   const [savedMarkdown, setSavedMarkdown] = useState<string | null>(null)
   const [navigationTarget, setNavigationTarget] = useState<string | null>(null)
   const [navigationError, setNavigationError] = useState('')
@@ -155,6 +218,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   }, [currentChapter, document.slug])
   
   const [isLoaded, setIsLoaded] = useState(false)
+  const [migratedEquationCount, setMigratedEquationCount] = useState(0)
   const [loadError, setLoadError] = useState<string | null>(null)
   const localBackup = useLocalDraft(
     session?.email ? localDraftKey(session.email, 'chapter', `${initialChapter}/${initialSlug}`) : null,
@@ -188,6 +252,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     if (!session?.email) return;
     setIsLoaded(false);
     setLoadError(null);
+    setMigratedEquationCount(0)
     try {
       const draftId = `${chapterId}_${slug}`;
       const [list, snap] = await Promise.all([
@@ -209,8 +274,11 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
             }
           } catch { /* Preserve the original draft when the source cannot load. */ }
         }
-        setDocument(withSubtopicTitle(loaded, currentTitle));
-        setSavedMarkdown(withSubtopicTitle(loaded, currentTitle).contentMarkdown);
+        const titled = withSubtopicTitle(loaded, currentTitle)
+        const migration = migrateEquationLinks(titled.contentMarkdown, list, findSubtopicNumber(list, chapterId, slug))
+        setDocument({ ...titled, contentMarkdown: migration.markdown })
+        setSavedMarkdown(titled.contentMarkdown)
+        setMigratedEquationCount(migration.count)
       } else {
         // No hay borrador ni versión en Firestore -> Subtema nuevo en blanco
         const initialTitle = currentTitle || 'Subtema';
@@ -251,13 +319,19 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     } finally { titleSaveInFlight.current = false; setIsRenaming(false) }
   }
 
+  function prepareEquationReferences(candidate: CourseDocument) {
+    const section = findSubtopicNumber(courseChapters, candidate.chapterId, candidate.slug)
+    const { markdown } = migrateEquationLinks(candidate.contentMarkdown, courseChapters, section)
+    return markdown === candidate.contentMarkdown ? candidate : { ...candidate, contentMarkdown: markdown }
+  }
+
   const saveDraft = async (status: 'draft' | 'pending_approval', silent = false) => {
     if (localBackup.pending) return false;
     if (!session?.email) { showToast('No tienes sesión activa.', 'error'); return false; }
     try {
       setIsSaving(true);
       const currentTitle = await loadSubtopicTitle(document.chapterId, document.slug);
-      const currentDocument = withSubtopicTitle(document, currentTitle);
+      const currentDocument = prepareEquationReferences(withSubtopicTitle(document, currentTitle));
       await saveDraftPreservingPublication(currentDocument, status, session);
 
       setDocument(currentDocument);
@@ -286,7 +360,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
       const current = await loadContentReview(candidate.chapterId, candidate.slug);
       if (baseline && !sameReviewBaseline(baseline, current)) throw new Error(REVIEW_CONFLICT_MESSAGE);
       if (candidate.title !== current.sectionTitle) throw new Error('El nombre de la sección cambió. Vuelve al editor y carga el nombre actual antes de aprobar.');
-      const currentDocument = { ...candidate, chapterId: current.chapterId, slug: current.slug };
+      const currentDocument = prepareEquationReferences({ ...candidate, chapterId: current.chapterId, slug: current.slug });
       await publishReviewedContent(currentDocument, current.revision, session);
       setSavedMarkdown(currentDocument.contentMarkdown);
       allowedNavigation.current = true;
@@ -325,10 +399,43 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
 
   const editorRef = useRef<any>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [equationPickerOpen, setEquationPickerOpen] = useState(false)
+  const equationSelection = useRef<MarkdownEditorSelection | null>(null)
+  const equationModel = useRef<any>(null)
+  useEffect(() => { setEquationPickerOpen(false) }, [document.chapterId, document.slug])
 
-  function closeReview() {
+  function openEquationPicker() {
+    const editor = editorRef.current
+    const range = editor?.getSelection()
+    if (!range) { showToast('Espera a que cargue el editor y coloca el cursor en el texto.', 'error'); return }
+    equationSelection.current = { startLineNumber: range.startLineNumber, startColumn: range.startColumn, endLineNumber: range.endLineNumber, endColumn: range.endColumn } as MarkdownEditorSelection
+    equationModel.current = editor.getModel()
+    setEquationPickerOpen(true)
+  }
+
+  function insertEquationReference(reference: { section: string; eq: string }) {
+    const editor = editorRef.current
+    if (isSaving || localBackup.pending || !editor || editor.getModel() !== equationModel.current || !equationSelection.current) {
+      showToast('Vuelve a colocar el cursor y elige la ecuación de nuevo.', 'error'); setEquationPickerOpen(false); return
+    }
+    const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    insertEditorTextAtRange(editor, equationSelection.current, `<EqRef section="${escape(reference.section)}" eq="${escape(reference.eq)}" />`, 'equation-reference')
+    setEquationPickerOpen(false)
+    setTimeout(() => editor.focus(), 0)
+    showToast('Referencia insertada. Su número se obtiene de la ecuación original.', 'success')
+  }
+
+  function setEditorView(mode: 'edit' | 'reading' | 'split') {
+    setPreviewExpanded(mode === 'reading'); setEditorOnly(mode === 'edit'); setMobilePane(mode === 'edit' ? 'edit' : 'preview')
+    if (mode === 'split') { setTreeOpen(false); setNotesOpen(false) }
+  }
+
+  function closeReview(mode: 'edit' | 'reading' = 'reading') {
     setReviewDocument(null)
-    setTimeout(() => { reviewButton.current?.focus(); editorRef.current?.layout() }, 0)
+    setPreviewExpanded(mode === 'reading'); setEditorOnly(mode === 'edit'); setMobilePane(mode === 'reading' ? 'preview' : 'edit')
+    if (mode === 'edit') { setTreeOpen(false); setNotesOpen(false) }
+    else if (window.innerWidth >= 1360) { setTreeOpen(isAdmin); setNotesOpen(true) }
+    setTimeout(() => { if (mode === 'edit') editorRef.current?.focus(); else reviewButton.current?.focus(); editorRef.current?.layout() }, 0)
   }
 
   function publishDirectly() {
@@ -418,7 +525,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     if (kind === 'definition') insertMarkdown('\n<Definition title="Definición">\n', '\n</Definition>\n', 'Escribe la definición.')
     else if (kind === 'note') insertMarkdown('\n<Note title="Nota importante">\n', '\n</Note>\n', 'Escribe la observación.')
     else if (kind === 'term') insertMarkdown('<Term definition="Explicación breve del concepto.">', '</Term>', 'término')
-    else if (kind === 'equation-ref') insertMarkdown('[', '](#eq-1.1.1)', 'ecuación (1.1.1)')
+    else if (kind === 'equation-ref') openEquationPicker()
     else if (kind === 'numbered-image') insertMarkdown('\n\n<Image src="figura.png" alt="Descripción de la figura" number="1.1" caption="Explicación de la figura" />\n\n')
     else if (kind === 'example') insertMarkdown('\n<Example number={1} title="Ejemplo resuelto">\n', '\n\n<Solution>\nDescribe la solución paso a paso.\n</Solution>\n</Example>\n', 'Escribe el enunciado.')
     else if (kind === 'problem') insertMarkdown('\n<Problem title="Problema propuesto">\n', '\n\n<Solution>\nDescribe la solución paso a paso.\n</Solution>\n</Problem>\n', 'Escribe el problema.')
@@ -524,15 +631,22 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     );
   }
 
-  return <div className="content-editor">
+  return <div className="content-editor" data-editor-role={session?.role}>
+    {equationPickerOpen && <Suspense fallback={<p role="status">Abriendo selector de ecuaciones…</p>}><EquationReferencePicker chapters={courseChapters} initialChapter={document.chapterId} onClose={() => setEquationPickerOpen(false)} onInsert={insertEquationReference} /></Suspense>}
 
     {navigationTarget && createPortal(<div className="editor-navigation-backdrop"><div ref={navigationDialog} role="dialog" aria-modal="true" aria-labelledby="editor-navigation-title" tabIndex={-1} className="editor-navigation-dialog">
       <h2 id="editor-navigation-title">Tienes cambios sin guardar</h2><p>Guarda el borrador antes de abrir otro subtema. Guardar no publica ni envía el contenido a revisión.</p>
       {navigationError && <p role="alert" className="mt-3 text-[#8b2020]">{navigationError}</p>}
       <div><button type="button" disabled={isSaving} onClick={() => setNavigationTarget(null)} data-modal-autofocus className={workspaceButtonClass()}>Seguir editando</button><button type="button" disabled={isSaving} onClick={() => navigateTo(navigationTarget)} className={workspaceButtonClass('quiet')}>Salir sin guardar en la nube</button><button type="button" disabled={isSaving} onClick={async () => { const destination = navigationTarget; setNavigationError(''); if (await saveDraft('draft', true)) navigateTo(destination); else setNavigationError('No se pudo guardar el borrador. Revisa tu conexión o sesión e inténtalo de nuevo. Tu documento sigue abierto.'); }} className={workspaceButtonClass('primary')}>{isSaving ? 'Guardando…' : 'Guardar y continuar'}</button></div>
     </div></div>, window.document.body)}
-    {session?.role === 'admin' && reviewDocument && <Suspense fallback={<div role="status" className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 bg-[#fbf7f4]"><p>Abriendo revisión…</p><button type="button" onClick={closeReview} className={workspaceButtonClass()}>Volver al editor</button></div>}><ContentReview candidate={reviewDocument} onClose={closeReview} onPublish={publishDraft} onReloadDraft={current => { if (editorRef.current) replaceEditorText(editorRef.current, current.contentMarkdown, 'review-reload', true); setDocument(current); setSavedMarkdown(current.contentMarkdown); setReviewDocument({ ...current }); localBackup.acknowledge({ contentMarkdown: current.contentMarkdown }) }} /></Suspense>}
-    {localBackup.pending && <div className="shrink-0 px-4 pt-3 sm:px-6"><LocalDraftNotice savedAt={localBackup.pending.savedAt} content={localBackup.pending.values.contentMarkdown} onRecover={() => { const recovered = localBackup.recover(); if (recovered) updateMarkdown(recovered.contentMarkdown) }} onDiscard={localBackup.discard} /></div>}
+    {session?.role === 'admin' && reviewDocument && <Suspense fallback={<div role="status" className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 bg-[#fbf7f4]"><p>Abriendo revisión…</p><button type="button" onClick={() => closeReview('reading')} className={workspaceButtonClass()}>Volver al editor</button></div>}><ContentReview candidate={reviewDocument} onClose={closeReview} onPublish={publishDraft} onReloadDraft={current => { if (editorRef.current) replaceEditorText(editorRef.current, current.contentMarkdown, 'review-reload', true); setDocument(current); setSavedMarkdown(current.contentMarkdown); setReviewDocument({ ...current }); localBackup.acknowledge({ contentMarkdown: current.contentMarkdown }) }} /></Suspense>}
+    {localBackup.pending && <div className="shrink-0 px-4 pt-3 sm:px-6"><LocalDraftNotice savedAt={localBackup.pending.savedAt} content={localBackup.pending.values.contentMarkdown} onRecover={() => {
+      const recovered = localBackup.recover()
+      if (!recovered) return
+      const migration = migrateEquationLinks(recovered.contentMarkdown, courseChapters, findSubtopicNumber(courseChapters, document.chapterId, document.slug))
+      updateMarkdown(migration.markdown)
+      setMigratedEquationCount(migration.count)
+    }} onDiscard={localBackup.discard} /></div>}
     {toast && (
       <div className={`fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-xl shadow-[#4b1719]/10 border flex items-center gap-3 z-50 animate-in slide-in-from-bottom-5 fade-in duration-300 ${toast.type === 'success' ? 'bg-[#f4fbf7] border-[#d1e8da] text-[#1c663b]' : 'bg-[#fdf6f6] border-[#f1dada] text-[#8B0000]'}`}>
         {toast.type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <X className="w-5 h-5" />}
@@ -542,18 +656,22 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
 
     <div hidden={Boolean(reviewDocument)} className={reviewDocument ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}>
+
     <div className="editor-command-bar">
+    {isAdmin && <button type="button" className="editor-panel-toggle editor-course-toggle" aria-label={treeOpen ? 'Contraer contenido del curso' : 'Expandir contenido del curso'} title="Contenido del curso" aria-expanded={treeOpen} aria-controls="editor-course-panel" onClick={() => { setTreeOpen(!treeOpen); if (window.innerWidth < 1280) setNotesOpen(false) }}><PanelLeftOpen size={17} aria-hidden="true" /></button>}
     <EditorNavigation chapters={courseChapters.filter(chapter => session?.role === 'admin' || session?.assignedChapters?.includes(chapter.number))} chapter={document.chapterId} slug={document.slug} disabled={isSaving || isUploading || isImporting || isRenaming || isEditingTitle || Boolean(localBackup.pending)} dirty={dirty} saving={isSaving && !publicationInFlight.current} onNavigate={requestNavigation} />
     <div className="editor-workspace-bar">
       <div className="editor-view-modes" role="group" aria-label="Vista del editor">
       <button type="button" aria-pressed={editorOnly && !previewExpanded} onClick={() => { setMobilePane('edit'); setPreviewExpanded(false); setEditorOnly(true) }} className="editor-view-button"><Pencil className="size-4" aria-hidden="true" />Editar</button>
       <button type="button" aria-pressed={previewExpanded} onClick={() => { setMobilePane('preview'); setPreviewExpanded(true); setEditorOnly(false) }} className="editor-view-button"><Eye className="size-4" aria-hidden="true" />Lectura</button>
-      <button type="button" aria-pressed={!previewExpanded && !editorOnly} onClick={() => { setPreviewExpanded(false); setMobilePane('preview'); setEditorOnly(false) }} className="editor-view-button editor-split-button"><PanelLeftOpen className="size-4" aria-hidden="true" />Vista dividida</button>
+      <button type="button" aria-pressed={!previewExpanded && !editorOnly} onClick={() => { setPreviewExpanded(false); setMobilePane('preview'); setEditorOnly(false); setTreeOpen(false); setNotesOpen(false) }} className="editor-view-button editor-split-button"><PanelLeftOpen className="size-4" aria-hidden="true" />Vista dividida</button>
+      </div>
+      <details className="editor-mobile-view"><summary aria-label="Cambiar vista del documento" title="Cambiar vista">{previewExpanded ? <Eye size={17} /> : editorOnly ? <Pencil size={17} /> : <PanelLeftOpen size={17} />}</summary><div>{(['edit', 'reading', 'split'] as const).map(mode => <button type="button" key={mode} aria-pressed={mode === 'reading' ? previewExpanded : mode === 'edit' ? editorOnly && !previewExpanded : !previewExpanded && !editorOnly} onClick={event => { setEditorView(mode); event.currentTarget.closest('details')?.removeAttribute('open') }}>{mode === 'edit' ? 'Editar' : mode === 'reading' ? 'Lectura' : 'Vista dividida'}</button>)}</div></details>
       {session?.role === 'admin' && (
               <button
                 ref={reviewButton}
                 type="button"
-                onClick={() => setReviewDocument({ ...document })}
+                onClick={() => setReviewDocument(prepareEquationReferences(document))}
                 disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)}
                 className="editor-view-button editor-review-button"
                 title="Comparar con la versión publicada"
@@ -562,8 +680,8 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
                 <span className="editor-action-label">Revisar cambios</span>
               </button>
       )}
-      </div>
       <div className="editor-document-actions" role="group" aria-label="Acciones del documento">
+            <button type="button" className="editor-panel-toggle" aria-expanded={notesOpen} aria-controls="editor-notes-panel" title="Observaciones privadas de revisión" onClick={() => { setNotesOpen(!notesOpen); if (window.innerWidth < 1280) setTreeOpen(false) }}><MessageSquare size={16} aria-hidden="true" /><span>Observaciones{pendingNotes !== null ? ` (${pendingNotes}${partialNotes ? '+' : ''})` : ''}</span></button>
 
              <button
               onClick={() => saveDraft('draft')}
@@ -576,7 +694,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
             </button>
             {session?.role === 'admin' ? (
               <>
-              <button type="button" onClick={publishDirectly} disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)} className={workspaceButtonClass('success')} title="Publicar el texto actual sin abrir la comparación"><CheckCircle2 className="size-4" aria-hidden="true" />{publicationInFlight.current ? 'Publicando…' : 'Publicar'}</button>
+              <button type="button" onClick={publishDirectly} disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)} className={workspaceButtonClass('success')} title="Publicar el texto actual sin abrir la comparación"><CheckCircle2 className="size-4" aria-hidden="true" /><span className="editor-primary-label">{publicationInFlight.current ? 'Publicando…' : 'Publicar'}</span></button>
               </>
             ) : (
               <button
@@ -591,7 +709,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
                 title="Enviar a revisión del administrador"
               >
                 <Send className="w-4 h-4" />
-                Solicitar Revisión
+                <span className="editor-primary-label">Solicitar Revisión</span>
               </button>
             )}
       <details ref={moreActions} className="editor-more-actions" onBlur={event => { if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus() } }}>
@@ -601,6 +719,8 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
               {isImporting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileInput className="size-4" aria-hidden="true" />}
               {isImporting ? 'Importando…' : 'Importar del proyecto'}
             </button>
+          {isAdmin && <button type="button" className="editor-compact-review" onClick={() => setReviewDocument(prepareEquationReferences(document))} disabled={isSaving || isImporting || isEditingTitle || Boolean(localBackup.pending)}><FileDiff size={16} aria-hidden="true" />Revisar cambios</button>}
+          <button type="button" disabled={isSaving || isImporting || isEditingTitle} onClick={() => { titleEditCancelled.current = false; setTitleInput(document.title); setIsEditingTitle(true); setPreviewExpanded(false); setEditorOnly(true); setMobilePane('edit') }}><Pencil size={16} aria-hidden="true" />Renombrar subtema</button>
           <button type="button" onClick={downloadMarkdown} className={workspaceButtonClass()} aria-label="Descargar Markdown"><Download size={16} aria-hidden="true" />Exportar Markdown</button>
             <a
               href={guide.href}
@@ -619,10 +739,13 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     </div>
 
     </div>
-    <div className={`editor-canvas ${previewExpanded ? 'editor-canvas-reading' : editorOnly ? 'editor-canvas-writing' : 'editor-canvas-split'}`}>
+    <div className="editor-layout" style={{ '--editor-tree-width': `${treeWidth}px`, '--editor-notes-width': `${notesWidth}px` } as React.CSSProperties} data-tree-open={treeOpen} data-notes-open={notesOpen}>
+    {isAdmin && <aside id="editor-course-panel" hidden={!treeOpen} className="editor-side-panel editor-tree-panel"><div className="workspace-panel-heading"><h2>Contenido del curso</h2><button type="button" className="editor-panel-toggle" aria-label="Contraer contenido del curso" title="Contraer contenido del curso" onClick={() => setTreeOpen(false)}><X size={16} aria-hidden="true" /></button></div><EditorCourseTree chapters={courseChapters.filter(chapter => session?.role === 'admin' || session?.assignedChapters?.includes(chapter.number))} chapter={document.chapterId} slug={document.slug} disabled={isSaving || isUploading || isImporting || isRenaming || isEditingTitle || Boolean(localBackup.pending)} onNavigate={requestNavigation} /></aside>}
+    {isAdmin && treeOpen && <WorkspacePanelResizer panel="editor-course-panel" label="Ancho del contenido del curso" width={treeWidth} min={200} max={320} direction={1} onResize={setTreeWidth} />}
+    <main className={`editor-canvas ${previewExpanded ? 'editor-canvas-reading' : editorOnly ? 'editor-canvas-writing' : 'editor-canvas-split'}`} aria-label="Documento académico">
       <section className={`editor-writing-pane min-w-0 flex-col min-h-0 ${previewExpanded ? 'hidden' : mobilePane === 'edit' ? 'flex' : 'hidden xl:flex'}`}>
         {/* Document Header Info */}
-        <div className="editor-pane-heading">
+        <div className="editor-pane-heading" hidden={!isEditingTitle}>
           <div className="min-w-0 flex-1">
             {isEditingTitle ? (
               <div className="mt-1 flex items-center gap-2">
@@ -680,7 +803,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
 
         <div className="editor-source-surface">
           <fieldset disabled={isSaving || Boolean(localBackup.pending)} onMouseDown={(event) => { if ((event.target as HTMLElement).closest('button')) event.preventDefault() }} className="editor-toolbar min-w-0 shrink-0 flex items-center gap-2 border-b border-[#eadada] bg-[#fbf7f4] p-2 rounded-t-xl">
-            <div role="group" aria-label="Formato del texto" className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto p-1.5">
+            <div role="group" aria-label="Herramientas de edición" className="flex min-w-0 flex-1 flex-wrap items-center gap-0.5 p-1.5">
             <button type="button" className={toolClass} title="Deshacer" aria-label="Deshacer" onClick={() => execCommand('undo')}><Undo2 className="size-4" /></button>
             <button type="button" className={toolClass} title="Rehacer" aria-label="Rehacer" onClick={() => execCommand('redo')}><Redo2 className="size-4" /></button>
             <span className="mx-1 h-6 w-px shrink-0 bg-[#decaca]" aria-hidden="true" />
@@ -695,7 +818,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
             <button type="button" className={toolClass} title="Lista numerada" aria-label="Lista numerada" onClick={() => insertMarkdown('\n1. ', '\n', 'Elemento', '1. ')}><ListOrdered className="size-4" /></button>
             <button type="button" className={toolClass} title="Enlace" aria-label="Enlace" onClick={() => insertMarkdown('[', '](https://ejemplo.com)', 'texto del enlace')}><Link className="size-4" /></button>
             <span className="mx-1 h-6 w-px shrink-0 bg-[#decaca]" />
-            <button type="button" className={toolClass} title="Fórmula" aria-label="Fórmula" onClick={() => insertMarkdown('\n<Formula label="Nombre de la fórmula">\n$$\n', '\n$$\n</Formula>\n', '\\sigma = \\frac{P}{A}')}><Sigma className="size-4" /></button>
+            <button type="button" className={toolClass} title="Fórmula" aria-label="Fórmula" onClick={() => insertMarkdown(`\n<Formula number="true" label="" id="${createEquationId()}">\n$$\n`, '\n$$\n</Formula>\n', '\\sigma = \\frac{P}{A}')}><Sigma className="size-4" /></button>
             <button
               type="button"
               className={toolClass}
@@ -713,8 +836,9 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
             <button type="button" disabled={isUploading} className={toolClass} title="Subir imagen e insertar su enlace en el cursor" aria-label="Subir imagen e insertar enlace" onClick={() => handleImageUploadClick('url')}>
               {isUploading && uploadMode.current === 'url' ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <ImageUp className="size-4" aria-hidden="true" />}
             </button>
-            </div>
+            <button type="button" className={`${toolClass} editor-equation-reference-button`} title="Referenciar ecuación" aria-label="Referenciar ecuación" onClick={openEquationPicker}><BookOpen className="size-4" aria-hidden="true" /></button>
             <ToolbarSelect onChange={insertEducationalBlock} />
+            </div>
           </fieldset>
           {isUploading && <p role="status" className="shrink-0 border-b border-[#eadada] px-3 py-2 text-xs text-[#765e5e]">{uploadMode.current === 'url' ? 'Subiendo imagen e insertando su enlace…' : 'Subiendo imagen para insertarla…'}</p>}
           <div className="relative flex-1 min-h-0">
@@ -752,16 +876,18 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
               className="absolute inset-0 w-full bg-[#fffdfc] outline-none"
             />
           </div>
-          <div className="shrink-0 rounded-b-xl border-t border-[#eadada] bg-[#fbf7f4] px-4 py-2 text-[10px] text-[#967070]"><p>Markdown · GFM · LaTeX · {document.contentMarkdown.length.toLocaleString('es')} caracteres</p><p className="mt-1"><LocalDraftStatus failed={localBackup.failed} savedAt={localBackup.savedAt} /></p></div>
+          <div className="editor-source-status"><span>Markdown · {document.contentMarkdown.length.toLocaleString('es')} caracteres</span>{dirty && migratedEquationCount > 0 && <span role="status">Fórmulas o referencias actualizadas. Guarda el avance para conservarlas.</span>}<LocalDraftStatus compact failed={localBackup.failed} savedAt={localBackup.savedAt} /></div>
         </div>
       </section>
 
       <aside className={`editor-preview-pane min-w-0 flex-col min-h-0 ${editorOnly ? 'hidden' : mobilePane === 'preview' || previewExpanded ? 'flex' : 'hidden xl:flex'}`}>
         <div className="editor-reading-surface">
+          {isAdmin && <PreviewObservationTools root={previewRoot} onComment={commentOn} />}
+          {anchorNotice && <p role="status" className="editor-format-notice">{anchorNotice}</p>}
           {!validation.success && document.contentMarkdown.trim() !== '' && <p role="status" className="editor-format-notice">{validation.errors[0] || 'Revisa el formato del documento.'}</p>}
           <div className="flex-1 min-h-0 overflow-auto bg-[#fbf7f4]">
             <CoursePreviewFrame>
-            <div className="editor-preview-content">
+            <div ref={previewRoot} className="editor-preview-content">
               {currentChapter && <div className="chapter-context mb-7"><div className="chapter-context-title"><span className="chapter-context-number">{currentChapter.number}</span><div><p className="chapter-context-label">Capítulo</p><p className="chapter-context-name">{currentChapter.title}</p></div></div></div>}
               <ContentProvider slug={currentSection?.slug || document.slug}>
               <PreviewErrorBoundary key={previewAttempt} resetKey={deferredDocument.contentMarkdown} onRetry={() => setPreviewAttempt(value => value + 1)}>
@@ -775,6 +901,9 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
           </div>
         </div>
       </aside>
+    </main>
+    {isAdmin && notesOpen && <WorkspacePanelResizer panel="editor-notes-panel" label="Ancho de observaciones" width={notesWidth} min={280} max={420} direction={-1} onResize={setNotesWidth} />}
+    <aside id="editor-notes-panel" onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); closeNotesPanel() } }} hidden={!notesOpen} className="editor-side-panel editor-notes-panel"><ReviewObservations key={`${document.chapterId}/${document.slug}`} chapter={document.chapterId} slug={document.slug.split('/').at(-1)!} session={session} anchor={noteAnchor} onClearAnchor={clearNoteAnchor} onLocate={locateObservation} onCount={reportNoteCount} onClose={closeNotesPanel} /></aside>
     </div>
     </div>
   </div>
@@ -822,7 +951,7 @@ function ToolbarSelect({ onChange }: { onChange: (value: string) => void }) {
   ]
 
   return (
-    <div className="relative shrink-0" ref={containerRef}
+    <div className="relative ml-auto shrink-0" ref={containerRef}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false) }}
       onKeyDown={event => {
         if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false); triggerRef.current?.focus(); return }

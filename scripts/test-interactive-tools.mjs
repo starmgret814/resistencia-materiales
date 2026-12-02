@@ -28,9 +28,11 @@ try {
   compile('components/interactive-tools.tsx', 'tools.mjs', [["'@/lib/interactive-tools'", "'./models.mjs'"], ["'@/lib/mohr-circle'", "'./mohr-model.mjs'"], ["'@/components/mohr-circle'", "'./mohr.mjs'"]])
   compile('lib/remark-number-headings.ts', 'headings.mjs')
   compile('lib/course-markdown.ts', 'markdown.mjs')
+  compile('lib/equation-anchor.ts', 'equation-anchor.mjs')
   compile('components/content-renderer.tsx', 'renderer.mjs', [
+    ["'@/lib/equation-anchor'", "'./equation-anchor.mjs'"],
     ["'@/lib/remark-number-headings'", "'./headings.mjs'"], ["'@/lib/course-markdown'", "'./markdown.mjs'"], ["'@/components/interactive-tools'", "'./tools.mjs'"],
-    [/import \{ Image,.*from '@\/components\/mdx-components'/, 'const Table = ({children}) => <div>{children}</div>; const Image = Table, ImageGrid = Table, Definition = Table, Formula = Table, Example = Table, Problem = Table, Solution = Table, Summary = Table, Term = Table;'],
+    [/import \{ Image,.*from '@\/components\/mdx-components'/, 'const Table = ({children}) => <div>{children}</div>; const Image = Table, ImageGrid = Table, Definition = Table, Formula = Table, Example = Table, Problem = Table, Solution = Table, Summary = Table, Term = Table, EqRef = Table, FigRef = Table;'],
   ])
   const { getInteractiveTool, evaluateTool } = await import(pathToFileURL(path.join(temporary, 'models.mjs')).href)
   const { transformMohr, parseMohrValues, expandMohrRange, elementArrows } = await import(pathToFileURL(path.join(temporary, 'mohr-model.mjs')).href)

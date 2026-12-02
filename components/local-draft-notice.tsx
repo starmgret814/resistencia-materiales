@@ -10,6 +10,7 @@ export function LocalDraftNotice({ savedAt, content, onRecover, onDiscard }: { s
   </section>
 }
 
-export function LocalDraftStatus({ failed, savedAt }: { failed: boolean; savedAt: number | null }) {
-  return <span role={failed ? 'alert' : undefined} className={failed ? 'text-[#9a3412]' : ''}>{failed ? 'No se pudo guardar la copia local. Descarga una copia o guarda tu avance en la plataforma.' : savedAt ? 'Copia local guardada · solo en este navegador' : 'Respaldo local activo · guardar en la plataforma sigue siendo manual'}</span>
+export function LocalDraftStatus({ failed, savedAt, compact = false }: { failed: boolean; savedAt: number | null; compact?: boolean }) {
+  const message = failed ? 'No se pudo guardar la copia local. Descarga una copia o guarda tu avance en la plataforma.' : savedAt ? 'Copia local guardada · solo en este navegador' : 'Respaldo local activo · guardar en la plataforma sigue siendo manual'
+  return <span role={failed ? 'alert' : undefined} title={message} className={failed ? 'text-[#9a3412]' : ''}>{compact && !failed ? savedAt ? 'Copia local guardada' : 'Copia local activa' : message}</span>
 }

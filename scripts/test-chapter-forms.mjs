@@ -24,6 +24,7 @@ const hooks = {
 const controls = load('components/course-structure-controls.tsx', {
   react: hooks, 'react/jsx-runtime': jsx, 'lucide-react': icons,
   '@/lib/course-structure': structure, '@/lib/workspace-controls': styles,
+  '@/components/workspace-secondary-actions': { default: 'secondary-actions' },
 })
 function elements(node) {
   if (!node || typeof node !== 'object') return []

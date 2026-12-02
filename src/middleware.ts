@@ -5,7 +5,7 @@ export const onRequest = defineMiddleware(async ({ url, request, cookies, redire
   const pathname = url.pathname.replace(/\/+$/, '');
   const workspace = pathname.startsWith('/workspace-mc361');
   const login = pathname === '/workspace-mc361/login';
-  const protectedApi = ['/api/publish', '/api/subchapters', '/api/users', '/api/reset-db', '/api/content-review', '/api/analytics', '/api/analytics-realtime', '/api/analytics-diagnostics'].includes(pathname);
+  const protectedApi = ['/api/publish', '/api/subchapters', '/api/users', '/api/reset-db', '/api/content-review', '/api/review-observations', '/api/analytics', '/api/analytics-realtime', '/api/analytics-diagnostics'].includes(pathname);
 
   if (login) {
     const bearer = request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];

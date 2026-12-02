@@ -1,21 +1,24 @@
 import { Select } from '@base-ui/react/select'
 import { Check, ChevronDown } from 'lucide-react'
+import type { RefObject } from 'react'
 
 export interface EditorSelectOption { value: string; label: string; disabled?: boolean }
 
-export default function EditorSelect({ label, accessibleLabel, value, options, disabled, onChange, onOpenChange }: {
+export default function EditorSelect({ label, accessibleLabel, value, options, disabled, onChange, onOpenChange, portalContainer, autoFocus }: {
   label: string; accessibleLabel: string; value: string; options: EditorSelectOption[]; disabled?: boolean
   onChange: (value: string) => void; onOpenChange: (open: boolean) => void
+  portalContainer?: RefObject<HTMLElement | null>
+  autoFocus?: boolean
 }) {
   return <div className="editor-select-field">
     <Select.Root value={value} items={options} disabled={disabled} modal={false}
       onValueChange={next => { if (next !== null) onChange(next) }} onOpenChange={onOpenChange}>
       <Select.Label className="editor-select-label">{label}</Select.Label>
-      <Select.Trigger className="editor-select-trigger" aria-label={accessibleLabel}>
+      <Select.Trigger className="editor-select-trigger" aria-label={accessibleLabel} data-modal-autofocus={autoFocus || undefined}>
         <Select.Value className="editor-select-value" />
         <Select.Icon><ChevronDown size={17} aria-hidden="true" /></Select.Icon>
       </Select.Trigger>
-      <Select.Portal>
+      <Select.Portal container={portalContainer}>
         <Select.Positioner className="editor-select-positioner" align="start" sideOffset={6} alignItemWithTrigger={false}>
           <Select.Popup className="editor-select-popup" data-editor-select-popup>
             <Select.List className="editor-select-list">

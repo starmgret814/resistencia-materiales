@@ -99,7 +99,7 @@ export default function RequestsDashboard() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6 text-[#3b2022]">
+    <div data-workspace-module className="max-w-6xl mx-auto p-6 text-[#3b2022]">
       {loadError && <div role="alert" className="mb-5 rounded-lg border border-[#d5baba] bg-[#f8eaea] p-4 text-sm"><p>{loadError}</p><button type="button" onClick={() => void fetchRequests()} className={`${workspaceButtonClass()} mt-3`}>Reintentar carga</button></div>}
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -130,7 +130,7 @@ export default function RequestsDashboard() {
                 key={req.id}
                 href={`/workspace-mc361/content/chapters/${req.chapterId}/edit?slug=${req.slug}&from=requests`}
                 data-astro-reload
-                className="group flex flex-col gap-4 px-4 py-5 hover:bg-[#FCF9F7] transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                className="group flex flex-col gap-4 px-4 py-3 hover:bg-[#FCF9F7] transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-6"
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <div className="w-10 h-10 rounded-lg bg-[#f5ecec] flex items-center justify-center text-[#7d6060] shrink-0 group-hover:bg-[#8B0000] group-hover:text-white transition-colors">

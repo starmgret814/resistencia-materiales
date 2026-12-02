@@ -83,8 +83,43 @@
     "sections": [
       {
         "id": "4.1",
-        "title": "Subtema inicial",
+        "title": "Estado plano y ecuaciones de transformación de esfuerzos",
         "slug": "04-transformacion-esfuerzos/subtema-inicial"
+      },
+      {
+        "id": "4.2",
+        "title": "Esfuerzos principales y esfuerzo cortante máximo",
+        "slug": "04-transformacion-esfuerzos/esfuerzos-principales-y-esfuerzo-cortante-maximo"
+      },
+      {
+        "id": "4.3",
+        "title": "Círculo de Mohr para esfuerzos",
+        "slug": "04-transformacion-esfuerzos/circulo-de-mohr-para-esfuerzos"
+      },
+      {
+        "id": "4.4",
+        "title": "Problemas - Transformación de Esfuerzos",
+        "slug": "04-transformacion-esfuerzos/problemas"
+      },
+      {
+        "id": "4.5",
+        "title": "Estado plano de deformaciones y ecuaciones de transformación",
+        "slug": "04-transformacion-esfuerzos/transformacion-de-deformaciones"
+      },
+      {
+        "id": "4.6",
+        "title": "Deformaciones principales - Circulo de Mohr",
+        "slug": "04-transformacion-esfuerzos/asd"
+      },
+      {
+        "id": "4.7",
+        "title": "Galgas extensométricas y rosetas",
+        "slug": "04-transformacion-esfuerzos/asd2"
+      },
+      {
+        "id": "4.8",
+        "title": "Problemas - Transformación de Deformaciones",
+        "slug": "04-transformacion-esfuerzos/problemas---transformacion-de-deformaciones"
       }
     ]
   },
