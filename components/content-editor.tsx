@@ -1,9 +1,7 @@
 'use client'
 
 import { lazy, Suspense, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { ContentProvider } from '@/lib/content-context'
-import { useModalFocus } from '@/lib/use-modal-focus'
 import CoursePreviewFrame from '@/components/course-preview-frame'
 import EditorNavigation from '@/components/editor-navigation'
 import EditorCourseTree from '@/components/editor-course-tree'
@@ -146,11 +144,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     }, 200)
   }
   const [savedMarkdown, setSavedMarkdown] = useState<string | null>(null)
-  const [navigationTarget, setNavigationTarget] = useState<string | null>(null)
-  const [navigationError, setNavigationError] = useState('')
-  const navigationDialog = useRef<HTMLDivElement>(null)
   const allowedNavigation = useRef(false)
-  useModalFocus(Boolean(navigationTarget), navigationDialog, () => { if (!isSaving) setNavigationTarget(null) })
   const dirty = savedMarkdown !== null && document.contentMarkdown !== savedMarkdown
   useEffect(() => {
     if (!dirty) return
@@ -287,7 +281,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
         const titled = withSubtopicTitle(loaded, currentTitle)
         const migration = migrateEquationLinks(titled.contentMarkdown, list, findSubtopicNumber(list, chapterId, slug))
         setDocument({ ...titled, contentMarkdown: migration.markdown })
-        setSavedMarkdown(titled.contentMarkdown)
+        setSavedMarkdown(migration.markdown)
         setMigratedEquationCount(migration.count)
       } else {
         // No hay borrador ni versión en Firestore -> Subtema nuevo en blanco
@@ -628,8 +622,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   const navigateTo = (href: string) => { allowedNavigation.current = true; window.location.assign(href) }
   const requestNavigation = (href: string) => {
     if (isSaving || isUploading || isImporting || isRenaming || isEditingTitle || localBackup.pending) return
-    if (dirty) { setNavigationError(''); setNavigationTarget(href) }
-    else navigateTo(href)
+    navigateTo(href)
   }
 
   if (!isLoaded || loadError) {
@@ -645,11 +638,6 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   return <div className="content-editor" data-editor-role={session?.role}>
     {equationPickerOpen && <Suspense fallback={<p role="status">Abriendo selector de ecuaciones…</p>}><EquationReferencePicker chapters={courseChapters} initialChapter={document.chapterId} onClose={() => setEquationPickerOpen(false)} onInsert={insertEquationReference} /></Suspense>}
 
-    {navigationTarget && createPortal(<div className="editor-navigation-backdrop"><div ref={navigationDialog} role="dialog" aria-modal="true" aria-labelledby="editor-navigation-title" tabIndex={-1} className="editor-navigation-dialog">
-      <h2 id="editor-navigation-title">Tienes cambios sin guardar</h2><p>Guarda el borrador antes de abrir otro subtema. Guardar no publica ni envía el contenido a revisión.</p>
-      {navigationError && <p role="alert" className="mt-3 text-[#8b2020]">{navigationError}</p>}
-      <div><button type="button" disabled={isSaving} onClick={() => setNavigationTarget(null)} data-modal-autofocus className={workspaceButtonClass()}>Seguir editando</button><button type="button" disabled={isSaving} onClick={() => navigateTo(navigationTarget)} className={workspaceButtonClass('quiet')}>Salir sin guardar en la nube</button><button type="button" disabled={isSaving} onClick={async () => { const destination = navigationTarget; setNavigationError(''); if (await saveDraft('draft', true)) navigateTo(destination); else setNavigationError('No se pudo guardar el borrador. Revisa tu conexión o sesión e inténtalo de nuevo. Tu documento sigue abierto.'); }} className={workspaceButtonClass('primary')}>{isSaving ? 'Guardando…' : 'Guardar y continuar'}</button></div>
-    </div></div>, window.document.body)}
     {session?.role === 'admin' && reviewDocument && <Suspense fallback={<div role="status" className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 bg-[#fbf7f4]"><p>Abriendo revisión…</p><button type="button" onClick={() => closeReview('reading')} className={workspaceButtonClass()}>Volver al editor</button></div>}><ContentReview candidate={reviewDocument} onClose={closeReview} onPublish={publishDraft} onReloadDraft={current => { if (editorRef.current) replaceEditorText(editorRef.current, current.contentMarkdown, 'review-reload', true); setDocument(current); setSavedMarkdown(current.contentMarkdown); setReviewDocument({ ...current }); localBackup.acknowledge({ contentMarkdown: current.contentMarkdown }) }} /></Suspense>}
     {localBackup.pending && <div className="shrink-0 px-4 pt-3 sm:px-6"><LocalDraftNotice savedAt={localBackup.pending.savedAt} content={localBackup.pending.values.contentMarkdown} onRecover={() => {
       const recovered = localBackup.recover()
