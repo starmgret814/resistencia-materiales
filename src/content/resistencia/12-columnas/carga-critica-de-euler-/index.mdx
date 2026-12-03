@@ -1,0 +1,335 @@
+# Carga Crítica y Fórmula de Euler
+
+La carga axial máxima que puede soportar una columna al borde del pandeo se conoce como *carga crítica ($P_{cr}$)*. Cualquier incremento superior a este valor provocará que la columna pierda su estabilidad y sufra una deflexión lateral. 
+
+
+## Estabilidad de Columnas (Modelo de barras rígidas y resortes)
+
+
+Para comprender mejor cómo se origina esta inestabilidad sin recurrir de inmediato a la complejidad matemática de la ecuación diferencial, podemos analizar un sistema simplificado compuesto por barras rígidas conectadas mediante un pasador y controladas por un elemento elástico (un resorte rotacional de rigidez $K$).
+
+
+<ImageGrid columns={2}>
+  <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795742329/tmoyg4tfkdinydw6fpuj.svg" alt="Descripción de la primera imagen" number="12.2" caption="Modelo simplificado de una columna"  />
+
+  <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795742365/xrvck6wzgvhuk3u7quzm.svg" alt="Descripción de la segunda imagen" number="12.3" caption="Modelo simplificado de una columna" idth="400px" o width="78.5%"/>
+</ImageGrid>
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795742388/tmu6qna1vdmdehxdb9kz.svg" alt="Descripción de la figura" number="12.4" idth="400px" o width="60%" />
+
+### Análisis del Momento Actuante ($M_a$)
+
+Cuando la carga axial $P$ sufre una perturbación lateral, la estructura se desvía un ángulo $\theta$ y el nudo central se desplaza una distancia horizontal $\Delta$, por trigonometría en la barra superior:
+
+$$ 
+\Delta = \frac{L}{2} \sin\theta 
+$$
+
+El *momento actuante* (generado por la fuerza externa $P$ que intenta desestabilizar la columna) se calcula multiplicando la carga por su brazo de palanca horizontal ($\Delta$):
+
+
+<Formula boxed="true">
+$$
+M_a = P \left(\frac{L}{2}\right) \sin\theta 
+$$
+</Formula>
+
+
+
+### 2. Análisis del Momento Resistente ($M_r$)
+Cuando ambas barras giran un ángulo $\theta$ en direcciones opuestas, el *ángulo de giro relativo total* que experimenta el resorte en el pasador central es la suma de ambos giros ($2\theta$). 
+
+Dado que el momento de un resorte rotacional es proporcional a su rigidez $K$ y al ángulo de giro total, el *momento resistente* (que intenta devolver la barra a la vertical) es:
+
+<Formula boxed="true">
+$$
+M_r = K(2\theta) 
+$$
+</Formula>
+
+
+
+### 3. Criterios de Estabilidad del Sistema
+Comparando ambos momentos, definimos los estados de equilibrio de la estructura:
+* *Si $M_a < M_r$:* El resorte domina y la estructura regresa a la vertical $\rightarrow$ *Sistema Estable*
+* *Si $M_a > M_r$:* El momento externo supera al resorte y la estructura colapsa $\rightarrow$ *Sistema Inestable*
+* *Si $M_a = M_r$:* Estado límite donde ocurre la *carga crítica ($P_{cr}$)* del sistema.
+
+### 4. Deducción de la Carga Crítica ($P_{cr}$)
+Igualando los momentos en la condición crítica:
+$$ P_{cr} \left(\frac{L}{2}\right) \operatorname{sen}\theta = K(2\theta) $$
+
+Para *pequeñas deflexiones* (donde $\operatorname{sen}\theta \approx \theta$) ), reemplazamos y simplificamos el ángulo $\theta$:
+$$ P_{cr} \left(\frac{L}{2}\right) \theta = K(2\theta) \implies P_{cr} \left(\frac{L}{2}\right) = 2K $$
+
+Despejando la *carga crítica*, obtenemos la expresión final:
+
+<Formula  boxed="true">
+$$ P_{cr} = \frac{4K}{L} $$
+</Formula>
+
+
+Donde:
+* **$P_{cr}$**: Carga crítica del sistema.
+* **$K$**: Rigidez del resorte rotacional.
+* **$L$**: Longitud total del sistema de barras rígidas.
+
+
+
+<Example number={1} title="Ejemplo para el Modelo Discreto (Rigidez Rotacional)">
+
+Un sistema estructural simplificado consta de dos barras rígidas unidas por una articulación central que cuenta con un resorte rotacional de rigidez $K = 1,500 \text{ kN}\cdot\text{m/rad}$. Si la longitud total del sistema es $L = 4 \text{ m}$, determine la carga crítica de pandeo $P_{cr}$
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795741509/mmzir4ykbbdssariflwg.svg" alt="Descripción de la imagen" caption="Figura" idth="400px" o width="50%"/>
+
+<Solution>
+> Aplicamos directamente la fórmula obtenida del equilibrio del modelo discreto:
+> 
+
+> $\displaystyle P_{cr} = \frac{4K}{L} = \frac{4(1,500 \text{ kN}\cdot\text{m})}{4 \text{ m}} = 1,500 \text{ kN}$
+
+</Solution>
+</Example>
+
+
+
+## Fórmula de Euler
+
+Ahora que conocemos los conceptos físicos de estabilidad y carga crítica a través del modelo discreto, damos el salto al análisis continuo de una columna esbelta. En esta sección determinaremos la carga crítica de pandeo para una columna que esta soportada mediante articulaciones como se muestra en la figura 12.5, para ello partiremos de las siguientes condiciones ideales:
+
+- Geometría y material: Columna perfectamente recta, homogénea y elástico-lineal.
+
+- Aplicación de carga: Fuerza axial centrada exactamente en su centroide.
+
+- Deformación: Restringida a un único plano.
+
+Cuando la carga supera su límite crítico, ocurre una inestabilidad geométrica conocida como **pandeo**, para determinar la carga critica y la forma pandeada de la columna, es necesario aplicar la ecuación, que relaciona el momento interno de la columna con su forma flexionada.
+
+
+<ImageGrid columns={2}>
+  <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795744606/gyyagoc1skogcugehl3f.svg" alt="Descripción de la primera imagen" number="12.5" caption="Figura 1" width="90%"/>
+
+  <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795744573/fqixlsxat3utz7x7p2wt.svg" alt="Descripción de la segunda imagen" number="12.6" caption="Figura 2" width="75.5%" />
+</ImageGrid>
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795742881/rnslk8ssxgelqtpzqdy0.svg" alt="Descripción de la figura" number="12.7" idth="400px" o width="60%" />
+
+
+
+Considerando una columna articulada de longitud $L$ bajo una carga de compresión axial $P$, al tomar momentos respecto al extremo inferior se obtiene la relación entre el momento flector interno y la deflexión lateral $y(x)$:
+
+<Formula number="true" id="eq-12.1">
+$$
+M = -P y
+$$
+</Formula>
+
+Aplicando la ecuación diferencial de la elástica que relaciona la curvatura de la viga/columna con su momento interno:
+
+<Formula number="true" id="eq-12.2">
+$$
+\frac{d^2y}{dx^2} = \frac{M}{EI}
+$$
+</Formula>
+
+Sustituyendo la <EqRef section="12.2" eq="12.1" /> en la <EqRef section="12.2" eq="12.2" /> y ordenando los términos a un lado:
+
+<Formula number="true" id="eq-12.3">
+$$
+\frac{d^2y}{dx^2} + \frac{P}{EI}\,y = 0
+$$
+</Formula>
+
+Para simplificar la escritura, definimos el parámetro:
+
+<Formula number="true" id="eq-12.4">
+$$
+k^2 = \frac{P}{EI}
+$$
+</Formula>
+
+Con esta sustitución, obtenemos una <Term definition="Ecuación diferencial lineal de segundo orden igualada a cero (sin término independiente o de forzamiento), cuya solución general se construye a partir de las raíces de su ecuación característica.">ecuación diferencial homogénea</Term> de segundo orden con coeficientes constantes:
+
+$$
+\frac{d^2y}{dx^2} + k^2 y = 0
+$$
+
+Para resolverla, se plantea su ecuación característica ($r^2 + k^2 = 0$), cuyas raíces imaginarias ($\pm ki$) dan lugar a una combinación de funciones trigonométricas. De este modo, su solución general es:
+
+$$
+y(x) = C_1 \sin(kx) + C_2 \cos(kx)
+$$
+
+
+Evaluamos las <Term definition="Condiciones de apoyo en los extremos de la columna que restringen su desplazamiento o giro y permiten hallar las constantes de integración.">condiciones de contorno</Term> en ambos extremos articulados (figura 12.7a), donde la deflexión lateral es nula: $y(0) = 0$ y $y(L) = 0$.
+
+- Al evaluar $x = 0$: $y(0) = C_1 \sin(0) + C_2 \cos(0) = C_2 = 0$, por lo que $C_2 = 0$.
+- Al evaluar $x = L$: $y(L) = C_1 \sin(kL) = 0$. Para obtener una <Term definition="Solución distinta de cero (C1 ≠ 0), que representa una deflexión lateral real de la columna y no solo su forma recta inicial.">solución no trivial</Term> (el pandeo real de la columna), debe cumplirse que $\sin(kL) = 0$, lo que ocurre cuando:
+
+$$
+kL = n\pi \qquad (n = 1, 2, 3, \dots)
+$$
+
+Despejando $k$ y elevando al cuadrado:
+
+<Formula number="true" id="eq-12.5">
+$$
+k^2 = \frac{n^2\pi^2}{L^2}
+$$
+</Formula>
+
+Igualando la <EqRef section="12.2" eq="12.4" /> con la <EqRef section="12.2" eq="12.5" /> y despejando la carga axial $P$, obtenemos la expresión general para las cargas críticas según el modo de pandeo:
+
+<Formula number="true" id="eq-12.6">
+$$
+P_{\text{cr}} = \frac{n^2\pi^2 EI}{L^2}
+$$
+</Formula>
+
+Aquí, $n$ representa el **modo de pandeo** (cantidad de medias ondas a lo largo de la longitud $L$). El menor valor de carga crítica y el más importante en el diseño ocurre en el **modo fundamental** ($n = 1$), lo que conduce a la **fórmula de Euler**:
+
+<Formula number="true" id="eq-12.7" boxed="true">
+$$
+P_{\text{cr}} = \frac{\pi^2 EI}{L^2}
+$$
+</Formula>
+
+
+En muchas aplicaciones prácticas es más conveniente expresar la fórmula en función del esfuerzo promedio y de las propiedades geométricas de la sección. Usando la relación $I = A r^2$, donde $A$ es el área de la sección transversal y $r$ es el **radio de giro** (usualmente el mínimo):
+
+
+
+<Formula boxed="true" number="true" id="eq-12.8">
+$$
+P_{\text{cr}} = \frac{\pi^2 E A}{(L/r)^2}
+$$
+</Formula>
+
+
+Dividiendo entre el área $A$ se obtiene el **esfuerzo crítico de pandeo** ($\sigma_{\text{cr}} = P_{\text{cr}}/A$):
+
+<Formula number="true" id="eq-12.9" boxed="true">
+$$
+\sigma_{\text{cr}} = \frac{\pi^2 E}{(L/r)^2}
+$$
+</Formula>
+
+Donde:
+- **$P_{\text{cr}}$**: Carga crítica de Euler (carga axial máxima teórica antes de que inicie el pandeo elástico).
+- **$\sigma_{\text{cr}}$**: Esfuerzo normal promedio en la columna justo antes de iniciarse el pandeo elástico. Para que esta fórmula elástica sea válida, debe cumplirse que $\sigma_{\text{cr}} \le \sigma_Y$ (donde $\sigma_Y$ es el esfuerzo de cedencia del material).
+- **$E$**: Módulo de elasticidad del material.
+- **$I$**: Momento de inercia mínimo de la sección transversal (el pandeo ocurre alrededor del eje con menor rigidez a flexión).
+- **$L$**: Longitud sin soporte de la columna con extremos articulados.
+- **$r$**: Radio de giro mínimo de la sección transversal, calculado como $r = \sqrt{I/A}$ a partir del menor momento de inercia $I$.
+
+La relación geométrica $L/r$ en la <EqRef section="12.2" eq="12.8" /> se denomina **relación de esbeltez** y mide qué tan flexible o esbelta es la columna; más adelante nos servirá para clasificar columnas y determinar si gobierna el pandeo elástico, el pandeo inelástico o la fluencia/compresión del material.
+
+### Carga y esfuerzo permisibles (factor de seguridad)
+
+En la práctica estructural, no se diseña una columna para operar exactamente en su carga o esfuerzo crítico, ya que pequeñas imperfecciones iniciales, excentricidades o variaciones en las cargas podrían desencadenar el pandeo de forma repentina. Por ello, se introduce un <Term definition="Coeficiente mayor que la unidad (N > 1) que reduce la capacidad crítica teórica para aportar un margen de seguridad frente a incertidumbres geométricas, de carga y de material.">factor de seguridad</Term> $N$.
+
+La **carga axial permisible** se define como:
+
+<Formula number="true" id="eq-12.10" boxed="true">
+$$
+P_{\text{perm}} = \frac{P_{\text{cr}}}{N} = \frac{\pi^2 E I }{N L^2} = \frac{\pi^2 E A}{N(L/r)^2} 
+$$
+</Formula>
+
+De forma análoga, dividiendo entre el área $A$ o aplicando directamente el factor $N$ a la <EqRef section="12.2" eq="12.9" />, se obtiene el **esfuerzo permisible por pandeo elástico**:
+
+<Formula number="true" id="eq-12.11" boxed="true">
+$$
+\sigma_{\text{perm}} = \frac{\sigma_{\text{cr}}}{N} = \frac{\pi^2 E}{N\,(L/r)^2}
+$$
+</Formula>
+
+Donde:
+- **$P_{\text{perm}}$**: Carga axial permisible de diseño de la columna.
+- **$\sigma_{\text{perm}}$**: Esfuerzo normal promedio permisible por pandeo elástico ($\sigma_{\text{perm}} = P_{\text{perm}}/A$).
+- **$N$**: Factor de seguridad ($N > 1$), elegido según el código de diseño, el tipo de estructura y el nivel de confianza requerido.
+
+En un diseño completo, además del criterio de pandeo elástico dado por la <EqRef section="12.2" eq="12.10" />, debe verificarse que el esfuerzo normal promedio de trabajo ($\sigma = P/A$) no supere el esfuerzo admisible asociado a la **fluencia** del material (por ejemplo, $\sigma_Y / N$, o el límite que indique la norma aplicable). Así, en columnas esbeltas suele gobernar el pandeo elástico, mientras que en columnas más cortas o robustas la fluencia del material limita antes la capacidad.
+
+### Momentos de inercia de áreas comunes
+A continuación se presenta una tabla con los momentos de inercia más comunes de secciones transversales básicas, necesarios para evaluar la rigidez a la flexión y la carga crítica de pandeo en las fórmulas de columnas. Tenga en cuenta que los ejes indicados en cada figura definen si el valor corresponde a un eje centroidal o de referencia.
+
+align="center" columnWidths="34%, 22%, 22%, 22%" minWidth="44rem" imageWidth="260px" imageHeight="140px"
+
+<Table title="Momentos de inercia de áreas comunes" align="center" width="100%" columnWidths="58%, 42%" minWidth="52rem" imageWidth="380px" imageHeight="380px">
+
+| Sección | Momentos de inercia |
+| --- | --- |
+| ![Rectángulo](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795394199/qpzcl2ldgvrnrvmjrsvf.svg "Rectángulo") | $\begin{array}{rl} \bar{I}_{x'} &= \dfrac{1}{12}\,b\,h^{3} \\[8pt] \bar{I}_{y'} &= \dfrac{1}{12}\,b^{3}h \\[8pt] I_{x} &= \dfrac{1}{3}\,b\,h^{3} \\[8pt] I_{y} &= \dfrac{1}{3}\,b^{3}h \\[8pt] J_{C} &= \dfrac{1}{12}\,b\,h\,(b^{2}+h^{2}) \end{array}$ |
+| ![Triángulo](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795394840/mbuau5twsmu0dtt0yxyp.svg "Triángulo") | $\begin{array}{rl} \bar{I}_{x'} &= \dfrac{1}{36}\,b\,h^{3} \\[8pt] I_{x} &= \dfrac{1}{12}\,b\,h^{3} \end{array}$ |
+| ![Círculo](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795394912/jynjvgh8ys1dc0gms33z.svg "Círculo") | $\begin{array}{rl} \bar{I}_{x} = \bar{I}_{y} &= \dfrac{1}{4}\,\pi r^{4} \\[8pt] J_{O} &= \dfrac{1}{2}\,\pi r^{4} \end{array}$ |
+| ![Semicírculo](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795394954/glwr1vrawy5c2ms5sl7f.svg "Semicírculo") | $\begin{array}{rl} \bar{I}_{x} = \bar{I}_{y} &= \dfrac{1}{8}\,\pi r^{4} \\[8pt] J_{O} &= \dfrac{1}{4}\,\pi r^{4} \end{array}$ |
+| ![Cuarto de círculo](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795394981/ppn4huxs7f0gpvdqsdex.svg "Cuarto de círculo") | $\begin{array}{rl} \bar{I}_{x} = \bar{I}_{y} &= \dfrac{1}{16}\,\pi r^{4} \\[8pt] J_{O} &= \dfrac{1}{8}\,\pi r^{4} \end{array}$ |
+| ![Elipse](https://res.cloudinary.com/dtjpmhekb/image/upload/v1795395011/offf6ncbokcteryplrsi.svg "Elipse") | $\begin{array}{rl} \bar{I}_{x} &= \dfrac{1}{4}\,\pi a\,b^{3} \\[8pt] \bar{I}_{y} &= \dfrac{1}{4}\,\pi a^{3}b \\[8pt] J_{O} &= \dfrac{1}{4}\,\pi a\,b\,(a^{2}+b^{2}) \end{array}$ |
+
+</Table>
+
+
+
+<Example number={2} title="Ejemplo para la Fórmula de Euler Estándar (Articulada - Articulada)">
+> Una columna de acero de sección transversal con un momento de inercia mínimo $I = 12 \times 10^{-6} \text{ m}^4$ y longitud $L = 3 \text{ m}$ está simplemente apoyada en ambos extremos (articulada-articulada). Considere el módulo de elasticidad del acero $E = 200 \text{ GPa}$. Calcule la carga crítica de Euler.
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795742957/onazyuvwwriulm5b3jdp.svg" alt="Descripción de la imagen"  idth="400px" o width="50%"/>
+
+<Solution>
+> Como los extremos son articulados, el factor de longitud efectiva es $K = 1.0$. Aplicamos la fórmula de Euler:
+> 
+
+> $\displaystyle P_{cr} = \frac{\pi^2 E I}{L^2}$
+> 
+> 
+> Sustituyendo los valores en unidades coherentes ($E = 200 \times 10^9 \text{ N/m}^2$):
+> 
+
+> $\displaystyle P_{cr} = \frac{\pi^2 (200 \times 10^9 \text{ Pa})(12 \times 10^{-6} \text{ m}^4)}{(3 \text{ m})^2} \approx 2,631.89 \text{ kN}$
+
+</Solution>
+</Example>
+
+
+<Example number={3} title="Ejemplo Aplicado - Dependencia del Momento de Inercia ">
+Una columna de acero de longitud $L = 4 \text{ m}$ con apoyos articulados en ambos extremos posee una sección transversal rectangular de base $b = 50 \text{ mm}$ y altura $h = 100 \text{ mm}$. Si el módulo de elasticidad del acero es $E = 200 \text{ GPa}$, determine la carga crítica de Euler.
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795743003/t7j5mlxmf3pwy1jvkpcs.svg" alt="Descripción de la imagen" idth="400px" o width="50%" />
+
+
+<Solution>
+> Paso 1: Determinar los momentos de inercia:
+ 
+ Las fórmulas para una sección rectangular son $I_x = \frac{b h^3}{12}$ e $I_y = \frac{h b^3}{12}$ :
+
+> $\displaystyle I_x = \frac{(0.05 \text{ m})(0.10 \text{ m})^3}{12} = 4.167 \times 10^{-6} \text{ m}^4$
+
+> 
+
+> $\displaystyle I_y = \frac{(0.10 \text{ m})(0.05 \text{ m})^3}{12} = 1.042 \times 10^{-6} \text{ m}^4$
+
+> 
+> Paso 2: Seleccionar el momento de inercia mínimo ($I_{min}$).
+> Como la columna pandeará inevitablemente en la dirección de menor resistencia, comparamos ambos resultados y seleccionamos el menor:
+> 
+
+> $\displaystyle I = I_{min} = I_y = 1.042 \times 10^{-6} \text{ m}^4$
+> 
+> Paso 3: Calcular la carga crítica de Euler.
+> Aplicamos la fórmula utilizando $I_{min}$ :
+> 
+> $\displaystyle P_{cr} = \frac{\pi^2 E I}{(L)^2}$
+
+> 
+> Sustituyendo los valores ($E = 200 \times 10^9 \text{ Pa}$ y $L = 4 \text{ m}$):
+> 
+> $\displaystyle P_{cr} = \frac{\pi^2 (200 \times 10^9 \text{ Pa})(1.042 \times 10^{-6} \text{ m}^4)}{(1.0 \times 4 \text{ m})^2} \approx 128.45 \text{ kN}$
+
+</Solution>
+</Example>
+
+
