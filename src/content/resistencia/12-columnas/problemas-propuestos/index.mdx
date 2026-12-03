@@ -1,0 +1,113 @@
+# Problemas propuestos
+
+
+
+<Problem title="Título del problema" image="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986499/dz4nuladsgqzf63uuqxc.svg" imageAlt="Diagrama del problema" imageWidth="38%" imagePosition="right">
+
+El elemento $\text{W}8 \times 31$ de acero A-36 que se muestra en la figura 13-8 debe usarse como una columna conectada por pasadores. Determine la mayor carga axial que puede soportar antes de que comience a pandearse o antes de que el acero ceda.
+
+<Solution>
+Con base en la tabla de los perfiles W, el área de la sección transversal de la columna y los momentos de inercia son $A = 9.13\text{ pulg}^2$, $I_x = 110\text{ pulg}^4$ e $I_y = 37.1\text{ pulg}^4$. Por inspección, el pandeo se producirá alrededor del eje $y\text{-}y$. ¿Por qué? Al aplicar la ecuación 13-5, se tiene:
+
+$$P_{\text{cr}} = \frac{\pi^2 E I}{L^2} = \frac{\pi^2 [29(10^3)\text{ kip/pulg}^2](37.1\text{ pulg}^4)}{[12\text{ pies}(12\text{ pulg/pies})]^2} = 512\text{ kip}$$
+
+Cuando está completamente cargada, el esfuerzo de compresión promedio en la columna es:
+
+$$\sigma_{\text{cr}} = \frac{P_{\text{cr}}}{A} = \frac{512\text{ kip}}{9.13\text{ pulg}^2} = 56.1\text{ ksi}$$
+
+Como este esfuerzo excede el esfuerzo de cedencia ($36\text{ ksi}$), la carga $P$ se determina a partir de la compresión simple:
+
+$$36\text{ ksi} = \frac{P}{9.13\text{ pulg}^2}; \qquad P = 329\text{ kip} \qquad \text{Resp.}$$
+
+En la práctica real, es necesario incluir un factor de seguridad en esta carga.
+</Solution>
+</Problem>
+
+
+
+
+
+<Problem title="Título del problema" image="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795999241/b065dyxkt7kvi8facqaf.svg" imageAlt="Diagrama del problema" imageWidth="%" imagePosition="right">
+
+Una columna de acero $\text{W}6 \times 15$ tiene $24\text{ pies}$ de largo y está fija en sus extremos como se muestra en la figura 13-11$a$. Su capacidad de carga se incrementa arriostrándola con un refuerzo alrededor del eje $y\text{-}y$ (débil), mediante puntales que se supone están conectados por pasadores en su altura media. Determine la carga que puede soportar de modo que la columna no se pandee ni el material exceda el esfuerzo de cedencia. Considere $E_{\text{ac}} = 29(10^3)\text{ ksi}$ y $\sigma_Y = 60\text{ ksi}$.
+
+
+<Solution>
+El comportamiento del pandeo de la columna será diferente en los ejes $x\text{-}x$ y $y\text{-}y$ debido al arriostramiento. La forma del pandeo para cada uno de estos casos se muestra en las figuras 13-11$b$ y 13-11$c$. A partir de la figura 13-11$b$, la longitud efectiva para el pandeo respecto al eje $x\text{-}x$ es $(KL)_x = 0.5(24\text{ pies}) = 12\text{ pies} = 144\text{ pulg}$, y con base en la figura 13-11$c$, para el pandeo respecto al eje $y\text{-}y$, $(KL)_y = 0.7(24\text{ pies}/2) = 8.40\text{ pies} = 100.8\text{ pulg}$. Los momentos de inercia para una viga $\text{W}6 \times 15$ se encuentran en la tabla de los perfiles W. Se tiene $I_x = 29.1\text{ pulg}^4$, $I_y = 9.32\text{ pulg}^4$. 
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796087758/lsao54uvtid4so6sx4rd.svg" alt="Descripción de la imagen" caption="Figura" />
+
+
+
+$$(P_{\text{cr}})_x = \frac{\pi^2 E I_x}{(KL)_x^2} = \frac{\pi^2 [29(10^3)\text{ ksi}] 29.1\text{ pulg}^4}{(144\text{ pulg})^2} = 401.7\text{ kip} \qquad (1)$$
+
+$$(P_{\text{cr}})_y = \frac{\pi^2 E I_y}{(KL)_y^2} = \frac{\pi^2 [29(10^3)\text{ ksi}] 9.32\text{ pulg}^4}{(100.8\text{ pulg})^2} = 262.5\text{ kip} \qquad (2)$$
+
+Por comparación, el pandeo se producirá respecto al eje $y\text{-}y$.
+
+El área de la sección transversal es $4.43\text{ pulg}^2$, por lo que el esfuerzo de compresión promedio en la columna es
+
+$$\sigma_{\text{cr}} = \frac{P_{\text{cr}}}{A} = \frac{262.5\text{ kip}}{4.43\text{ pulg}^2} = 59.3\text{ ksi}$$
+
+Como este esfuerzo es menor que el esfuerzo de cedencia, se presentará pandeo antes de que el material ceda. Así,
+
+$$P_{\text{cr}} = 263\text{ kip} \qquad \text{Resp.}$$
+
+**NOTA:** Se puede observarse que el pandeo siempre se producirá respecto al eje de la columna que tenga la **mayor relación de esbeltez**, ya que una relación de esbeltez grande generará un esfuerzo crítico pequeño. Por lo tanto, si se usan los datos para el radio de giro que se encuentran en la tabla de los perfiles W, se tiene
+
+$$\left(\frac{KL}{r}\right)_x = \frac{144\text{ pulg}}{2.56\text{ pulg}} = 56.2$$
+
+$$\left(\frac{KL}{r}\right)_y = \frac{100.8\text{ pulg}}{1.46\text{ pulg}} = 69.0$$
+
+Por consiguiente, ocurrirá el pandeo del eje $y\text{-}y$, que es la misma conclusión a la que se llegó mediante la comparación de las ecuaciones 1 y 2.
+```[cite: 14]
+</Solution>
+</Problem>
+
+
+<Problem title="Columna arriostrada con cables (Carga permisible)" image="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796077980/lehmyd6uebyiyvba3xn2.svg" imageAlt="Columna de aluminio empotrada en su base y arriostrada con cables en su parte superior" imageWidth="30%" imagePosition="right">
+
+
+La columna de aluminio se encuentra fija en su parte inferior y arriostrada en su parte superior por medio de cables que tienen el propósito de evitar el movimiento en esa parte a lo largo del eje $x$. Si se supone que está fija en su base, determine la mayor carga $P$ permisible que puede aplicarse. Use un factor de seguridad para el pandeo de $\text{F.S.} = 3.0$. Tome $E_{\text{al}} = 70\text{ GPa}$, $\sigma_Y = 215\text{ MPa}$, $A = 7.5(10^{-3})\text{ m}^2$, $I_x = 61.3(10^{-6})\text{ m}^4$, $I_y = 23.2(10^{-6})\text{ m}^4$.
+
+<Solution>
+Para el pandeo respecto al eje $x$-$x$ (donde el extremo superior queda libre al no estar restringido en dirección $y$), se tiene $K = 2$, por lo que $(KL)_x = 2(5\text{ m}) = 10\text{ m}$. Además, para el pandeo respecto al eje $y$-$y$ (donde los cables impiden el desplazamiento lateral en $x$ pero permiten el giro, comportándose como empotrada-articulada), se tiene $K = 0.7$, por lo que $(KL)_y = 0.7(5\text{ m}) = 3.5\text{ m}$.
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796087831/tfspygnkvwany0tcxejh.svg" alt="Descripción de la imagen"  />
+
+
+Aplicando la fórmula de Euler, se obtienen las cargas críticas para cada caso:
+
+$$
+(P_{\text{cr}})_x = \frac{\pi^2 E I_x}{(KL)_x^2} = \frac{\pi^2 [70(10^9)\text{ N/m}^2][61.3(10^{-6})\text{ m}^4]}{(10\text{ m})^2} = 424\text{ kN}
+$$
+
+$$
+(P_{\text{cr}})_y = \frac{\pi^2 E I_y}{(KL)_y^2} = \frac{\pi^2 [70(10^9)\text{ N/m}^2][23.2(10^{-6})\text{ m}^4]}{(3.5\text{ m})^2} = 1.31\text{ MN}
+$$
+
+Por comparación, a medida que $P$ se incrementa, la columna se pandea en torno al eje $x$-$x$. Por lo tanto, la carga permisible es:
+
+$$
+P_{\text{perm}} = \frac{P_{\text{cr}}}{\text{F.S.}} = \frac{424\text{ kN}}{3.0} = 141\text{ kN} \qquad \text{Resp.}
+$$
+
+Dado que:
+
+$$
+\sigma_{\text{cr}} = \frac{P_{\text{cr}}}{A} = \frac{424\text{ kN}}{7.5(10^{-3})\text{ m}^2} = 56.5\text{ MPa} < 215\text{ MPa}
+$$
+
+Es posible aplicar la ecuación de Euler.
+</Solution>
+</Problem>
+
+
+
+
+
+
+
+
