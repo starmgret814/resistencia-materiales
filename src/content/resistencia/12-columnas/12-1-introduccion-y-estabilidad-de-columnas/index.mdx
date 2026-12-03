@@ -1,0 +1,53 @@
+# Introducción
+
+Una columna en ingeniería es un elemento estructural que transmite, a través de compresión, el peso de la estructura sobre los elementos situados debajo. Asimismo, son diseñadas para resistir fuerzas laterales de movimientos sísmicos o vientos, y soportar vigas o arcos sobre los cuales descansan techos y paredes. Actualmente, las columnas modernas se construyen principalmente de acero, concreto o ladrillo, luego pueden ser revestidas en una cubierta arquitectonica o dejadas sin cubrir.
+
+Este elemento desempeña un rol fundamental en la seguridad y estabilidad de cualquier edificación. Por ello, el presente documento tiene como objetivo difundir los fundamentos conceptuales, la metodología de análisis y los criterios normativos de diseño aplicados al estudio del comportamiento de columnas bajo cargas axiales y excéntricas.
+
+ ## ¿Qué es una columna?
+
+Una columna es un elemento estructural largo y delgado sometido principalmente a una fuerza de compresión axial. Si dicha carga es lo suficientemente grande, puede hacer que el elemento experimente una deflexión lateral o se ladee, un fenómeno conocido como **pandeo**.
+
+Debido a que las columnas no solo soportan compresión, sino también flexión, esta combinación se denomina **flexocompresión**. Prestar especial atención a este comportamiento es fundamental, ya que el pandeo puede llevar a una falla repentina y dramática de la estructura; por ello, deben diseñarse cuidadosamente para soportar con seguridad las cargas previstas sin pandearse.
+
+## Tipos de falla de una columna
+
+Cabe destacar que la resistencia de la columna disminuye debido a los efectos de la geometría, los cuales influyen directamente en el tipo de falla que puede sufrir el elemento. Dependiendo de si la columna es muy corta, esbelta o está sometida a ciertas condiciones, el colapso puede manifestarse de distintas maneras:
+
+* **Falla por compresión (aplastamiento):** Ocurre principalmente en columnas cortas, donde el material llega a su límite y cede por aplastamiento puro antes de que ocurra cualquier inestabilidad lateral.
+* **Falla por pandeo:** Es una flexión lateral repentina e inestable, típica de columnas esbeltas sometidas a altas cargas axiales.
+* **Falla por cortante:** Se presenta cuando los esfuerzos cortantes superan la resistencia del material, generando desplazamientos transversales o fracturas diagonales.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796070555/nnm2iylg0nmxhgkqe1a2.svg" alt="Descripción de la imagen" number="12.1" caption="Esquema de los modos de falla en columnas: compresión, pandeo y cortante"/>
+
+
+## ¿Qué puntos veremos?
+
+
+A lo largo de este capítulo abordaremos progresivamente:
+
+- **Carga crítica y fórmula de Euler:** cómo determinar la carga máxima ideal antes de que ocurra el pandeo elástico en columnas esbeltas.
+- **Condiciones de apoyo y longitud efectiva ($K$):** cómo cambian los modos de pandeo y la longitud efectiva según los apoyos en los extremos o la presencia de arriostramientos intermedios.
+- **Carga excéntrica y fórmula de la secante:** qué sucede cuando la carga axial no actúa en el centroide de la sección y cómo combinar compresión con flexión.
+- **Criterios de diseño y uso de tablas de perfiles:** cómo revisar tanto el pandeo como la fluencia/compresión del material, y cómo leer propiedades geométricas (área, momentos de inercia, radios de giro y módulos de sección) en sistemas US y SI.
+
+
+<Note title="Notas clave al analizar columnas">
+> - **Revisa siempre ambos ejes ($x$ e $y$):** el pandeo tiende a ocurrir alrededor del eje con mayor relación de esbeltez (o menor radio de giro / rigidez efectiva), no necesariamente el que uno imagina a simple vista.
+> - **Compara pandeo vs. fluencia:** calcular una carga crítica de pandeo no significa que el material no ceda antes; siempre hay que contrastar el esfuerzo crítico con el esfuerzo de cedencia del material.
+> - **Atención a las unidades y a la longitud efectiva ($KL$):** mezcla de pies, pulgadas, metros, milímetros, $\text{ksi}$ o $\text{MPa}$ es una fuente común de errores, al igual que olvidar multiplicar por el factor $K$ o dividir bien los tramos arriostrados.
+> - **La teoría es un modelo ideal:** en la realidad existen imperfecciones iniciales, excentricidades inevitables y variaciones de material, por lo que en ingeniería siempre se aplican factores de seguridad o criterios normativos.
+</Note>
+
+
+
+
+
+
+
+
+
+
+
+
+
