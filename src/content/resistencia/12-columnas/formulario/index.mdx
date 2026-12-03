@@ -1,0 +1,228 @@
+# Formulario
+
+A continuación se reúne el compendio completo de ecuaciones, criterios de esbeltez y tablas de referencia del capítulo.
+
+## 1. Carga Crítica de Euler (Fuerza y Esfuerzo)
+
+**Fórmula de Euler generalizada (cualquier condición de apoyo):**
+- Longitud efectiva:
+
+<Formula boxed="true">
+$$
+L_e = K \cdot L
+$$
+</Formula>
+
+- Carga crítica generalizada:
+
+<Formula boxed="true">
+$$
+P_{\text{cr}} = \frac{\pi^2 E I}{(L_e)^2}
+$$
+</Formula>
+
+<Formula boxed="true">
+$$
+P_{\text{cr}} = \frac{\pi^2 E A}{(L_e/r)^2}
+$$
+</Formula>
+
+- Esfuerzo crítico generalizado:
+
+<Formula boxed="true">
+$$
+\sigma_{\text{cr}} = \frac{\pi^2 E}{(L_e/r)^2}
+$$
+</Formula>
+
+
+<Table title="Condiciones de Apoyo y Factor K" align="center" columnWidths="50%, 50%" minWidth="46rem">
+
+| Condición de apoyo | Valor de $K$ |
+| :---: | :---: |
+| *Articulado - Articulado* | 1.0 |
+| *Empotrado - Empotrado* | 0.5 |
+| *Empotrado - Articulado* | 0.7 |
+| *Empotrado - Libre* | 2.0 |
+
+</Table>
+
+## 3. Relación de Esbeltez, Radio de Giro y Arriostramientos
+
+- Relación de esbeltez efectiva:
+
+<Formula boxed="true">
+$$
+SR = \lambda_e = \frac{L_e}{r}
+$$
+</Formula>
+
+- Radio de giro:
+
+<Formula boxed="true">
+$$
+r = \sqrt{\frac{I}{A}}
+$$
+</Formula>
+
+<Note>
+**Criterio de dirección de pandeo:** Para iguales condiciones de apoyo y arriostramiento, la columna tiende a pandearse hacia el eje de **menor radio de giro** ($r_{\text{mín}}$), que produce la **mayor relación de esbeltez** ($KL/r$). Al colocar **arriostres**, se restringe el desplazamiento lateral o giro en una dirección y se modifica la longitud efectiva ($L_e = KL$) en ese plano; el pandeo elástico ocurre en el plano con **mayor valor de $KL/r$**.
+</Note>
+
+## 4. Carga Excéntrica y Fórmula de la Secante (Resumen)
+
+- Deflexión máxima (en $x = L/2$, apoyos articulados):
+
+<Formula boxed="true">
+$$
+y_{\text{máx}} = e \left[ \sec\!\left(\frac{L}{2}\sqrt{\frac{P}{EI}}\right) - 1 \right]
+$$
+</Formula>
+
+- Momento flector máximo:
+
+<Formula boxed="true">
+$$
+M_{\text{máx}} = P\,e\,\sec\!\left(\frac{L}{2}\sqrt{\frac{P}{EI}}\right)
+$$
+</Formula>
+
+- Fórmula de la secante (esfuerzo elástico máximo de compresión):
+
+<Formula boxed="true">
+$$
+\sigma_{\text{máx}} = \frac{P}{A}\left[ 1 + \frac{ec}{r^2}\,\sec\!\left(\frac{L}{2r}\sqrt{\frac{P}{EA}}\right) \right]
+$$
+</Formula>
+
+- Fórmula de la secante despejada para el esfuerzo promedio $P/A$:
+
+<Formula boxed="true">
+$$
+\frac{P}{A} = \frac{\sigma_{\text{máx}}}{1 + \dfrac{ec}{r^2}\,\sec\!\left(\dfrac{L}{2r}\sqrt{\dfrac{P}{EA}}\right)}
+$$
+</Formula>
+
+## 5. Métodos Prácticos para Carga Excéntrica
+
+- **Criterio del esfuerzo permisible para carga centrada:**
+
+<Formula boxed="true">
+$$
+\frac{P}{A} + \frac{P\,e_{xx}\,y_{xx}}{I_{xx}} + \frac{P\,e_{yy}\,y_{yy}}{I_{yy}} \le \sigma_{\text{perm. para carga centrada}}
+$$
+</Formula>
+
+En el límite:
+
+<Formula boxed="true">
+$$
+\frac{P}{A} + \frac{P\,e_{xx}\,y_{xx}}{I_{xx}} + \frac{P\,e_{yy}\,y_{yy}}{I_{yy}} = \sigma_{\text{perm. para carga centrada}}
+$$
+</Formula>
+
+- **Criterio interactivo:**
+
+<Formula boxed="true">
+$$
+\frac{P}{A\,\sigma_{\text{perm. de carga centrada}}} + \frac{P\,e_{xx}\,y_{xx}}{I_{xx}\,(\sigma_{xx})_{\text{lab}}} + \frac{P\,e_{yy}\,y_{yy}}{I_{yy}\,(\sigma_{yy})_{\text{lab}}} \le 1
+$$
+</Formula>
+
+En el límite:
+
+<Formula boxed="true">
+$$
+P \left[ \frac{1}{A\,\sigma_{\text{perm. de carga centrada}}} + \frac{e_{xx}\,y_{xx}}{I_{xx}\,(\sigma_{xx})_{\text{lab}}} + \frac{e_{yy}\,y_{yy}}{I_{yy}\,(\sigma_{yy})_{\text{lab}}} \right] = 1
+$$
+</Formula>
+
+## 6. Modelos Empíricos de Diseño (Acero, Aluminio y Madera)
+
+### Acero estructural — Esfuerzos permisibles (AISC)
+Constante límite de esbeltez:
+
+<Formula boxed="true">
+$$
+C_c = \sqrt{\frac{2\pi^2 E}{\sigma_Y}}
+$$
+</Formula>
+
+<Table align="center" columnWidths="22%, 22%, 28%, 28%" minWidth="46rem">
+
+| Tipo de columna | Rango de esbeltez | Factor de seguridad $N$ | Esfuerzo permisible $\sigma_{\text{perm}}$ |
+| :---: | :---: | :---: | :---: |
+| Columna corta | $SR \le C_c$ | $\tfrac{5}{3} + \tfrac{3\,SR}{8\,C_c} - \tfrac{SR^3}{8\,C_c^3}$ | $\tfrac{\sigma_Y}{N}\left[1 - \tfrac{1}{2}\left(\tfrac{SR}{C_c}\right)^2\right]$ |
+| Columna larga | $C_c < SR \le 200$ | $\tfrac{23}{12} \approx 1.92$ | $\tfrac{\pi^2 E}{N\,SR^2}$ |
+
+</Table>
+
+### Acero estructural — Factor de Carga y Resistencia (LRFD)
+Condición de diseño y parámetro de esbeltez:
+
+<Formula boxed="true">
+$$
+\gamma_D P_D + \gamma_L P_L \le \phi\,P_u \qquad (\phi = 0.85)
+$$
+</Formula>
+
+$$
+\lambda_c = \frac{L_e}{r\,\pi}\sqrt{\frac{\sigma_Y}{E}}
+$$
+
+<Table align="center" columnWidths="30%, 30%, 40%" minWidth="44rem">
+
+| Tipo de columna | Comparación de esbeltez | Carga última $P_u$ |
+| :---: | :---: | :---: |
+| Columna corta | $\lambda_c < 1.5$ | $P_u = A\left(0.658^{\lambda_c^2}\right)\sigma_Y$ |
+| Columna larga | $\lambda_c \ge 1.5$ | $P_u = A\left(\dfrac{0.877}{\lambda_c^2}\right)\sigma_Y$ |
+
+</Table>
+
+### Aluminio estructural (Aluminum Association)
+
+<Table title="Aluminio estructural: Al-6061-T6" align="center" columnWidths="24%, 38%, 38%" minWidth="44rem">
+
+| Relación de esbeltez | Esfuerzo permisible ($\sigma_{\text{perm}}$) en sistema ANSI (ksi) | Esfuerzo permisible ($\sigma_{\text{perm}}$) en sistema ISO (MPa) |
+| :---: | :---: | :---: |
+| $L/r < 66$ | $[20.2 - 0.126(L/r)]\text{ ksi}$ | $[139 - 0.868(L/r)]\text{ MPa}$ |
+| $L/r \ge 66$ | $\left[\dfrac{51\,000}{(L/r)^2}\right]\text{ ksi}$ | $\left[\dfrac{351\,000}{(L/r)^2}\right]\text{ MPa}$ |
+
+</Table>
+
+<Table title="Aluminio estructural: Al-2014-T6" align="center" columnWidths="24%, 38%, 38%" minWidth="44rem">
+
+| Relación de esbeltez | Esfuerzo permisible ($\sigma_{\text{perm}}$) en sistema ANSI (ksi) | Esfuerzo permisible ($\sigma_{\text{perm}}$) en sistema ISO (MPa) |
+| :---: | :---: | :---: |
+| $L/r < 55$ | $[30.7 - 0.23(L/r)]\text{ ksi}$ | $[212 - 1.585(L/r)]\text{ MPa}$ |
+| $L/r \ge 55$ | $\left[\dfrac{54\,000}{(L/r)^2}\right]\text{ ksi}$ | $\left[\dfrac{372\,000}{(L/r)^2}\right]\text{ MPa}$ |
+
+</Table>
+
+### Madera (AF&PA, $L/d \le 50$)
+Esfuerzo permisible y factor de estabilidad:
+
+<Formula boxed="true">
+$$
+\sigma_{\text{perm}} = \sigma_c\,C_p
+$$
+</Formula>
+
+<Formula boxed="true">
+$$
+C_p = \frac{1+Z}{2c} - \sqrt{\left(\frac{1+Z}{2c}\right)^2 - \frac{Z}{c}} \qquad \left(Z = \frac{\sigma_{CE}}{\sigma_c},\quad \sigma_{CE} = \frac{K_{CE}\,E}{(L_e /d)^2}\right)
+$$
+</Formula>
+
+<Table title="Constantes de la madera (AF&PA)" align="center" columnWidths="44%, 28%, 28%" minWidth="38rem">
+
+| Tipo de madera | Constante $c$ | Coeficiente $K_{CE}$ |
+| :---: | :---: | :---: |
+| Madera sólida | $0.8$ | $0.3$ |
+| Madera aglutinada (laminada) | $0.9$ | $0.418$ |
+
+</Table>
+
+<Note title="Verificación antes de calcular">
+Revisa siempre que el esfuerzo calculado no exceda el límite elástico / cedencia cuando la fórmula sea elástica, que las unidades sean consistentes y que se evalúe cada eje principal con su respectivo $K$, $L$ y $r$.
+</Note>
