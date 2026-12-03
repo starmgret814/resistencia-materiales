@@ -1,0 +1,232 @@
+# Carga Excéntrica y Fórmula de la Secante
+
+
+## Carga Excéntrica
+
+La fórmula de Euler se basa en un modelo ideal de columnas perfectamente rectas con carga céntrica (la carga $P$ se aplica siempre a través del centroide del área transversal de la columna), lo cual difiere de la realidad debido a las imperfecciones de fabricación y las desviaciones en la aplicación de las cargas. Por ello, las columnas reales no sufren un pandeo súbito, sino que empiezan a flexionarse ligeramente desde el inicio, por lo que su diseño se limita a controlar una deflexión específica o a no superar el esfuerzo permisible.
+
+Para analizar este caso, se estudia la carga $P$ aplicada a una distancia <Term definition="Separación perpendicular entre la línea de acción de la carga axial y el eje centroidal de la sección transversal de la columna.">excéntrica</Term> $e$ del centroide (figura 12.14a). Esta carga sobre la columna es estáticamente equivalente a la carga axial $P$ y al momento flexionante $M' = Pe$ que se indica en la figura 12.14b. Considerando además que los extremos A y B están soportados por articulaciones que permiten girar con libertad, bajo un comportamiento elástico lineal del material y asumiendo pendientes y deflexiones pequeñas.
+
+
+<Image border = "false" src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795890920/oebawsftpf2viashlcbz.svg" alt="Columna con carga excéntrica y su sistema estáticamente equivalente" number="12.14" width="40%" />
+
+<Image border = "false" src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795890942/ra7rdwfgeev9eqppxkhq.svg" alt="Diagrama de cuerpo libre de la columna excéntrica" number="12.15" width="70%" />
+
+A partir del diagrama de cuerpo libre mostrado en la figura 12.15, el momento flector interno en la sección arbitraria es:
+
+<Formula number="true" id="eq-12.23">
+$$
+M = -Py - Pe
+$$
+</Formula>
+
+Aplicando la ecuación diferencial de la curva elástica que relaciona la curvatura con el momento interno:
+
+<Formula number="true" id="eq-12.24">
+$$
+\frac{d^2y}{dx^2} = \frac{M}{EI}
+$$
+</Formula>
+
+Sustituyendo la <EqRef section="12.5" eq="12.23" /> en la <EqRef section="12.5" eq="12.24" />, ordenando los términos y definiendo el parámetro $p^2 = \dfrac{P}{EI}$:
+
+<Formula number="true" id="eq-12.25">
+$$
+\frac{d^2y}{dx^2} + p^2y = -p^2e
+$$
+</Formula>
+
+Esta ecuación diferencial es <Term definition="Ecuación diferencial cuyo lado derecho es distinto de cero. Su solución se obtiene sumando una solución homogénea y una solución particular.">no homogénea</Term>. Su solución general se compone de una parte complementaria (homogénea) asociada a $\dfrac{d^2y}{dx^2} + p^2y = 0$, dada por $C_1 \operatorname{sen}(px) + C_2 \cos(px)$, más una solución particular constante $y_p = -e$ (ya que al derivar dos veces $-e$ se obtiene cero y sustituir en la <EqRef section="12.5" eq="12.25" /> da $p^2(-e) = -p^2e$):
+
+<Formula number="true" id="eq-12.26">
+$$
+y = C_1 \operatorname{sen}(px) + C_2 \cos(px) - e
+$$
+</Formula>
+
+
+<Image border = "false" src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795891050/xxltr8nzyxtpwi84tiij.svg" alt="Deflexión de la columna excéntrica entre apoyos articulados" number="12.16" width="40%" />
+
+Aplicando las <Term definition="Condiciones de apoyo en los extremos de la columna que restringen su desplazamiento o giro y permiten hallar las constantes de integración.">condiciones de contorno</Term> en los extremos articulados $y(0) = 0$ y $y(L) = 0$ sobre la <EqRef section="12.5" eq="12.26" />:
+
+- **En $x = 0$, $y = 0$:** al evaluar $\operatorname{sen}(0) = 0$ y $\cos(0) = 1$, se obtiene $0 = C_2 - e$, de donde $C_2 = e$.
+- **En $x = L$, $y = 0$:** sustituyendo $C_2 = e$ y despejando $C_1$ mediante identidades del ángulo mitad ($1 - \cos\theta = 2\operatorname{sen}^2(\theta/2)$ y $\operatorname{sen}\theta = 2\operatorname{sen}(\theta/2)\cos(\theta/2)$), se llega a:
+
+$$
+C_1 = e \tan\!\left(p\,\frac{L}{2}\right)
+$$
+
+Sustituyendo las constantes $C_1$ y $C_2$, junto con $p = \sqrt{\dfrac{P}{EI}}$, en la <EqRef section="12.5" eq="12.26" />, obtenemos la ecuación de la curva de deflexión:
+
+<Formula number="true" id="eq-12.27" boxed="true">
+$$
+y = e \left[ \tan\!\left(\frac{L}{2}\sqrt{\frac{P}{EI}}\right)\operatorname{sen}\!\left(\sqrt{\frac{P}{EI}}\,x\right) + \cos\!\left(\sqrt{\frac{P}{EI}}\,x\right) - 1 \right]
+$$
+</Formula>
+
+
+Por simetría, la deflexión máxima ocurre en el punto medio de la columna ($x = L/2$). Evaluando la <EqRef section="12.5" eq="12.27" /> en $x = L/2$ y usando la identidad trigonométrica $\tan(u)\operatorname{sen}(u) + \cos(u) = \sec(u)$ (con $u = \dfrac{L}{2}\sqrt{\dfrac{P}{EI}}$):
+
+<Formula number="true" id="eq-12.28" boxed="true">
+$$
+y_{\text{máx}} = e \left[ \sec\!\left(\frac{L}{2}\sqrt{\frac{P}{EI}}\right) - 1 \right]
+$$
+</Formula>
+
+<Note title="Relación clave: De la Deflexión Máxima a la Carga Crítica de Euler">
+Cuando la excentricidad tiende a cero ($e \to 0$), la deflexión máxima también tiende a cero. No obstante, si el término de la secante diverge hacia el infinito bajo esta condición, se modela el colapso de una columna ideal sometida a la **carga crítica de Euler** ($P_{\text{cr}}$); por lo tanto, para hallar $P_{\text{cr}}$ se requiere:
+
+$$
+\sec\!\left(\sqrt{\frac{P_{\text{cr}}}{EI}}\,\frac{L}{2}\right) = \infty \implies \sqrt{\frac{P_{\text{cr}}}{EI}}\,\frac{L}{2} = \frac{\pi}{2}
+$$
+
+$$
+P_{\text{cr}} = \frac{\pi^2 EI}{L^2}
+$$
+
+</Note>
+
+
+Si graficamos la carga axial ($P$) frente a la deflexión máxima ($y_{\text{máx}}$) para diferentes valores de excentricidad ($e$), se genera una familia de curvas que muestra el comportamiento real de las columnas:
+
+<Image border = "false" src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795891225/oz6uayumhwkvcv9zp8fa.svg" alt="Curvas de carga axial frente a deflexión máxima para distintas excentricidades" number="12.17" width="60%" />
+
+- *La Asíntota y el Caso Ideal ($e = 0$):* La línea horizontal superior representa la *carga crítica de Euler ($P_{\text{cr}}$)*. Funciona como una asíntota: a medida que la excentricidad se vuelve casi imperceptible ($e \to 0$), las curvas tienden a acercarse al caso teórico, aunque en la realidad la excentricidad nunca es exactamente cero debido a las imperfecciones en la rectitud inicial y en la aplicación de la carga.
+- *El Comportamiento Real (Curvas en Guinda):* A diferencia de una columna ideal que falla súbitamente al alcanzar su carga crítica, las columnas con excentricidad experimentan deflexión lateral desde el inicio de la carga. Además, estas curvas son válidas solo para deflexiones pequeñas y mientras el material permanezca dentro de su rango elástico-lineal (columna larga y esbelta).
+- *De lo Elástico a lo Inelástico (Curva en Azul):* Cuando se considera una columna gruesa y de longitud corta o intermedia, el incremento de la carga puede hacer que el material entre en <Term definition="Estado en el que el material supera su límite elástico y sufre deformación plástica permanente al retirar la carga.">cedencia o fluencia</Term> y pase a comportarse de forma inelástica:
+  - En el *Punto A*, el material alcanza su esfuerzo de fluencia ($\sigma_Y$), por lo que la columna deja de comportarse de forma puramente elástica.
+  - En el *Punto B*, la estructura llega a su capacidad de carga máxima; a partir de ahí, su resistencia cae mientras la columna continúa cediendo y flexionándose.
+
+
+
+## Fórmula de la Secante
+
+En la práctica, las columnas reales sufren tanto de compresión axial como de flexión (por la excentricidad). La **fórmula de la secante** permite calcular con precisión el esfuerzo máximo de compresión ($\sigma_{\text{máx}}$) que experimenta la columna en su fibra más comprometida dentro del rango elástico.
+
+El esfuerzo máximo ocurre en el punto medio de la columna (lado interior cóncavo) y se compone de la suma del esfuerzo normal por compresión axial directa y el esfuerzo por flexión:
+
+<Image border = "false" src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795984835/fldvxdgnfnhnp5jh7kys.svg" alt="Distribución de esfuerzos en la sección crítica de la columna excéntrica" number="12.18" width="70%" />
+
+
+<Formula number="true" id="eq-12.29">
+$$
+\sigma_{\text{máx}} = \frac{P}{A} + \frac{M_{\text{máx}}\,c}{I}
+$$
+</Formula>
+
+El momento flector máximo se produce en el punto medio de la columna ($x = L/2$, donde $y = y_{\text{máx}}$) y tiene magnitud:
+
+<Formula number="true" id="eq-12.30">
+$$
+M_{\text{máx}} = P\,(y_{\text{máx}} + e)
+$$
+</Formula>
+
+Sustituyendo la deflexión máxima de la <EqRef section="12.5" eq="12.28" /> en la <EqRef section="12.5" eq="12.30" />, se simplifica el término $-1 + 1$ y resulta:
+
+<Formula number="true" id="eq-12.31">
+$$
+M_{\text{máx}} = P\,e\,\sec\!\left(\frac{L}{2}\sqrt{\frac{P}{EI}}\right)
+$$
+</Formula>
+
+Sustituyendo la <EqRef section="12.5" eq="12.31" /> en la <EqRef section="12.5" eq="12.29" /> y expresando el momento de inercia en función del <Term definition="Propiedad geométrica de la sección transversal definida como r = √(I/A), útil para relacionar la inercia con el área y la esbeltez.">radio de giro</Term> ($I = A r^2$, de modo que $\dfrac{M_{\text{máx}}\,c}{A r^2} = \dfrac{P}{A}\cdot\dfrac{ec}{r^2}\sec\!\left(\dfrac{L}{2r}\sqrt{\dfrac{P}{EA}}\right)$), llegamos a la **fórmula de la secante**:
+
+<Formula number="true" id="eq-12.32" boxed="true">
+$$
+\sigma_{\text{máx}} = \frac{P}{A}\left[ 1 + \frac{ec}{r^2}\,\sec\!\left(\frac{L}{2r}\sqrt{\frac{P}{EA}}\right) \right]
+$$
+</Formula>
+
+o, despejando el esfuerzo promedio de compresión $\dfrac{P}{A}$:
+
+<Formula number="true" id="eq-12.33" boxed="true">
+$$
+\frac{P}{A} = \frac{\sigma_{\text{máx}}}{1 + \dfrac{ec}{r^2}\,\sec\!\left(\dfrac{L}{2r}\sqrt{\dfrac{P}{EA}}\right)}
+$$
+</Formula>
+
+
+Donde:
+- **$\sigma_{\text{máx}}$:** Esfuerzo elástico máximo de compresión en la columna (en la fibra más comprimida).
+- **$P$:** Carga axial aplicada a la columna ($P < P_{\text{cr}}$ a menos que $e = 0$, en cuyo caso $P = P_{\text{cr}}$).
+- **$e$:** Excentricidad de la carga respecto al centroide.
+- **$c$:** Distancia desde el eje centroidal hasta la fibra extrema donde ocurre el esfuerzo máximo de compresión $\sigma_{\text{máx}}$.
+- **$r$:** Radio de giro ($r = \sqrt{I/A}$), calculado respecto al eje de flexión.
+- **$L$ (o $L_e$):** Longitud no soportada o longitud efectiva de la columna.
+- **$E$:** Módulo de elasticidad del material.
+- **$A$:** Área de la sección transversal de la columna.
+
+Al evaluar la **fórmula de la secante** para un **acero estructural A-36** ($\sigma_{\text{máx}} = \sigma_Y = 36\text{ ksi}$, $E = 29 \times 10^3\text{ ksi}$), podemos graficar el esfuerzo promedio ($P/A$) contra la relación de esbeltez ($KL/r$) según la relación de excentricidad ($ec/r^2$). De estas gráficas se desprenden cuatro comportamientos clave para el diseño:
+
+<Imagegrid = "false"Grid columns={2}>
+
+  <Image border = "false" src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795985075/q3nvvhosaamgptikxrjn.svg" number="12.19" alt="Curvas de la fórmula de la secante para acero A-36 con distintas excentricidades (ANSI)" caption="Curvas de la fórmula de la secante para acero A-36 con distintas excentricidades (ANSI)" />
+
+  <Image border = "false" src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795985083/ggshfnsnbx6sumbv9gfe.svg" number="12.20" alt="Curvas de la fórmula de la secante para acero A-36 con distintas excentricidades (ISO)" caption="Curvas de la fórmula de la secante para acero A-36 con distintas excentricidades (ISO)" />
+
+</ImageGrid>
+
+- *Límite Elástico ($\sigma_Y = 36\text{ ksi}$):* La línea horizontal superior representa el límite de cedencia del material. Como la fórmula de la secante solo es válida en el rango elástico, los esfuerzos promedio ($P/A$) no pueden superar este límite.
+- *Convergencia a la Curva de Euler ($ec/r^2 = 0$):* Cuando la excentricidad tiende a cero ($e \to 0$), el término de excentricidad se anula y la ecuación se reduce al caso céntrico regido por Euler ($\sigma_{\text{máx}} = P/A$).
+- *Influencia de la Esbeltez ($L_e/r$):*
+  - *Columnas cortas o intermedias (baja esbeltez):* Las variaciones en el factor de excentricidad ($ec/r^2$ de $0.1$ a $1$) reducen drásticamente la capacidad de carga de la columna, por lo que es crítico conocer la excentricidad con precisión.
+  - *Columnas muy esbeltas (alta esbeltez):* Todas las curvas tienden a acercarse y fallar cerca de la *curva de Euler*, sin importar qué tan grande sea la excentricidad.
+- *No linealidad y Factor de Seguridad:* Debido a que la relación entre la carga y el esfuerzo es no lineal, no aplica el <Term definition="Principio válido solo en sistemas lineales según el cual la respuesta total a varias cargas es igual a la suma de las respuestas a cada carga por separado.">principio de superposición</Term> (las cargas deben sumarse antes de calcular el esfuerzo) y cualquier <Term definition="Coeficiente mayor que la unidad (N > 1) que reduce la capacidad o carga admisible para aportar un margen de seguridad frente a incertidumbres.">factor de seguridad</Term> debe aplicarse directamente a la carga $P$, nunca al esfuerzo.
+
+## Métodos Prácticos para Columnas con Carga Excéntrica
+
+Cuando una carga axial actúa con excentricidad (generando momentos flectores adicionales respecto a los ejes principales), la columna queda sometida a compresión combinada con flexión. A diferencia de la **fórmula de la secante**, que describe analíticamente el esfuerzo máximo en una columna excéntrica a partir de la curva elástica, en el diseño estructural se emplean criterios prácticos que evalúan la combinación de esfuerzos frente a valores admisibles o permisibles.
+
+
+### Criterio del Esfuerzo Permisible para Carga Centrada
+
+Estos métodos prácticos se plantean como alternativas simplificadas vinculadas al enfoque de la fórmula de la secante para analizar columnas con excentricidad. En este criterio, la suma del esfuerzo normal por carga axial y los esfuerzos de flexión debidos a las excentricidades en cada eje debe ser menor o igual que el esfuerzo permisible calculado para la columna trabajando a carga centrada según la norma correspondiente:
+
+<Formula number="true" id="eq-12.34" boxed="true">
+$$
+\frac{P}{A} + \frac{P\,e_{xx}\,y_{xx}}{I_{xx}} + \frac{P\,e_{yy}\,y_{yy}}{I_{yy}} \le \sigma_{\text{perm. para carga centrada}}
+$$
+</Formula>
+
+En el límite de capacidad, la expresión se iguala a dicho valor para determinar la carga:
+
+<Formula number="true" id="eq-12.35" boxed="true">
+$$
+\frac{P}{A} + \frac{P\,e_{xx}\,y_{xx}}{I_{xx}} + \frac{P\,e_{yy}\,y_{yy}}{I_{yy}} = \sigma_{\text{perm. para carga centrada}}
+$$
+</Formula>
+
+Donde:
+- **$P$:** Carga axial excéntrica.
+- **$A$:** Área de la sección transversal.
+- **$e_{xx},\, e_{yy}$:** Excentricidades de la carga respecto a los ejes principales.
+- **$y_{xx},\, y_{yy}$:** Distancias desde el eje neutro hasta la fibra extrema analizada.
+- **$I_{xx},\, I_{yy}$:** Momentos de inercia de la sección transversal.
+- **$\sigma_{\text{perm. para carga centrada}}$:** Esfuerzo permisible de la columna trabajando a compresión centrada.
+
+
+### Criterio Interactivo
+
+El criterio interactivo se obtiene a partir de la relación anterior al dividir cada término entre el esfuerzo permisible para carga centrada y asociar los términos de flexión a sus respectivos esfuerzos de referencia. En cada efecto, se exige que la suma sea menor o igual que $1$ (e igual a $1$ en la condición límite):
+
+<Formula number="true" id="eq-12.36" boxed="true">
+$$
+\frac{\dfrac{P}{A}}{\sigma_{\text{perm, carga centrada}}} + \frac{\dfrac{M_{xx}\,y_{xx}}{I_{xx}}}{(\sigma_{xx})_{\text{lab}}} + \frac{\dfrac{M_{yy}\,y_{yy}}{I_{yy}}}{(\sigma_{yy})_{\text{lab}}} \le 1
+$$
+</Formula>
+
+Cuando los momentos provienen de excentricidades ($M_{xx} = P\,e_{yy}$ y $M_{yy} = P\,e_{xx}$ según la convención de ejes) y trabajamos en el límite $= 1$, se puede factorizar $P$ para hallar la carga:
+
+<Formula number="true" id="eq-12.37" boxed="true">
+$$
+P \left[ \frac{1}{A\,\sigma_{\text{perm. de carga centrada}}} + \frac{e_{xx}\,y_{xx}}{I_{xx}\,(\sigma_{xx})_{\text{lab}}} + \frac{e_{yy}\,y_{yy}}{I_{yy}\,(\sigma_{yy})_{\text{lab}}} \right] = 1
+$$
+</Formula>
+
+Donde:
+- **$\sigma_{\text{perm. de carga centrada}}$:** Esfuerzo permisible para carga centrada.
+- **$(\sigma_{xx})_{\text{lab}},\, (\sigma_{yy})_{\text{lab}}$:** Esfuerzos de referencia asociados a cada eje, determinados o aproximados estadísticamente tomando como base el esfuerzo permisible para carga centrada, alcanzando como máximo el $1.25\%$ del esfuerzo permisible para carga centrada.
+- **$e_{xx},\, e_{yy}$:** Excentricidades respecto a los ejes correspondientes.
+- **$y_{xx},\, y_{yy}$:** Distancias al eje neutro / fibra evaluada en cada dirección.
+- **$I_{xx},\, I_{yy}$:** Momentos de inercia de la sección transversal.
