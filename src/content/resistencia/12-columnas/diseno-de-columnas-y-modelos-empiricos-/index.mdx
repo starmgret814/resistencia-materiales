@@ -1,0 +1,294 @@
+# Diseño de Columnas y Modelos Empíricos
+
+## Diseño de columnas para cargas centradas
+
+La fórmula de Euler describe una columna **ideal**: perfectamente recta, de material homogéneo y libre de esfuerzos iniciales. Una columna real se aparta de ese modelo, y por eso los códigos de diseño usan fórmulas **empíricas** que dependen de la esbeltez. Este tema resume los criterios para **acero, aluminio y madera**.
+
+¿Por qué se usan modelos empíricos? Como ya sabemos, las columnas reales no son perfectamente rectas y casi todas contienen <Term definition="Esfuerzos internos que permanecen en un elemento estructural aun en ausencia de cargas externas, originados típicamente durante su laminación, soldadura, enfriamiento o enderezado.">esfuerzos residuales</Term> producidos durante su fabricación; asimismo, los apoyos no son exactos y el punto y dirección de la carga no se conocen con certeza absoluta.
+
+Los ensayos sobre muchas columnas de acero de perfil I (ala ancha) cargadas axialmente muestran resultados parecidos a las curvas de la fórmula de la secante. La razón es una excentricidad "accidental": la relación $ec/r^2$ varía aproximadamente de $0.1$ a $0.6$ en la mayoría de las columnas, y su efecto es mayor en las columnas **cortas e intermedias** que en las largas. Por ello, cada código propone varias fórmulas, y cada una vale **solo en un rango de esbeltez** establecido: columnas cortas, intermedias y largas.
+
+
+## Acero estructural: esfuerzos permisibles (AISC)
+
+El código AISC permite dos métodos de diseño: esfuerzos permisibles y factores de carga y resistencia (LRFD). Aquí se explica primero el de **esfuerzos permisibles**, que se basa en las fórmulas del Structural Stability Research Council (SSRC) con factores de seguridad; el método de **factor de carga y resistencia (LRFD)** se presenta a continuación.
+
+### Constante de columna $C_c$
+
+Los perfiles laminados pueden tener esfuerzos residuales de compresión de hasta la mitad del esfuerzo de fluencia. Por eso, la fórmula de Euler elástica solo se aplica si $\sigma_{\text{cr}} \le \sigma_Y/2$. El valor límite de la esbeltez se obtiene igualando:
+
+$$
+\frac{\sigma_Y}{2} = \frac{\pi^2 E}{C_c^2}
+$$
+
+<Formula number="true" id="eq-12.37" boxed="true">
+$$
+C_c = \sqrt{\frac{2\pi^2 E}{\sigma_Y}}
+$$
+</Formula>
+
+El procedimiento consiste en calcular la relación de esbeltez ($SR = L_e/r$), calcular $C_c$ mediante la <EqRef section="12.6" eq="12.37" /> y **comparar** ambos valores para evaluar si estamos frente a una columna corta/intermedia o larga.
+
+### Columna larga
+
+Cuando $SR > C_c$ (y hasta $SR \le 200$) se usa Euler con un factor de seguridad $N = \dfrac{23}{12} \approx 1.92$:
+
+<Formula number="true" id="eq-12.38" boxed="true">
+$$
+P_{\text{perm}} = \frac{P_{\text{cr}}}{N} = \frac{A\,\sigma_{\text{cr}}}{N} = \frac{\pi^2 E A}{N\,SR^2} = \frac{12\pi^2 E A}{23\,SR^2}
+$$
+</Formula>
+
+<Formula number="true" id="eq-12.39" boxed="true">
+$$
+\sigma_{\text{perm}} = \frac{\sigma_{\text{cr}}}{N} = \frac{\pi^2 E}{N\,SR^2} = \frac{12\pi^2 E}{23\,SR^2}
+$$
+</Formula>
+
+
+### Columna corta o intermedia
+
+Cuando $SR \le C_c$, el diseño se basa en una fórmula empírica parabólica que tiene la siguiente forma:
+
+$$
+\sigma_{\text{cr}} = \left[1 - \frac{SR^2}{2\,C_c^2}\right]\sigma_Y
+$$
+
+Esta expresión se divide entre un <Term definition="Coeficiente mayor que la unidad (N > 1) que reduce la capacidad o resistencia para aportar un margen de seguridad frente a incertidumbres geométricas, de carga y de material.">factor de seguridad</Term> variable definido como:
+
+<Formula number="true" id="eq-12.40" boxed="true">
+$$
+N = \frac{5}{3} + \frac{3}{8}\,\frac{SR}{C_c} - \frac{1}{8}\left(\frac{SR}{C_c}\right)^3
+$$
+</Formula>
+
+Por lo tanto, el esfuerzo permisible tiene la forma:
+
+<Formula number="true" id="eq-12.41" boxed="true">
+$$
+\sigma_{\text{perm}} = \frac{\sigma_Y}{N}\left[1 - \frac{1}{2}\left(\frac{SR}{C_c}\right)^2\right]
+$$
+</Formula>
+
+<Table align="center" columnWidths="22%, 22%, 28%, 28%" minWidth="46rem">
+
+| Tipo de columna | Rango de esbeltez | Factor de seguridad $N$ | Esfuerzo permisible $\sigma_{\text{perm}}$ |
+| :---: | :---: | :---: | :---: |
+| Columna corta | $SR \le C_c$ | $\tfrac{5}{3} + \tfrac{3\,SR}{8\,C_c} - \tfrac{SR^3}{8\,C_c^3}$ | $\tfrac{\sigma_Y}{N}\left[1 - \tfrac{1}{2}\left(\tfrac{SR}{C_c}\right)^2\right]$ |
+| Columna larga | $C_c < SR \le 200$ | $\tfrac{23}{12} \approx 1.92$ | $\tfrac{\pi^2 E}{N\,SR^2}$ |
+
+</Table>
+
+
+<Example number={1} title="Columna de acero A-36 por esfuerzos permisibles">
+Una columna de acero A-36 ($E = 200\text{ GPa}$, $\sigma_Y = 250\text{ MPa}$) tiene área $A = 8000\text{ mm}^2$. Determine el esfuerzo y la carga permisibles para $SR = 100$ y para $SR = 150$.
+
+<Solution>
+> 1. **Constante de columna:**
+>
+> $$
+> C_c = \sqrt{\frac{2\pi^2 (200\,000)}{250}} = 125.7
+> $$
+>
+> 2. **Caso $SR = 100$** ($SR < C_c$, columna corta):
+>
+> $$
+> N = \frac{5}{3} + \frac{3(100)}{8(125.7)} - \frac{1}{8}\left(\frac{100}{125.7}\right)^3 = 1.902
+> $$
+>
+> $$
+> \sigma_{\text{perm}} = \frac{250}{1.902}\left[1 - \frac{1}{2}\left(\frac{100}{125.7}\right)^2\right] = 89.8\text{ MPa}
+> \qquad
+> P_{\text{perm}} = 89.8 \times 8000 = 718\text{ kN}
+> $$
+>
+> 3. **Caso $SR = 150$** ($SR > C_c$, columna larga):
+>
+> $$
+> \sigma_{\text{perm}} = \frac{12\pi^2 (200\,000)}{23\,(150)^2} = 45.8\text{ MPa}
+> \qquad
+> P_{\text{perm}} = 45.8 \times 8000 = 366\text{ kN}
+> $$
+</Solution>
+</Example>
+
+## Acero estructural: factor de carga y resistencia (LRFD)
+
+Este método determina la resistencia nominal o **carga última** $P_u$ de la columna. Debe cumplirse que las cargas factorizadas no superen la resistencia de diseño reducida:
+
+<Formula number="true" id="eq-12.42" boxed="true">
+$$
+\gamma_D P_D + \gamma_L P_L \le \phi\,P_u
+$$
+</Formula>
+
+Donde:
+- **$\gamma_D$**: Factor de carga muerta.
+- **$P_D$**: Carga muerta.
+- **$\gamma_L$**: Factor de carga viva.
+- **$P_L$**: Carga viva.
+- **$P_u$**: Carga última (resistencia nominal de la columna).
+- **$\phi$**: Factor de resistencia ($\phi = 0.85$ es un valor constante para columnas).
+
+La resistencia $P_u$ depende del parámetro de esbeltez adimensional $\lambda_c$, definido como:
+
+$$
+\lambda_c = \frac{L_e}{r\,\pi}\sqrt{\frac{\sigma_Y}{E}}
+$$
+
+donde $r$ es el <Term definition="Propiedad geométrica de la sección transversal definida como r = √(I/A), útil para relacionar la inercia con el área y la esbeltez.">radio de giro</Term> mínimo. Con ese valor:
+
+- Si $\lambda_c < 1.5$, se trata de una columna corta y la carga última $P_u$ se calcula como:
+
+<Formula number="true" id="eq-12.43" boxed="true">
+$$
+P_u = A\left(0.658^{\lambda_c^2}\right)\sigma_Y
+$$
+</Formula>
+
+- Si $\lambda_c \ge 1.5$, se trata de una columna larga y la carga última $P_u$ se calcula como:
+
+<Formula number="true" id="eq-12.44" boxed="true">
+$$
+P_u = A\left(\frac{0.877}{\lambda_c^2}\right)\sigma_Y
+$$
+</Formula>
+
+
+<Example number={2} title="La misma columna A-36 por LRFD">
+Con los datos del ejemplo anterior ($E = 200\text{ GPa}$, $\sigma_Y = 250\text{ MPa}$, $A = 8000\text{ mm}^2$, $\phi = 0.85$), calcule la resistencia de diseño $\phi P_u$ para $SR = 100$ y para $SR = 150$.
+
+<Solution>
+> 1. **Caso $SR = 100$:**
+>
+> $$
+> \lambda_c = \frac{100}{\pi}\sqrt{\frac{250}{200\,000}} = 1.125 < 1.5
+> $$
+>
+> $$
+> P_u = 8000\,(0.658^{1.125^2})(250) = 8000\,(0.5885)(250) \approx 1177\text{ kN}
+> \qquad
+> \phi P_u \approx 1000\text{ kN}
+> $$
+>
+> 2. **Caso $SR = 150$:**
+>
+> $$
+> \lambda_c = \frac{150}{\pi}\sqrt{\frac{250}{200\,000}} = 1.688 \ge 1.5
+> $$
+>
+> $$
+> P_u = 8000\left(\frac{0.877}{1.688^2}\right)(250) \approx 615\text{ kN}
+> \qquad
+> \phi P_u \approx 523\text{ kN}
+> $$
+>
+> 3. **Interpretación:** estas cargas son **resistencias de diseño** que se comparan con las cargas factorizadas $\gamma_D P_D + \gamma_L P_L$ de la <EqRef section="12.6" eq="12.42" />. No son directamente comparables con las cargas permisibles del ejemplo anterior, que son cargas de servicio.
+</Solution>
+</Example>
+
+## Aluminio (Aluminum Association)
+
+El diseño de columnas de aluminio estructural está dado por la **Aluminum Association**. Como existen varios tipos de aleación de aluminio, hay un conjunto específico de fórmulas para cada aleación; a continuación se indican las expresiones para **Al-6061-T6** y **Al-2014-T6**.
+
+<Table title="Aluminio estructural: Al-6061-T6" align="center" columnWidths="24%, 38%, 38%" minWidth="44rem">
+
+| Relación de esbeltez | Esfuerzo permisible ($\sigma_{\text{perm}}$) en sistema ANSI (ksi) | Esfuerzo permisible ($\sigma_{\text{perm}}$) en sistema ISO (MPa) |
+| :---: | :---: | :---: |
+| $L/r < 66$ | $[20.2 - 0.126(L/r)]\text{ ksi}$ | $[139 - 0.868(L/r)]\text{ MPa}$ |
+| $L/r \ge 66$ | $\left[\dfrac{51\,000}{(L/r)^2}\right]\text{ ksi}$ | $\left[\dfrac{351\,000}{(L/r)^2}\right]\text{ MPa}$ |
+
+</Table>
+
+
+<Table title="Aluminio estructural: Al-2014-T6"  align="center" columnWidths="24%, 38%, 38%" minWidth="44rem">
+
+| Relación de esbeltez | Esfuerzo permisible ($\sigma_{\text{perm}}$) en sistema ANSI (ksi) | Esfuerzo permisible ($\sigma_{\text{perm}}$) en sistema ISO (MPa) |
+| :---: | :---: | :---: |
+| $L/r < 55$ | $[30.7 - 0.23(L/r)]\text{ ksi}$ | $[212 - 1.585(L/r)]\text{ MPa}$ |
+| $L/r \ge 55$ | $\left[\dfrac{54\,000}{(L/r)^2}\right]\text{ ksi}$ | $\left[\dfrac{372\,000}{(L/r)^2}\right]\text{ MPa}$ |
+
+</Table>
+
+
+## Madera (American Forest and Paper Association)
+
+Para **carga centrada** en columnas cortas, intermedias y largas de sección $d \times b$, con $L/d \le 50$ y siendo $d$ la dimensión menor, el esfuerzo permisible es:
+
+<Formula number="true" id="eq-12.45" boxed="true">
+$$
+\sigma_{\text{perm}} = \sigma_c\,C_p
+$$
+</Formula>
+
+Donde:
+- **$\sigma_c$**: Esfuerzo admisible de compresión **paralelo a la fibra**.
+- **$C_p$**: **Factor de estabilidad de la columna**, que depende de otras variables y se calcula como:
+
+<Formula number="true" id="eq-12.46" boxed="true">
+$$
+C_p = \frac{1+Z}{2c} - \sqrt{\left(\frac{1+Z}{2c}\right)^2 - \frac{Z}{c}}
+$$
+</Formula>
+
+Donde:
+- **$Z$**: Variable adimensional calculada como $Z = \sigma_{CE}/\sigma_c$.
+- **$\sigma_{CE}$**: Esfuerzo de pandeo de Euler para madera:
+
+$$
+\sigma_{CE} = \frac{K_{CE}\,E}{(L/d)^2}
+$$
+
+donde **$K_{CE}$** es el cociente de pandeo de Euler y **$c$** es la constante de estructura del material según el tipo de madera:
+
+<Table title="Constantes de la madera (AF&PA)" align="center" columnWidths="44%, 28%, 28%" minWidth="38rem">
+
+| Tipo de madera | Constante $c$ | Coeficiente $K_{CE}$ |
+| :---: | :---: | :---: |
+| Madera sólida | $0.8$ | $0.3$ |
+| Madera aglutinada (laminada) | $0.9$ | $0.418$ |
+
+</Table>
+
+<Example number={3} title="Columna de Aluminio, esfuerzos permisibles">
+Calcule el esfuerzo permisible de:
+
+**a)** Una columna de aluminio 6061-T6 con $L/r = 80$
+
+**b)** Una columna de aluminio 2014-T6 con $L/r = 40$
+
+<Solution>
+> 1. **a) Al-6061-T6, $L/r = 80 \ge 66$:**
+>
+> $$
+> \sigma_{\text{perm}} = \frac{351\,000}{80^2} = 54.8\text{ MPa} \quad (7.97\text{ ksi})
+> $$
+>
+> 2. **b) Al-2014-T6, $L/r = 40 < 55$:**
+>
+> $$
+> \sigma_{\text{perm}} = 212 - 1.585(40) = 148.6\text{ MPa} \quad (21.5\text{ ksi})
+> $$
+>
+</Solution>
+</Example>
+
+## Comparación entre materiales
+
+
+<Summary title="Resumen">
+- Las columnas reales tienen esfuerzos residuales e imperfecciones, así que los códigos usan fórmulas empíricas válidas solo en un **rango de esbeltez**.
+- En acero, la constante $C_c = \sqrt{2\pi^2E/\sigma_Y}$ (<EqRef section="12.6" eq="12.37" />) separa las columnas cortas (parábola con $N$ variable) de las largas (Euler con $N = 23/12 \approx 1.92$).
+- El método LRFD usa $\lambda_c$: para $\lambda_c < 1.5$, $P_u = A\,0.658^{\lambda_c^2}\sigma_Y$; para $\lambda_c \ge 1.5$, $P_u = A\,(0.877/\lambda_c^2)\,\sigma_Y$; y se exige $\gamma_D P_D + \gamma_L P_L \le \phi P_u$ con $\phi = 0.85$.
+- En aluminio, cada aleación tiene dos tramos de diseño y una curva de Euler, con $\sigma_{\text{perm}}$ en ksi o en MPa.
+- En madera, la esbeltez se mide con $KL/d$ y el esfuerzo permisible se obtiene con el factor de estabilidad $C_p$ (AF&PA).
+- Estas fórmulas no deben usarse para diseñar columnas reales sin consultar el código correspondiente.
+</Summary>
+
+<Quiz question="¿Por qué en el método de esfuerzos permisibles del acero la fórmula de Euler solo se usa cuando SR es mayor que Cc?">
+Porque los esfuerzos residuales pueden llegar a la mitad del esfuerzo de fluencia. Si el esfuerzo de Euler supera σY/2, el material ya no se comporta de forma elástica y Euler no es válida. El valor Cc es justo la esbeltez para la que el esfuerzo de Euler es igual a σY/2.
+</Quiz>
+
+<Quiz question="¿Qué ocurre con el factor de estabilidad Cp de la madera cuando la columna es muy esbelta?">
+Cp tiende a Z, de modo que el esfuerzo permisible tiende al esfuerzo de pandeo de Euler σCE. Cuando la columna es muy corta, Cp tiende a 1 y el esfuerzo permisible tiende a σc.
+</Quiz>
