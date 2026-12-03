@@ -1,0 +1,327 @@
+# Condiciones de Apoyo y Longitud Efectiva (K)
+
+## Tipos de apoyo en columnas
+En la práctica de la ingeniería, las estructuras no se conectan mediante apoyos ideales perfectos. En el mundo real, las uniones entre las columnas, los cimientos y las vigas se resuelven mediante soldaduras, pernos, placas base o pasadores que restringen de forma distinta el movimiento de los elementos.
+
+Estas características de la sujeción son lo que llamamos **condiciones de apoyo**. Identificar con qué tipo de conexión tratamos en cada proyecto es el paso clave para saber cómo se deformará el elemento y cuál será su verdadera resistencia al pandeo.
+
+
+<Note title="Criterio de identificación en ingeniería">
+Para saber ante qué caso nos encontramos en un diseño real, hazte siempre dos preguntas clave:
+1. ¿El nodo permite que el extremo gire libremente? 
+2. ¿Puede desplazarse hacia los lados?  
+Las respuestas definen las restricciones y, por ende, el factor de longitud efectiva $K$.
+</Note>
+
+
+
+### Clasificación de los tipos de apoyo
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795460009/p6mybhkyr8v1c0ohuylu.svg" alt="Descripción de la figura" number="12.11" caption="Clasificación de las condiciones de apoyo" />
+
+**1. Articulado - Articulado (Pin - Pin)**
+* *Restricciones mecánicas:* Impide el desplazamiento lateral en ambos extremos, pero *permite la libre rotación* (giro libre).
+* *Comportamiento:* La columna se deforma adoptando un único arco sinusoidal simétrico.
+* *Ejemplos en la industria:* 
+  * Cilindros y *gatas hidráulicas* sujetas por pasadores u horquillas en sus extremos, diseñadas para transmitir carga axial pura sin momentos en las juntas.
+  * Barras de armaduras (trusses) metálicas conectadas mediante pernos o pasadores.
+
+
+
+**2. Empotrado - Empotrado (Fixed - Fixed)**
+* *Restricciones mecánicas:* *Impide tanto la rotación como el desplazamiento lateral* en ambos extremos. La tangente a la curva elástica se mantiene perfectamente alineada con el eje original en los apoyos.
+* *Comportamiento:* Al bloquear el giro, la columna genera puntos de inflexión internos que acortan la longitud efectiva de pandeo, aumentando drásticamente su capacidad de carga.
+* *Ejemplos en la industria:*
+  * Columnas principales de concreto armado en edificaciones, donde la base está firmemente anclada a la zapata y la parte superior se une monolíticamente a vigas peraltadas.
+  * Columnas industriales soldadas con placas base gruesas y múltiples pernos de alta resistencia.
+  
+
+**3. Empotrado - Articulado (Fixed - Pin)**
+
+* *Restricciones mecánicas:* Un extremo está completamente fijo (sin giro ni desplazamiento), mientras que el otro extremo está restringido contra el desplazamiento lateral pero *tiene libertad total de giro*.
+* *Comportamiento:* La curva elástica es asimétrica; el extremo empotrado absorbe el momento mientras que la articulación fuerza un punto de momento nulo.
+* *Ejemplos en la industria:*
+  * Puntales o columnas de soporte provisionales en construcción con base empernada al suelo y una unión superior con pasador o rótula.
+
+
+**4. Empotrado - Libre (Fixed - Free / En Voladizo)**
+
+* *Restricciones mecánicas:* Un extremo cuenta con restricción total (empotrado), mientras que el *otro extremo queda completamente libre* para trasladarse y girar.
+* *Comportamiento:* Es la configuración más crítica y vulnerable al pandeo, ya que toda la longitud del elemento trabaja bajo un voladizo expuesto.
+* *Ejemplos en la industria:*
+  * Torres de iluminación, postes de alumbrado público, chimeneas industriales altas y astas de banderas.
+
+
+## Longitud Efectiva $(K)$
+
+
+La fórmula de Euler que dedujimos antes **($P_{cr} = \frac{\pi^2 EI}{L^2}$)** es estrictamente válida solo para columnas con *apoyos articulados (pin-pin)* en ambos extremos, sin embargo como ya vimos, en la realidad ingenieril las columnas tienen diferentes tipos de sujeción. 
+
+Por ejemplo, consideremos el caso de una columna fija en su base y libre en su parte superior (columna empotrada - libre). A medida que la columna se pandea, la carga se desplaza $\delta$ y en la posición $x$ el desplazamiento lateral es $y$.
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795843479/tewmhfrsroq150gghdld.svg" alt="Columna empotrada en la base y libre en la parte superior" number="12.12" width="60%" />
+
+
+A partir del diagrama de cuerpo libre mostrado en la figura 12.8, el momento interno en la sección arbitraria es:
+
+<Formula number="true" id="eq-12.12">
+$$
+M = P(\delta - y)
+$$
+</Formula>
+
+En consecuencia, aplicando la ecuación diferencial de la curva de deflexión y sustituyendo la <EqRef section="12.4" eq="12.12" />:
+
+<Formula number="true" id="eq-12.13">
+$$
+EI\,\frac{d^2y}{dx^2} = P(\delta - y)
+$$
+</Formula>
+
+Dividiendo entre $EI$ y ordenando los términos:
+
+<Formula number="true" id="eq-12.14">
+$$
+\frac{d^2y}{dx^2} + \frac{P}{EI}\,y = \frac{P}{EI}\,\delta
+$$
+</Formula>
+
+A diferencia de la ecuación de la columna articulada - articulada, esta ecuación es <Term definition="Ecuación diferencial cuyo lado derecho es distinto de cero. Su solución se obtiene sumando una solución homogénea y una particular.">no homogénea</Term>, porque el lado derecho es distinto de cero. Para resolverla, la solución general se construye como la suma de dos partes:
+
+$$
+y = y_h + y_p
+$$
+
+donde $y_h$ es la **solución complementaria (homogénea)** y $y_p$ es la **solución particular**.
+
+Para simplificar la escritura, definimos el parámetro:
+
+<Formula number="true" id="eq-12.15">
+$$
+k^2 = \frac{P}{EI} \qquad \Rightarrow \qquad k = \sqrt{\frac{P}{EI}}
+$$
+</Formula>
+
+Sustituyendo la <EqRef section="12.4" eq="12.15" /> en la <EqRef section="12.4" eq="12.14" />, la ecuación queda:
+
+<Formula number="true" id="eq-12.16">
+$$
+\frac{d^2y}{dx^2} + k^2\,y = k^2\,\delta
+$$
+</Formula>
+
+Como primer paso, encontraremos la **solución complementaria** ($y_h$), resolviendo la ecuación homogénea asociada:
+
+$$
+\frac{d^2y}{dx^2} + k^2\,y = 0
+$$
+
+Esta ecuación tiene una solución conocida a partir de su ecuación característica ($r^2 + k^2 = 0$), como ya vimos en la demostración anterior de la fórmula de Euler:
+
+$$
+y_h = C_1 \operatorname{sen}(kx) + C_2 \cos(kx)
+$$
+
+donde $C_1$ y $C_2$ son constantes de integración que aún debemos determinar.
+
+A continuación, hallamos la **solución particular** ($y_p$). Como el lado derecho de la <EqRef section="12.4" eq="12.16" /> es una constante ($k^2\delta$), proponemos una solución particular constante:
+
+$$
+y_p = A
+$$
+
+Derivando dos veces respecto a $x$, obtenemos $\dfrac{d^2y_p}{dx^2} = 0$. Sustituyendo en la <EqRef section="12.4" eq="12.16" />:
+
+$$
+0 + k^2 A = k^2\,\delta \qquad \Rightarrow \qquad A = \delta
+$$
+
+Por lo tanto, $y_p = \delta$, y la solución general ($y = y_h + y_p$) resulta:
+
+<Formula number="true" id="eq-12.17">
+$$
+y = C_1 \operatorname{sen}\!\left(\sqrt{\frac{P}{EI}}\,x\right) + C_2 \cos\!\left(\sqrt{\frac{P}{EI}}\,x\right) + \delta
+$$
+</Formula>
+
+Para hallar las constantes $C_1$ y $C_2$, evaluamos las <Term definition="Condiciones de apoyo en los extremos de la columna que restringen su desplazamiento o giro y permiten hallar las constantes de integración.">condiciones de contorno</Term> correspondientes a este caso:
+
+- **Base empotrada ($x = 0$):** desplazamiento lateral nulo ($y = 0$) y pendiente nula ($\dfrac{dy}{dx} = 0$).
+- **Extremo libre ($x = L$):** desplazamiento lateral igual al de la carga ($y = \delta$).
+
+**Cálculo de $C_2$:**
+Evaluamos $y(0) = 0$ en la <EqRef section="12.4" eq="12.17" />, sabiendo que $\operatorname{sen}(0) = 0$ y $\cos(0) = 1$:
+
+$$
+0 = C_1(0) + C_2(1) + \delta \qquad \Rightarrow \qquad C_2 = -\delta
+$$
+
+**Cálculo de $C_1$:**
+Derivamos la <EqRef section="12.4" eq="12.17" /> respecto a $x$:
+
+$$
+\frac{dy}{dx} = C_1\,k\cos(kx) - C_2\,k\operatorname{sen}(kx)
+$$
+
+Evaluamos $\dfrac{dy}{dx}(0) = 0$:
+
+$$
+0 = C_1\,k\,(1) - C_2\,k\,(0) \qquad \Rightarrow \qquad C_1\,k = 0
+$$
+
+Como $k \neq 0$, concluimos que:
+
+$$
+C_1 = 0
+$$
+
+### Curva de deflexión
+
+Sustituyendo $C_1 = 0$ y $C_2 = -\delta$ en la <EqRef section="12.4" eq="12.17" />, obtenemos la ecuación de la curva elástica:
+
+<Formula number="true" id="eq-12.18" boxed="true">
+$$
+y = \delta\left[1 - \cos\!\left(\sqrt{\frac{P}{EI}}\,x\right)\right]
+$$
+</Formula>
+
+Esta expresión describe la forma que adopta la columna al pandearse. Su amplitud $\delta$ permanece indeterminada dentro del análisis elástico lineal, ya que solo define la geometría de la deflexión y no su magnitud final.
+
+### Carga crítica
+
+Aplicamos ahora la condición en el extremo libre: en $x = L$, se cumple que $y = \delta$. Sustituyendo en la <EqRef section="12.4" eq="12.18" />:
+
+$$
+\delta = \delta\left[1 - \cos(kL)\right] \qquad \Rightarrow \qquad \delta \cos(kL) = 0
+$$
+
+Esta igualdad se satisface en dos casos:
+
+1. **$\delta = 0$:** corresponde a la <Term definition="Solución que siempre satisface la ecuación pero no tiene interés físico. Aquí corresponde a una columna que permanece recta.">solución trivial</Term>, donde la columna no presenta deflexión lateral independientemente de la carga $P$.
+2. **$\cos(kL) = 0$:** es la <Term definition="Solución distinta de cero que representa una deflexión lateral real de la columna y no solo su forma recta inicial.">solución no trivial</Term> de interés físico, asociada al inicio del pandeo.
+
+De la condición $\cos(kL) = 0$:
+
+$$
+\cos\!\left(\sqrt{\frac{P}{EI}}\,L\right) = 0 \qquad \Rightarrow \qquad \sqrt{\frac{P}{EI}}\,L = \frac{n\pi}{2}, \qquad n = 1, 3, 5, \ldots
+$$
+
+Elevando al cuadrado y despejando $P$:
+
+$$
+P = \frac{n^2\pi^2 EI}{4L^2}
+$$
+
+El menor valor de carga que produce pandeo ocurre en el **modo fundamental** ($n = 1$), lo que define la **carga crítica** para la columna empotrada - libre:
+
+<Formula number="true" id="eq-12.19" boxed="true">
+$$
+P_{\text{cr}} = \frac{\pi^2 EI}{4L^2}
+$$
+</Formula>
+
+
+<Note >
+Comparando la <EqRef section="12.4" eq="12.19" /> con la carga crítica de una columna articulada en ambos extremos ($P_{\text{cr}} = \dfrac{\pi^2 EI}{L^2}$), una columna empotrada en su base y libre en su parte superior soporta **solo un cuarto** de esa carga (lo que equivale a un factor de longitud efectiva $K = 2.0$, ya que $(2.0 \ L)^2 = 4L^2$).
+</Note>
+
+
+Para generalizar la fórmula de Euler a **cualquier condición de apoyo**, se reemplaza la longitud física $L$ por la **longitud efectiva ($L_e$)**, la cual se define como la distancia entre los puntos de la columna donde el momento flector es cero (puntos de inflexión):
+
+$$
+\displaystyle L_e = K \cdot L
+$$
+
+Sustituyendo esta longitud efectiva en la fórmula de Euler, la expresión general queda:
+
+<Formula boxed="true" > 
+$$
+\displaystyle P_{cr} = \frac{\pi^2 E I}{(KL)^2}
+$$
+</Formula>
+
+Donde:
+* **$P_{cr}$**: Carga crítica de pandeo para cualquier condición de apoyo en los extremos.
+* **$E$**: Módulo de elasticidad (o módulo de Young) del material de la columna.
+* **$I$**: Momento de inercia mínimo de la sección transversal.
+* **$L$**: Longitud real o sin apoyar de la columna.
+* **$K$**: Factor de longitud efectiva que depende de las restricciones de giro y desplazamiento en los extremos.
+* **$KL$ (o $L_e$)**: Longitud efectiva de la columna.
+
+Como ya vimos en el capitulo aterior una forma mas util de expresar la **fórmula de Euler** consiste en expresar $I = Ar^2$, donde $A$ es el área transversal y $r$ es el ***radio de giro*** del área de la sección transversal. Por lo tanto:
+
+$$
+P_{\text{cr}} =  \frac{\pi^2 E A}{(KL /r)^2}
+$$
+
+$$
+\left(\frac{P}{A}\right)_{\text{cr}} = \frac{\pi^2 E}{(KL/r)^2}
+$$
+
+o bien:
+
+<Formula boxed="true">
+$$
+\sigma_{\text{cr}} = \frac{\pi^2 E}{(KL/r)^2}
+$$
+</Formula>
+
+Donde $(KL/r)$ es la **relacion de esbeltez efectiva** de la columna.
+
+<Note title="En conclusión:">
+Lo único que hacemos es cambiar $L$ por $(KL)$ en el denominador. Si los apoyos hacen que la columna sea más rígida (como un empotramiento), el factor $K$ es menor que 1, lo que reduce la longitud efectiva y *aumenta* la carga crítica que soporta la columna.
+</Note>
+
+
+
+
+### Valores del factor de longitud efectiva ($K$) según condiciones de apoyo:
+
+
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795460446/yesjzm987geph6tg0loh.svg" alt="Descripción de la figura" number="12.13" caption="Modos de pandeo según las restricciones en los extremos" />
+
+
+<Table align="center" columnWidths="36%, 46%, 18%" minWidth="46rem">
+
+| Condición de apoyo | Descripción del apoyo | Valor de $K$ |
+| :--- | :--- | :---: |
+| *Articulado - Articulado* | Ambos extremos libres de girar | 1.0 |
+| *Empotrado - Empotrado* | Ambos extremos fijos sin giro | 0.5 |
+| *Empotrado - Articulado* | Un extremo fijo y otro libre de girar | 0.7 |
+| *Empotrado - Libre* | Columna en voladizo (tipo antena) | 2.0 |
+
+</Table>
+
+<Example number={1} title="Ejemplo para la Fórmula de Euler Generalizada (Condiciones de Apoyo Variables)">
+Una columna de acero de sección transversal con un momento de inercia mínimo $I = 12 \times 10^{-6} \text{ m}^4$,  $E = 200 \text{ GPa}$ y longitud $L = 3 \text{ m}$, determine qué sucede con la carga crítica si ahora *ambos extremos se encuentran empotrados* en lugar de articulados.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795745483/gtrag63yahioospqjvbt.svg" alt="Descripción de la figura" idth="400px" o width="50%"/>
+
+
+<Solution>
+> Para una columna empotrada-empotrada, el valor teórico del factor de longitud efectiva es $K = 0.5$. Aplicamos la *fórmula de Euler generalizada*:
+> 
+
+> $\displaystyle P_{cr} = \frac{\pi^2 E I}{(KL)^2}$
+
+> 
+> Calculamos la longitud efectiva $KL = 0.5 \times 3 \text{ m} = 1.5 \text{ m}$ y sustituimos:
+> 
+
+> $\displaystyle P_{cr} = \frac{\pi^2 (200 \times 10^9 \text{ Pa})(12 \times 10^{-6} \text{ m}^4)}{(1.5 \text{ m})^2} \approx 10,527.57 \text{ kN}$
+
+> 
+> 
+</Solution>
+</Example>
+
+
+
+
+
+
+
+
+
