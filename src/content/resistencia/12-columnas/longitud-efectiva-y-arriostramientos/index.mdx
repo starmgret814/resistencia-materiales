@@ -1,0 +1,75 @@
+# Relación de esbeltez y Arriostramientos
+
+## Relación de esbeltez efectiva y radio de giro
+
+En el análisis de columnas vimos que el pandeo elástico no depende únicamente de la carga aplicada o del material, sino también de qué tan esbelta o flexible es la sección en relación con su longitud. Al combinar el factor de longitud efectiva $K$, la longitud física $L$ y el radio de giro $r$, definimos la **relación de esbeltez efectiva**:
+
+<Formula number="true" id="eq-12.20" boxed="true">
+$$
+\lambda_e = \frac{KL}{r}
+$$
+</Formula>
+
+Recordando que el **radio de giro** de una sección transversal respecto a un eje dado se define como:
+
+<Formula number="true" id="eq-12.21">
+$$
+r = \sqrt{\frac{I}{A}}
+$$
+</Formula>
+
+donde $I$ es el momento de inercia respecto a ese eje y $A$ es el área de la sección transversal, podemos reescribir el esfuerzo crítico de Euler en términos directos de $KL/r$ como ya vimos en el capítulo anterior :
+
+<Formula number="true" id="eq-12.22" boxed="true">
+$$
+\sigma_{\text{cr}} = \frac{\pi^2 E}{(KL/r)^2}
+$$
+</Formula>
+
+Donde:
+- **$KL/r$**: Relación de esbeltez efectiva (adimensional).
+- **$K$**: Factor de longitud efectiva según las condiciones de apoyo.
+- **$L$**: Longitud real (no soportada) de la columna.
+- **$r$**: Radio de giro de la sección transversal ($\sqrt{I/A}$).
+- **$E$**: Módulo de elasticidad del material.
+
+### ¿Por qué la columna tiende a pandearse hacia el menor radio de giro y mayor relación de esbeltez?
+
+Una sección transversal no tiene un único momento de inercia ni un único radio de giro: posee ejes principales (por ejemplo, $x$ e $y$) con sus respectivos valores de $I_x$, $I_y$, $r_x$ y $r_y$.
+
+Si observamos la <EqRef section="12.3" eq="12.22" />, vemos que $\sigma_{\text{cr}}$ es **inversamente proporcional** al cuadrado de la relación de esbeltez $(KL/r)^2$:
+- A **mayor relación de esbeltez ($KL/r$)**, **menor** es el esfuerzo crítico (y menor la carga crítica $P_{\text{cr}} = \sigma_{\text{cr}} A$) necesario para que la columna pandee.
+- Cuando las condiciones de apoyo y arriostramiento son iguales en ambos ejes, el valor de $KL$ es el mismo en ambas direcciones; por lo tanto, el **menor radio de giro ($r_{\text{mín}}$)** produce la **mayor relación de esbeltez ($KL/r_{\text{máx}}$)** y define el plano más débil donde iniciará el pandeo.
+
+<Note title="Criterio clave de dirección de pandeo">
+En igualdad de apoyos y longitudes efectivas, la columna tiende a pandearse alrededor del eje con **menor radio de giro** (menor momento de inercia), porque es el plano donde se alcanza la **mayor relación de esbeltez** con menor carga.
+</Note>
+
+### Longitud efectiva en el análisis de esbeltez
+
+Cuando evaluamos la relación de esbeltez efectiva $(KL/r)$, la longitud efectiva $L_e = KL$ representa la distancia entre puntos de momento nulo (puntos de inflexión) en el plano de pandeo analizado. Al compararla con el radio de giro $r$ de ese mismo plano, obtenemos una medida directa de qué tan propensa es la columna a sufrir pandeo elástico frente a otros modos de falla como la cedencia o el pandeo inelástico (donde $\sigma_{\text{cr}}$ se aproxima o supera a $\sigma_Y$).
+
+## Arriostres
+
+Un **arriostre** (o sistema de arriostramiento) es un elemento constructivo que se aplica con la finalidad de evitar el pandeo en cierta dirección en específico, es decir, restringe desplazamientos laterales o giros para aportar estabilidad y rigidez frente a cargas laterales (como sismos, vientos, frenados o puentes grúa) y controlar el pandeo. En una columna, colocar arriostres modifica por completo la columna original y con ello su comportamiento frente al pandeo; en la práctica, un arriostre cambia el modo de solucionar el problema del pandeo y muchas veces origina nuevas columnas.
+
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796085700/o8exxunrwilw9vtfapcb.svg" alt="Descripción de la figura" caption="Columna arriostrada en una punto arbitrario" caption="Figura" width="55%" number="12.10" />
+
+<ImageGrid columns={2}>
+  <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796085719/ocptsbtyfywoshxhiw17.svg" alt="Descripción de la primera imagen" number="12.11" caption="Pandeo respecto al eje y" />
+
+  <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1796085737/qtxn0i6tktpyll9xwcjz.svg" alt="Descripción de la segunda imagen" caption="Pandeo respecto al eje x" number="12.12"/>
+</ImageGrid>
+
+
+
+### Longitud efectiva y dirección de pandeo con arriostres
+
+Al restringir lateralmente un punto intermedio de la columna o limitar su desplazamiento en una dirección determinada, un arriostre reduce la longitud no arriostrada y, con ello, modifica la **longitud efectiva** ($L_e = KL$) en ese plano.
+
+Una columna posee ejes principales con sus respectivos momentos de inercia ($I$), radios de giro ($r = \sqrt{I/A}$) y longitudes efectivas ($L_e = KL$) según las condiciones de apoyo y arriostramiento de cada plano:
+
+- **Sin arriostres (columna libre en ambos planos):** El pandeo ocurre en el plano donde la relación de esbeltez $(KL/r)$ sea **mayor**. Si las condiciones de apoyo y longitudes efectivas son iguales en ambos ejes, la columna tenderá a pandear hacia el eje con **menor radio de giro ($r_{\text{mín}}$)**, ya que un $r$ menor aumenta $KL/r$ y reduce la carga crítica.
+- **Con arriostre en una dirección:** Al colocar un arriostre que restringe el desplazamiento lateral o acorta la longitud efectiva en un plano, disminuye la relación de esbeltez $(KL/r)$ en esa dirección. Sin embargo, evaluamos $KL/r$ en cada plano por separado y **gobierna el pandeo la dirección con mayor $KL/r$** (es decir, la menor carga crítica). Si restringimos el eje que antes era más débil o reducimos mucho su longitud efectiva, puede ocurrir que el otro plano —a pesar de tener mayor radio de giro— pase a tener un $KL/r$ mayor y sea quien controle el pandeo.
+
+> **Regla práctica de cálculo:** Evalúa $KL/r$ en cada dirección considerando sus propios apoyos, longitudes efectivas y arriostres; el pandeo ocurrirá en el plano con **mayor valor de $KL/r$**.
