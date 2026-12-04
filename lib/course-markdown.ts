@@ -88,6 +88,14 @@ export function normalizeLegacyMdx(markdown: string): string {
     return src ? `![${alt}](${src}${caption ? ` "${caption}"` : ''})` : ''
   })
 
+  normalized = normalized.replace(/<ImageText\b((?:"[^"]*"|'[^']*'|[^'">])*)>\s*([\s\S]*?)\s*<\/ImageText>/gi, (_match, attrs, body) => {
+    const properties = ['src', 'alt', 'caption', 'width', 'position', 'border', 'number', 'id'].map(name => {
+      const value = attribute(attrs, name)
+      return value ? `${name}="${value.replace(/"/g, '&quot;')}"` : ''
+    }).filter(Boolean).join(' ')
+    return `\n\n::::imagetext${properties ? `{${properties}}` : ''}\n\n${body.trim()}\n\n::::\n\n`
+  })
+
   normalized = normalized.replace(/<ImageGrid([^>]*)>\s*([\s\S]*?)\s*<\/ImageGrid>/gi, (_match, attrs, body) => {
     const columns = attribute(attrs, 'columns') || '2'
     return `::::imagegrid{columns="${columns}"}\n${body.trim()}\n::::`

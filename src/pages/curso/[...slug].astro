@@ -2,7 +2,8 @@
 import Layout from '@/src/layouts/Layout.astro';
 import TextbookLayout from '@/components/textbook-layout';
 import ContentRenderer from '@/components/content-renderer';
-import { findSectionBySlug } from '@/lib/course-data';
+import { beamChapterId, beamSectionSlug, findSectionBySlug } from '@/lib/course-data';
+import { loadProjectMarkdown } from '@/lib/project-markdown';
 import { getLiveChapters, getApprovedSubtopic, getChapterProblemOffset } from '@/lib/course-service';
 import { findSubtopicNumber } from '@/lib/course-titles';
 import { getCourseHeadings } from '@/lib/course-headings';
@@ -20,17 +21,21 @@ if (!sectionData) {
 
 const { section, previous, next } = sectionData;
 
-// 2. Cargar el contenido aprobado exclusivamente desde Firestore (Single Source of Truth)
+// 2. La publicación se carga desde Firestore. La calculadora tiene una vista de trabajo local.
 const rawSlug = section.slug?.includes('/') ? section.slug.split('/').pop()! : (section.slug || section.id);
 const currentChapter = liveChapters.find(chapter => chapter.number === section.chapterNumber);
-const [approvedDoc, problemOffset] = await Promise.all([
-  getApprovedSubtopic(section.chapterNumber, rawSlug),
-  currentChapter ? getChapterProblemOffset(currentChapter, section.slug || section.id) : Promise.resolve(0),
-]);
+const beamPreview = import.meta.env.DEV && section.chapterNumber === beamChapterId && rawSlug === beamSectionSlug;
+const localMarkdown = beamPreview ? await loadProjectMarkdown(beamChapterId, beamSectionSlug) : null;
+const [lesson, problemOffset] = localMarkdown
+  ? [{ title: section.title, chapterId: section.chapterNumber, slug: rawSlug, contentMarkdown: localMarkdown }, 0] as const
+  : await Promise.all([
+      getApprovedSubtopic(section.chapterNumber, rawSlug),
+      currentChapter ? getChapterProblemOffset(currentChapter, section.slug || section.id) : Promise.resolve(0),
+    ]);
 
 const headingPrefix = findSubtopicNumber(liveChapters, section.chapterNumber, section.slug || section.id);
-const mappedHeadings = approvedDoc
-  ? await getCourseHeadings(approvedDoc.contentMarkdown, headingPrefix)
+const mappedHeadings = lesson
+  ? await getCourseHeadings(lesson.contentMarkdown, headingPrefix)
   : [];
 
 ---
@@ -48,17 +53,17 @@ const mappedHeadings = approvedDoc
       next={next as any}
       customChapters={liveChapters}
     >
-      {approvedDoc ? (
+      {lesson ? (
         <ContentRenderer
           headingPrefix={headingPrefix}
           problemOffset={problemOffset}
           client:load
           document={{
             schemaVersion: 2,
-            title: approvedDoc.title,
-            chapterId: approvedDoc.chapterId,
-            slug: approvedDoc.slug,
-            contentMarkdown: approvedDoc.contentMarkdown,
+            title: lesson.title,
+            chapterId: lesson.chapterId,
+            slug: lesson.slug,
+            contentMarkdown: lesson.contentMarkdown,
           }}
         />
       ) : (

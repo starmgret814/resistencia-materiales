@@ -67,8 +67,8 @@ export function indexCourseFigures(tree: unknown) {
   const seen = new Set<string>()
   visit(tree as never, ['containerDirective', 'leafDirective'], (node: any) => {
     const attrs = node.attributes
-    if (!attrs || !['image', 'problem'].includes(node.name)) return
-    const isImage = node.name === 'image'
+    if (!attrs || !['image', 'imagetext', 'problem'].includes(node.name)) return
+    const isImage = node.name !== 'problem'
     const number = (isImage ? attrs.number : attrs.imageNumber) || ''
     const id = figureAnchor(isImage ? attrs.id : undefined, number)
     const src = isImage ? attrs.src : attrs.image

@@ -37,6 +37,7 @@ import {
   BookOpen,
   Table as TableIcon,
   Plus,
+  Minus,
   ChevronDown,
   FileDiff,
   X
@@ -55,7 +56,7 @@ import PreviewErrorBoundary from '@/components/preview-error-boundary'
 import { LocalDraftNotice, LocalDraftStatus } from '@/components/local-draft-notice'
 import { localDraftKey } from '@/lib/local-draft'
 import { useLocalDraft } from '@/lib/use-local-draft'
-import { chapters, type Chapter } from '@/lib/course-data'
+import { appendBeamPreview, beamChapterId, beamSectionSlug, chapters, type Chapter } from '@/lib/course-data'
 import { changeCourseStructure, loadCourseCatalog } from '@/lib/course-structure-store'
 import { findSubtopicNumber, findSubtopicTitle, withSubtopicTitle } from '@/lib/course-titles'
 import { matchesPreviousChapterOneRevision } from '@/lib/chapter-one-revision'
@@ -71,6 +72,10 @@ import {
 
 const ContentReview = lazy(() => import('@/components/content-review'))
 const EquationReferencePicker = lazy(() => import('@/components/equation-reference-picker'))
+const defaultEditorFontSize = 16
+const minEditorFontSize = 12
+const maxEditorFontSize = 24
+const editorFontSizeKey = 'mc361:markdown-editor-font-size'
 
 export default function ContentEditor({ session, initialChapter, initialSlug }: { session?: any, initialChapter: string, initialSlug: string }) {
   const isAdmin = session?.role === 'admin'
@@ -79,6 +84,18 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   const deferredDocument = useDeferredValue(document)
   const [previewExpanded, setPreviewExpanded] = useState(session?.role === 'admin')
   const [editorOnly, setEditorOnly] = useState(false)
+  const [editorFontSize, setEditorFontSize] = useState(defaultEditorFontSize)
+  useEffect(() => {
+    try {
+      const stored = Number(window.localStorage.getItem(editorFontSizeKey))
+      if (Number.isInteger(stored) && stored >= minEditorFontSize && stored <= maxEditorFontSize) setEditorFontSize(stored)
+    } catch { /* The controls also work without storage. */ }
+  }, [])
+  const changeEditorFontSize = (step: number) => {
+    const next = Math.max(minEditorFontSize, Math.min(maxEditorFontSize, editorFontSize + step))
+    setEditorFontSize(next)
+    try { window.localStorage.setItem(editorFontSizeKey, String(next)) } catch { /* Keep the current preference in memory. */ }
+  }
   const [readingTreeOpen, setReadingTreeOpen] = useState(isAdmin)
   const [readingNotesOpen, setReadingNotesOpen] = useState(isAdmin)
   const [workingTreeOpen, setWorkingTreeOpen] = useState(false)
@@ -222,6 +239,27 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
   }, [currentChapter, document.slug])
   
   const [isLoaded, setIsLoaded] = useState(false)
+  const courseTreePanel = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const panel = courseTreePanel.current
+    if (!isLoaded || !treeOpen || !panel) return
+    const key = 'mc361:editor-course-tree-scroll'
+    try { panel.scrollTop = Number(sessionStorage.getItem(key)) || 0 } catch { /* The tree remains usable without storage. */ }
+    const current = panel.querySelector<HTMLElement>('[aria-current="page"]')
+    if (current) {
+      const bounds = current.getBoundingClientRect()
+      const visibleTop = panel.getBoundingClientRect().top + (panel.querySelector('.workspace-panel-heading')?.getBoundingClientRect().height ?? 0)
+      const visibleBottom = panel.getBoundingClientRect().bottom
+      if (bounds.top < visibleTop) panel.scrollTop += bounds.top - visibleTop
+      else if (bounds.bottom > visibleBottom) panel.scrollTop += bounds.bottom - visibleBottom
+    }
+    const saveScroll = () => {
+      if (!panel.clientHeight) return
+      try { sessionStorage.setItem(key, String(panel.scrollTop)) } catch { /* Scrolling does not require storage. */ }
+    }
+    panel.addEventListener('scroll', saveScroll, { passive: true })
+    return () => panel.removeEventListener('scroll', saveScroll)
+  }, [isLoaded, treeOpen, document.chapterId, document.slug])
   const [migratedEquationCount, setMigratedEquationCount] = useState(0)
   const [loadError, setLoadError] = useState<string | null>(null)
   const localBackup = useLocalDraft(
@@ -259,40 +297,49 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     setMigratedEquationCount(0)
     try {
       const draftId = `${chapterId}_${slug}`;
-      const [list, snap] = await Promise.all([
+      const [catalog, snap] = await Promise.all([
         loadCourseCatalog().catch(() => chapters),
         getDoc(doc(db, 'drafts', draftId)),
       ]);
+      const list = import.meta.env?.DEV ? appendBeamPreview(catalog) : catalog
       setCourseChapters(list);
       const currentTitle = findSubtopicTitle(list, chapterId, slug);
+      const loadBundledMarkdown = async () => {
+        try {
+          const parameters = new URLSearchParams({ chapter: chapterId, slug })
+          const response = await fetch(`/api/mdx?${parameters}`, { cache: 'no-store' })
+          if (response.ok) {
+            const source = await response.json()
+            if (typeof source.content === 'string' && source.content.trim()) return source.content as string
+          }
+        } catch { /* Keep the current Markdown when its bundled source is unavailable. */ }
+      }
+      const isBeamSection = chapterId === beamChapterId && slug === beamSectionSlug
       if (snap && snap.exists()) {
         const data = snap.data();
         let loaded = data as CourseDocument;
-        if (await matchesPreviousChapterOneRevision(chapterId, slug, data.contentMarkdown)) {
-          try {
-            const parameters = new URLSearchParams({ chapter: chapterId, slug });
-            const response = await fetch(`/api/mdx?${parameters}`, { cache: 'no-store' });
-            const source = await response.json();
-            if (response.ok && typeof source.content === 'string' && source.content.trim()) {
-              loaded = { ...loaded, contentMarkdown: source.content };
-            }
-          } catch { /* Preserve the original draft when the source cannot load. */ }
+        const isNewBeamDraft = isBeamSection && data.status === 'draft' && !data.publishedContent && data.contentMarkdown === `# ${data.title}\n\nEscribe el contenido aquí...`
+        if (isNewBeamDraft || await matchesPreviousChapterOneRevision(chapterId, slug, data.contentMarkdown)) {
+          const bundled = await loadBundledMarkdown()
+          if (bundled) loaded = { ...loaded, contentMarkdown: bundled }
         }
         const titled = withSubtopicTitle(loaded, currentTitle)
         const migration = migrateEquationLinks(titled.contentMarkdown, list, findSubtopicNumber(list, chapterId, slug))
         setDocument({ ...titled, contentMarkdown: migration.markdown })
-        setSavedMarkdown(migration.markdown)
+        setSavedMarkdown(isNewBeamDraft ? data.contentMarkdown : migration.markdown)
         setMigratedEquationCount(migration.count)
       } else {
         // No hay borrador ni versión en Firestore -> Subtema nuevo en blanco
         const initialTitle = currentTitle || 'Subtema';
-        setSavedMarkdown(`# ${initialTitle}\n\nEscribe el contenido del subtema aquí...`);
+        const placeholder = `# ${initialTitle}\n\nEscribe el contenido del subtema aquí...`
+        const bundled = isBeamSection ? await loadBundledMarkdown() : undefined
+        setSavedMarkdown(placeholder);
         setDocument({
           schemaVersion: 2,
           title: initialTitle,
           chapterId,
           slug,
-          contentMarkdown: `# ${initialTitle}\n\nEscribe el contenido del subtema aquí...`,
+          contentMarkdown: bundled || placeholder,
         });
       }
     } catch (error) {
@@ -532,6 +579,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     else if (kind === 'term') insertMarkdown('<Term definition="Explicación breve del concepto.">', '</Term>', 'término')
     else if (kind === 'equation-ref') openEquationPicker()
     else if (kind === 'numbered-image') insertMarkdown('\n\n<Image src="figura.png" alt="Descripción de la figura" number="1.1" caption="Explicación de la figura" />\n\n')
+    else if (kind === 'imagetext') insertMarkdown('\n\n<ImageText src="figura.png" alt="Descripción de la figura" width="12rem" position="left">\n\n', '\n\n</ImageText>\n\n', 'Escribe aquí el texto que acompaña a la imagen.')
     else if (kind === 'example') insertMarkdown('\n<Example number={1} title="Ejemplo resuelto">\n', '\n\n<Solution>\nDescribe la solución paso a paso.\n</Solution>\n</Example>\n', 'Escribe el enunciado.')
     else if (kind === 'problem') insertMarkdown('\n<Problem title="Problema propuesto">\n', '\n\n<Solution>\nDescribe la solución paso a paso.\n</Solution>\n</Problem>\n', 'Escribe el problema.')
     else if (kind === 'problemimage') insertMarkdown('\n<Problem title="Título del problema" image="figura.png" imageAlt="Diagrama del problema" imageWidth="38%" imagePosition="right">\n\n', '\n\n<Solution>\nDescribe la solución paso a paso.\n</Solution>\n</Problem>\n', 'Escribe el enunciado. La imagen aparecerá a su costado.')
@@ -540,6 +588,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
     else if (kind === 'tool-axial') insertMarkdown('\n\n<Tool id="deformacion-axial" />\n\n')
     else if (kind === 'tool-mohr-stress') insertMarkdown('\n\n<Tool id="mohr-esfuerzos" />\n\n')
     else if (kind === 'tool-mohr-strain') insertMarkdown('\n\n<Tool id="mohr-deformaciones" />\n\n')
+    else if (kind === 'tool-beam-flexion') insertMarkdown('\n\n<Tool id="flexion-asimetrica" />\n\n')
     else if (kind === 'summary') insertMarkdown('\n<Summary title="Resumen">\n', '\n</Summary>\n', 'Resume los puntos principales.')
     else if (kind === 'table') insertMarkdown('\n<Table title="Título de la tabla" align="center" width="100%" columnWidths="40%, 30%, 30%">\n\n| Columna 1 | Columna 2 | Columna 3 |\n| --- | --- | --- |\n| Dato 1 | Valor A | $x$ |\n| Dato 2 | Valor B | $y$ |\n\n</Table>\n')
     else if (kind === 'image-table') insertMarkdown(imageTableSnippet)
@@ -739,7 +788,7 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
 
     </div>
     <div className="editor-layout" style={{ '--editor-tree-width': `${treeWidth}px`, '--editor-notes-width': `${notesWidth}px` } as React.CSSProperties} data-tree-open={treeOpen} data-notes-open={notesOpen}>
-    {isAdmin && <aside id="editor-course-panel" hidden={!treeOpen} className="editor-side-panel editor-tree-panel"><div className="workspace-panel-heading"><h2>Contenido del curso</h2><button type="button" className="editor-panel-toggle" aria-label="Contraer contenido del curso" title="Contraer contenido del curso" onClick={() => setTreeOpen(false)}><X size={16} aria-hidden="true" /></button></div><EditorCourseTree chapters={courseChapters.filter(chapter => session?.role === 'admin' || session?.assignedChapters?.includes(chapter.number))} chapter={document.chapterId} slug={document.slug} disabled={isSaving || isUploading || isImporting || isRenaming || isEditingTitle || Boolean(localBackup.pending)} onNavigate={requestNavigation} /></aside>}
+    {isAdmin && <aside ref={courseTreePanel} id="editor-course-panel" hidden={!treeOpen} className="editor-side-panel editor-tree-panel"><div className="workspace-panel-heading"><h2>Contenido del curso</h2><button type="button" className="editor-panel-toggle" aria-label="Contraer contenido del curso" title="Contraer contenido del curso" onClick={() => setTreeOpen(false)}><X size={16} aria-hidden="true" /></button></div><EditorCourseTree chapters={courseChapters.filter(chapter => session?.role === 'admin' || session?.assignedChapters?.includes(chapter.number))} chapter={document.chapterId} slug={document.slug} disabled={isSaving || isUploading || isImporting || isRenaming || isEditingTitle || Boolean(localBackup.pending)} onNavigate={requestNavigation} /></aside>}
     {isAdmin && treeOpen && <WorkspacePanelResizer panel="editor-course-panel" label="Ancho del contenido del curso" width={treeWidth} min={200} max={320} direction={1} onResize={setTreeWidth} />}
     <main className={`editor-canvas ${previewExpanded ? 'editor-canvas-reading' : editorOnly ? 'editor-canvas-writing' : 'editor-canvas-split'}`} aria-label="Documento académico">
       <section className={`editor-writing-pane min-w-0 flex-col min-h-0 ${previewExpanded ? 'hidden' : mobilePane === 'edit' ? 'flex' : 'hidden xl:flex'}`}>
@@ -837,6 +886,11 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
             </button>
             <button type="button" className={`${toolClass} editor-equation-reference-button`} title="Referenciar ecuación" aria-label="Referenciar ecuación" onClick={openEquationPicker}><BookOpen className="size-4" aria-hidden="true" /></button>
             <ToolbarSelect onChange={insertEducationalBlock} />
+            <div role="group" aria-label="Tamaño del texto Markdown" className="ml-1 inline-flex shrink-0 items-center gap-0.5 border-l border-[#decaca] pl-1">
+              <button type="button" className={toolClass} title="Reducir tamaño del texto" aria-label="Reducir tamaño del texto" disabled={editorFontSize <= minEditorFontSize} onClick={() => changeEditorFontSize(-1)}><Minus className="size-4" aria-hidden="true" /></button>
+              <output aria-live="polite" className="min-w-10 text-center text-xs tabular-nums text-[#6f5050]">{editorFontSize} px</output>
+              <button type="button" className={toolClass} title="Aumentar tamaño del texto" aria-label="Aumentar tamaño del texto" disabled={editorFontSize >= maxEditorFontSize} onClick={() => changeEditorFontSize(1)}><Plus className="size-4" aria-hidden="true" /></button>
+            </div>
             </div>
           </fieldset>
           {isUploading && <p role="status" className="shrink-0 border-b border-[#eadada] px-3 py-2 text-xs text-[#765e5e]">{uploadMode.current === 'url' ? 'Subiendo imagen e insertando su enlace…' : 'Subiendo imagen para insertarla…'}</p>}
@@ -861,8 +915,8 @@ export default function ContentEditor({ session, initialChapter, initialSlug }: 
                 lineNumbers: 'on',
                 wordWrap: 'on',
                 minimap: { enabled: false },
-                fontSize: 18,
-                lineHeight: 30,
+                fontSize: editorFontSize,
+                lineHeight: Math.round(editorFontSize * 5 / 3),
                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
                 padding: { top: 24, bottom: 24 },
                 scrollBeyondLastLine: false,
@@ -941,12 +995,14 @@ function ToolbarSelect({ onChange }: { onChange: (value: string) => void }) {
     { value: 'tool-stress', label: 'Calculadora de esfuerzo' },
     { value: 'tool-mohr-stress', label: 'Mohr: esfuerzos' },
     { value: 'tool-mohr-strain', label: 'Mohr: deformaciones' },
+    { value: 'tool-beam-flexion', label: 'Calculadora de flexión asimétrica' },
     { value: 'tool-axial', label: 'Calculadora de deformación' },
     { value: 'summary', label: 'Resumen' },
     { value: 'tablegrid', label: 'Tablas en una fila' },
     { value: 'table', label: 'Tabla con título' },
     { value: 'image-table', label: 'Tabla con imágenes' },
     { value: 'imagegrid', label: 'Cuadrícula de imágenes' },
+    { value: 'imagetext', label: 'Imagen con texto al costado' },
   ]
 
   return (

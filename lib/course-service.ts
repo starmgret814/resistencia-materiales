@@ -1,6 +1,6 @@
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
-import { chapters as defaultChapters, activeChapters, isChapterList, orderedSections, type Chapter } from '@/lib/course-data';
+import { chapters as defaultChapters, activeChapters, appendBeamPreview, isChapterList, orderedSections, type Chapter } from '@/lib/course-data';
 import { countCourseProblems } from '@/lib/course-headings';
 import { matchesPreviousChapterOneRevision } from '@/lib/chapter-one-revision';
 import { loadProjectMarkdown } from '@/lib/project-markdown';
@@ -33,7 +33,8 @@ async function loadLiveChapters(): Promise<Chapter[]> {
   try {
     const snap = await getDoc(doc(db, 'course', 'chapters'));
     if (snap.exists() && isChapterList(snap.data().list)) {
-      return activeChapters(snap.data().list);
+      const catalog = activeChapters(snap.data().list);
+      return import.meta.env?.DEV ? appendBeamPreview(catalog) : catalog;
     }
   } catch (err) {
     console.warn('No se pudo cargar el temario desde Firestore, usando respaldo estático:', err);

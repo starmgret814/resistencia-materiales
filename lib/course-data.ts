@@ -69,6 +69,23 @@ import chaptersData from './chapters.json';
 
 export const chapters: Chapter[] = chaptersData as Chapter[];
 
+export const beamChapterId = '08'
+export const beamSectionSlug = 'calculadora-de-vigas-en-flexion-asimetrica'
+export const beamSectionPath = `08-flexion-asimetrica/${beamSectionSlug}`
+
+/** Surface the bundled lesson alongside a saved catalog during local development. */
+export function appendBeamPreview(catalog: Chapter[]): Chapter[] {
+  const chapter = catalog.find(item => item.number === beamChapterId && !item.archived)
+  if (!chapter || chapter.sections.some(section => section.slug?.split('/').pop() === beamSectionSlug)) return catalog
+  const section = chapters.find(item => item.number === beamChapterId)?.sections.find(item => item.slug === beamSectionPath)
+  if (!section) return catalog
+  let position = chapter.sections.length + 1
+  while (chapter.sections.some(item => item.id === `8.${position}`)) position++
+  return catalog.map(item => item === chapter
+    ? { ...item, sections: [...item.sections, { ...section, id: `8.${position}` }] }
+    : item)
+}
+
 /**
  * Given a slug like "02-esfuerzo-deformacion/esfuerzo-normal",
  * find the section metadata and its neighbours for prev/next navigation.

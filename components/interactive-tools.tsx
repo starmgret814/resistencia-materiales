@@ -5,6 +5,9 @@ import katex from 'katex'
 import { evaluateTool, getInteractiveTool, interactiveTools, type ToolDefinition } from '@/lib/interactive-tools'
 import { mohrTools } from '@/lib/mohr-circle'
 import { MohrCircle } from '@/components/mohr-circle'
+import { lazy, Suspense } from 'react'
+
+const BeamFlexion = lazy(() => import('./beam-flexion/beam-flexion'))
 
 function format(value: number) {
   if (value !== 0 && (Math.abs(value) < 0.001 || Math.abs(value) >= 1e7)) return value.toExponential(4)
@@ -45,9 +48,10 @@ function CalculatorTool({ tool, title }: { tool: ToolDefinition; title?: string 
 }
 
 export function Tool({ id, title }: { id: string; title?: string }) {
+  if (id === 'flexion-asimetrica') return <Suspense fallback={<p role="status">Cargando calculadora…</p>}><BeamFlexion title={title} /></Suspense>
   const mohr = mohrTools.find(tool => tool.id === id)
   if (mohr) return <MohrCircle key={id} mode={mohr.mode} title={title} />
   const tool = getInteractiveTool(id)
-  if (!tool) return <aside role="note" className="my-6 rounded-lg border border-dashed border-[#d9aaaa] p-4 text-sm">Herramienta no disponible: <code>{id || '(sin identificador)'}</code>. Disponibles: {[...mohrTools, ...interactiveTools].map(item => item.id).join(', ')}.</aside>
+  if (!tool) return <aside role="note" className="my-6 rounded-lg border border-dashed border-[#d9aaaa] p-4 text-sm">Herramienta no disponible: <code>{id || '(sin identificador)'}</code>. Disponibles: {[...mohrTools.map(item => item.id), ...interactiveTools.map(item => item.id), 'flexion-asimetrica'].join(', ')}.</aside>
   return <CalculatorTool key={id} tool={tool} title={title} />
 }

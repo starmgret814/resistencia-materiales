@@ -199,6 +199,11 @@
         "id": "8.8",
         "title": "Formulario",
         "slug": "08-flexion-asimetrica/formulario"
+      },
+      {
+        "id": "8.9",
+        "title": "Calculadora de vigas en flexión asimétrica",
+        "slug": "08-flexion-asimetrica/calculadora-de-vigas-en-flexion-asimetrica"
       }
     ]
   },

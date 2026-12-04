@@ -164,7 +164,7 @@ function MarkdownImage({ inline = false, ...props }: ComponentProps<typeof Image
   return <Image {...props} variant="table-cell" width={props.width || options.imageWidth} height={props.height || options.imageHeight} />
 }
 
-const allowedDirectives = new Set(['definition', 'note', 'example', 'problem', 'solution', 'quiz', 'summary', 'formula', 'imagegrid', 'image', 'table', 'tablegrid', 'tool'])
+const allowedDirectives = new Set(['definition', 'note', 'example', 'problem', 'solution', 'quiz', 'summary', 'formula', 'imagegrid', 'image', 'imagetext', 'table', 'tablegrid', 'tool'])
 
 
 function remarkCourseDirectives({ chapterNumber, problemOffset = 0 }: { chapterNumber?: string; problemOffset?: number } = {}) {
@@ -317,21 +317,26 @@ function CourseDirective({
   children: ReactNode
 }) {
   if (kind === 'tool') return <Tool id={toolId || ''} title={title} />
-  if (kind === 'image') {
-    return (
+  if (kind === 'image' || kind === 'imagetext') {
+    const figure = (
       <Image
         src={src || ''}
         alt={alt || 'Imagen del curso'}
         caption={caption || title || undefined}
         number={number || undefined}
         id={anchorId || undefined}
-        width={width || undefined}
+        width={width || (kind === 'imagetext' ? '15rem' : undefined)}
         height={height || undefined}
         size={(size as any) || undefined}
         align={(align as any) || undefined}
         border={border !== 'false'}
       />
     )
+    if (kind === 'image') return figure
+    return <div className="course-image-text" data-position={position === 'right' ? 'right' : 'left'}>
+      {figure}
+      <div className="course-image-text-body">{children}</div>
+    </div>
   }
   if (kind === 'imagegrid') {
     return <ImageGrid columns={columns === '3' ? 3 : columns === '4' ? 4 : 2}>{children}</ImageGrid>

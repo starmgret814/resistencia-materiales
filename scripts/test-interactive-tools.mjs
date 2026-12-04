@@ -123,6 +123,11 @@ try {
   assert(render('::tool{id="esfuerzo-normal"}').includes('Esfuerzo normal'))
   assert(render('<Tool id="unknown" />').includes('Herramienta no disponible'))
   assert(!render('```mdx\n<Tool id="esfuerzo-normal" />\n```').includes('class="course-tool'))
+  const imageTextSource = '<ImageText src="/esquema.svg" alt="Ejes" position="right" width="92px" border="false">\n\nEl eje $x$ sale hacia el **lector**.\n\n</ImageText>'
+  const imageText = render(imageTextSource)
+  assert.match(imageText, /class="course-image-text" data-position="right"/)
+  assert.match(imageText, /class="course-image-text-body">[\s\S]*class="katex"[\s\S]*<strong>lector<\/strong>/)
+  assert(!render(['```mdx', imageTextSource, '```'].join('\n')).includes('class="course-image-text"'))
   const circles = render('<Tool id="mohr-esfuerzos" />\n\n<Tool id="mohr-deformaciones" />')
   assert(circles.includes('Círculo de Mohr · Esfuerzos'))
   assert(circles.includes('Círculo de Mohr · Deformaciones'))

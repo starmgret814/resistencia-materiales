@@ -411,6 +411,13 @@ declare module 'astro:content' {
   collection: "resistencia";
   data: any
 } & { render(): Render[".mdx"] };
+"08-flexion-asimetrica/calculadora-de-vigas-en-flexion-asimetrica/index.mdx": {
+	id: "08-flexion-asimetrica/calculadora-de-vigas-en-flexion-asimetrica/index.mdx";
+  slug: "08-flexion-asimetrica/calculadora-de-vigas-en-flexion-asimetrica";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
 "08-flexion-asimetrica/problemas-para-practicar/index.mdx": {
 	id: "08-flexion-asimetrica/problemas-para-practicar/index.mdx";
   slug: "08-flexion-asimetrica/problemas-para-practicar";
@@ -502,9 +509,72 @@ declare module 'astro:content' {
   collection: "resistencia";
   data: any
 } & { render(): Render[".mdx"] };
+"12-columnas/12-1-introduccion-y-estabilidad-de-columnas/index.mdx": {
+	id: "12-columnas/12-1-introduccion-y-estabilidad-de-columnas/index.mdx";
+  slug: "12-columnas/12-1-introduccion-y-estabilidad-de-columnas";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
+"12-columnas/carga-critica-de-euler-/index.mdx": {
+	id: "12-columnas/carga-critica-de-euler-/index.mdx";
+  slug: "12-columnas/carga-critica-de-euler-";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
+"12-columnas/carga-excentrica-y-formula-de-la-secante-/index.mdx": {
+	id: "12-columnas/carga-excentrica-y-formula-de-la-secante-/index.mdx";
+  slug: "12-columnas/carga-excentrica-y-formula-de-la-secante-";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
+"12-columnas/condiciones-de-apoyo-y-longitud-efectiva--k-/index.mdx": {
+	id: "12-columnas/condiciones-de-apoyo-y-longitud-efectiva--k-/index.mdx";
+  slug: "12-columnas/condiciones-de-apoyo-y-longitud-efectiva--k-";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
+"12-columnas/diseno-de-columnas-y-modelos-empiricos-/index.mdx": {
+	id: "12-columnas/diseno-de-columnas-y-modelos-empiricos-/index.mdx";
+  slug: "12-columnas/diseno-de-columnas-y-modelos-empiricos-";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
+"12-columnas/formulario/index.mdx": {
+	id: "12-columnas/formulario/index.mdx";
+  slug: "12-columnas/formulario";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
+"12-columnas/longitud-efectiva-y-arriostramientos/index.mdx": {
+	id: "12-columnas/longitud-efectiva-y-arriostramientos/index.mdx";
+  slug: "12-columnas/longitud-efectiva-y-arriostramientos";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
+"12-columnas/problemas-propuestos/index.mdx": {
+	id: "12-columnas/problemas-propuestos/index.mdx";
+  slug: "12-columnas/problemas-propuestos";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
 "12-columnas/subtema-inicial/index.mdx": {
 	id: "12-columnas/subtema-inicial/index.mdx";
   slug: "12-columnas/subtema-inicial";
+  body: string;
+  collection: "resistencia";
+  data: any
+} & { render(): Render[".mdx"] };
+"12-columnas/tabla-de-perfiles-estructurales/index.mdx": {
+	id: "12-columnas/tabla-de-perfiles-estructurales/index.mdx";
+  slug: "12-columnas/tabla-de-perfiles-estructurales";
   body: string;
   collection: "resistencia";
   data: any

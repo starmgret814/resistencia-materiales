@@ -59,6 +59,17 @@ assert(!allowed(editor, apply(catalog, { type: 'archive-chapter', chapter: '40' 
 assert.deepEqual(data.activeChapters([]), [], 'An intentionally empty catalog must stay empty')
 assert.equal(data.findSectionBySlug('01-base/tema', []), null, 'Routes cannot resurrect a removed section from the bundled catalog')
 assert.equal(data.findSectionBySlug('01-base/tema', [{ ...seed[0], archived: true }]), null, 'Archived chapters must not appear in public navigation')
+const bundledCatalog = JSON.parse(fs.readFileSync(new URL('../lib/chapters.json', import.meta.url), 'utf8'))
+const bundled = load('../lib/course-data.ts', { './chapters.json': { default: bundledCatalog } })
+const chapterEight = bundledCatalog.find(chapter => chapter.number === '08')
+const savedCatalog = [{ ...chapterEight, sections: chapterEight.sections.filter(section => section.slug !== bundled.beamSectionPath) }]
+const localPreview = bundled.appendBeamPreview(savedCatalog)
+assert.equal(localPreview[0].sections.at(-1).id, '8.9', 'The local calculator follows the saved chapter sections')
+assert.equal(bundled.findSectionBySlug(bundled.beamSectionPath, localPreview).section.id, '8.9')
+assert.equal(savedCatalog[0].sections.length, 8, 'Local preview never changes the saved catalog')
+assert.equal(bundled.appendBeamPreview(localPreview), localPreview, 'A registered calculator is not duplicated')
+const archivedChapterEight = [{ ...savedCatalog[0], archived: true }]
+assert.equal(bundled.appendBeamPreview(archivedChapterEight), archivedChapterEight)
 assert.equal(data.findSectionBySlug('tema-2', sectionChange.chapters).section.title, 'Otra denominación', 'Navigation uses dynamic titles and stable slugs')
 assert.equal(data.findSectionBySlug('tema-2', sectionChange.chapters).previous.title, 'Tema')
 assert.equal(data.findSectionBySlug('tema', [{ ...seed[0], sections: [seed[0].sections[0], { id: '1.2', title: 'Pendiente', slug: null }, sectionChange.section] }]).next.slug, '01-base/tema-2', 'Navigation skips unavailable destinations')

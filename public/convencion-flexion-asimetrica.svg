@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="78" viewBox="0 0 92 78">
+  <style>
+    svg { color: #1f2328; font-family: "STIX Two Text", "Times New Roman", serif; }
+    @media (prefers-color-scheme: dark) { svg { color: #f2e1df; } }
+  </style>
+  <defs>
+    <marker id="cv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <line x1="46" y1="48" x2="8" y2="48" marker-end="url(#cv)"/>
+    <line x1="52" y1="42" x2="52" y2="6" marker-end="url(#cv)"/>
+    <circle cx="52" cy="48" r="6"/>
+  </g>
+  <circle cx="52" cy="48" r="1.8" fill="currentColor"/>
+  <g fill="currentColor" font-size="15" font-style="italic">
+    <text x="6" y="64">z</text>
+    <text x="58" y="14">y</text>
+    <text x="62" y="62">x</text>
+  </g>
+</svg>

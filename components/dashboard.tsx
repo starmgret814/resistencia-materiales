@@ -6,7 +6,7 @@ import { auth, db } from '@/lib/firebase'
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore'
 import { withSubtopicTitle } from '@/lib/course-titles'
 import { Folder, FolderInput, FolderOpen, FileText, Plus, Clock, CheckCircle2, MessageSquare, ChevronRight, ChevronUp, ChevronDown, ArrowUp, ArrowDown, Pencil, Trash2, X, Check } from 'lucide-react'
-import { chapters as initialChapters, isChapterList, orderedSections, type Chapter } from '@/lib/course-data'
+import { appendBeamPreview, beamChapterId, beamSectionSlug, chapters as initialChapters, isChapterList, orderedSections, type Chapter } from '@/lib/course-data'
 import { changeCourseStructure } from '@/lib/course-structure-store'
 import { COURSE_TITLE_MAX_LENGTH, shortSectionSlug, type CourseStructureAction } from '@/lib/course-structure'
 import { CourseStructureControls, ChapterActions, CreateSectionGroup, RenameChapter, SectionGroupActions } from '@/components/course-structure-controls'
@@ -523,6 +523,13 @@ export default function Dashboard({ session }: { session: any }) {
                   })}
                 </section>
               })}
+              {import.meta.env?.DEV && chapter.number === beamChapterId && !chapter.archived &&
+                !chapter.sections.some(section => shortSectionSlug(section) === beamSectionSlug) &&
+                appendBeamPreview([chapter])[0]?.sections.slice(chapter.sections.length).map(section => (
+                  <a key={section.id} data-astro-reload href={`/workspace-mc361/content/chapters/${beamChapterId}/edit?slug=${beamSectionSlug}`} className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[#7f0303] hover:bg-[#faf0ef]">
+                    <FileText size={18} aria-hidden="true" /><span>{section.id} · {section.title} <span className="font-normal text-[#765e5e]">(vista local)</span></span>
+                  </a>
+                ))}
               
               {creatingInChapter === chapter.number && (
                 <div className="p-4 bg-[#fcf9f9]">

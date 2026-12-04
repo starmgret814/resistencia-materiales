@@ -114,6 +114,8 @@ export function Sidebar({
   aboutActive: boolean
 }) {
   const asideRef = useRef<HTMLElement>(null)
+  const menuRef = useRef<HTMLElement>(null)
+  const chapterAnchor = useRef<{ button: HTMLButtonElement; top: number } | null>(null)
   const [mobile, setMobile] = useState(false)
   useEffect(() => {
     const media = window.matchMedia('(max-width: 1023px)')
@@ -133,22 +135,51 @@ export function Sidebar({
     return courseChapters[0]?.number || ''
   })
   useEffect(() => {
+    if (!activeSlug) return
     const chapter = courseChapters.find(item => item.sections.some(section => section.slug === activeSlug))
     if (chapter) setExpanded(chapter.number)
   }, [activeSlug, customChapters])
   useEffect(() => {
-    if (mobile && !open) return
-    // Scroll only the menu: scrollIntoView also moves the document during navigation.
-    const menu = asideRef.current?.querySelector<HTMLElement>('.course-sidebar-scroll')
-    const selected = menu?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (!menu || !selected || selected.closest('[hidden]')) return
-    const menuBounds = menu.getBoundingClientRect()
-    const selectedBounds = selected.getBoundingClientRect()
-    // Keep comfortable context around the selection instead of exposing only its edge.
-    const margin = menu.clientHeight * 0.2
-    if (selectedBounds.top < menuBounds.top + margin || selectedBounds.bottom > menuBounds.top + menu.clientHeight - margin) {
-      menu.scrollTop += selectedBounds.top - menuBounds.top - (menu.clientHeight - selectedBounds.height) / 2
+    const menu = menuRef.current
+    if (!menu) return
+    const key = `mc361:course-sidebar-scroll:${mobile ? 'mobile' : 'desktop'}`
+    let position = 0
+    try { position = Number(sessionStorage.getItem(key)) || 0 } catch { /* Keep the position in memory during swaps. */ }
+    const restore = () => { menu.scrollTop = position }
+    const save = () => {
+      if (!menu.clientHeight) return
+      position = menu.scrollTop
+      try { sessionStorage.setItem(key, String(position)) } catch { /* Storage can be unavailable. */ }
     }
+    restore()
+    document.addEventListener('astro:before-swap', save)
+    document.addEventListener('astro:after-swap', restore)
+    window.addEventListener('pagehide', save)
+    return () => {
+      document.removeEventListener('astro:before-swap', save)
+      document.removeEventListener('astro:after-swap', restore)
+      window.removeEventListener('pagehide', save)
+    }
+  }, [mobile])
+  useEffect(() => {
+    const menu = menuRef.current
+    const anchor = chapterAnchor.current
+    chapterAnchor.current = null
+    if (!menu?.clientHeight || (mobile && !open)) return
+    if (anchor && menu.contains(anchor.button)) {
+      // Collapsing a chapter above the clicked one can move the button.
+      menu.scrollTop += anchor.button.getBoundingClientRect().top - anchor.top
+      return
+    }
+    // Resource links such as Inicio should not pull the menu away from the chapters.
+    if (!activeSlug) return
+    const selected = menu.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!selected || selected.closest('[hidden]')) return
+    const top = menu.getBoundingClientRect().top
+    const bottom = top + menu.clientHeight
+    const selectedBounds = selected.getBoundingClientRect()
+    if (selectedBounds.top < top) menu.scrollTop += selectedBounds.top - top
+    else if (selectedBounds.bottom > bottom) menu.scrollTop += selectedBounds.bottom - bottom
   }, [expanded, mobile, open, activeSlug])
 
   /** Total section count for the subtitle. */
@@ -165,7 +196,7 @@ export function Sidebar({
           </div>
           <button onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-md text-[#795e5e] dark:text-[#cbb0ae] hover:bg-[#f2dddd] dark:hover:bg-[#2d181a] lg:hidden transition-colors" aria-label="Cerrar navegación"><X className="size-4" /></button>
         </div>
-        <nav className="course-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8" aria-label="Capítulos del curso">
+        <nav ref={menuRef} className="course-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8" aria-label="Capítulos del curso">
           <div className="mb-5 border-b border-[#e3caca] pb-5 dark:border-[#382022]">
             <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#967070] dark:text-[#ab8e8e]">Recursos de estudio</p>
             <a href="/" onClick={onClose} aria-current={homeActive ? 'page' : undefined} className={cn('mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-semibold transition-colors', homeActive ? 'bg-[#efdcda] text-[#7f0303] dark:bg-[#381618] dark:text-[#fca5a5]' : 'text-[#604747] hover:bg-[#f3e0df] dark:text-[#dfc2c0] dark:hover:bg-[#2d191b]')}><Home className="size-4 shrink-0" aria-hidden="true" />Inicio</a>
@@ -179,14 +210,18 @@ export function Sidebar({
             const isExpanded = expanded === chapter.number
             return (
               <div key={chapter.number} className="mb-1">
-                <button aria-expanded={isExpanded} aria-controls={`chapter-${chapter.number}`} onClick={() => setExpanded(isExpanded ? '' : chapter.number)} className={cn('flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors', isExpanded ? 'text-[#4b1719] dark:text-[#fca5a5] font-bold' : 'text-[#604747] dark:text-[#dfc2c0] hover:bg-[#f3e0df] dark:hover:bg-[#2d191b]')}>
+                <button type="button" aria-expanded={isExpanded} aria-controls={`chapter-${chapter.number}`} onClick={event => {
+                  const button = event.currentTarget
+                  chapterAnchor.current = { button, top: button.getBoundingClientRect().top }
+                  setExpanded(isExpanded ? '' : chapter.number)
+                }} className={cn('flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors', isExpanded ? 'text-[#4b1719] dark:text-[#fca5a5] font-bold' : 'text-[#604747] dark:text-[#dfc2c0] hover:bg-[#f3e0df] dark:hover:bg-[#2d191b]')}>
                   <span className="w-5 font-mono text-[10px] font-semibold text-[#a47b7b] dark:text-[#b48888]">{chapter.number}</span>
                   <span className="flex-1 text-[13px] font-semibold">{chapter.title}</span>
                   {isExpanded ? <ChevronDown className="size-3.5 text-[#967070] dark:text-[#ab8e8e]" /> : <ChevronRight className="size-3.5 text-[#967070] dark:text-[#ab8e8e]" />}
                 </button>
                 <div id={`chapter-${chapter.number}`} hidden={!isExpanded} className="ml-8 border-l border-[#e5c6c4] dark:border-[#3d2224] pb-1 pl-3">
                   {orderedSections(chapter).map((section, sectionIndex, sections) => {
-                    const isActive = section.slug === activeSlug
+                    const isActive = Boolean(section.slug && section.slug === activeSlug)
                     const href = section.slug ? `/curso/${section.slug}` : '#'
                     return (
                       <Fragment key={section.id}>
