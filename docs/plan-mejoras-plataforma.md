@@ -10,47 +10,51 @@
 
 Este archivo es un plan de trabajo, no un informe de funciones terminadas. Las ideas se decidirán una por una; incluir una propuesta aquí no significa que esté aprobada ni que vaya a implementarse automáticamente.
 
+## Publicación de la calculadora 8.9 el 4 de diciembre de 2026
+
+La versión `ac797ac` se desplegó en Vercel y la calculadora se registró como subtema 8.9 aprobado del capítulo 8. Se comprobó el acceso a la página pública, su enlace en Inicio, el origen Markdown, el SVG y la guía. La verificación interactiva de los diagramas y del desplazamiento del menú se realizó en el entorno local antes de publicar.
+
 ## Desplazamiento de capítulos en el menú de Inicio corregido el 4 de diciembre de 2026
 
 **Decisión.** Mantener visible en el mismo punto del menú lateral el capítulo que se abre o cierra en Inicio. Reservar el ajuste automático de posición para el tema activo al navegar.
 
-**Estado.** Implementado localmente. Se comprobó en Inicio que abrir, cerrar y cambiar de capítulo conserva la posición del menú y de la página, con ratón, teclado y navegación móvil. Publicación pendiente.
+**Estado.** Implementado localmente. Se comprobó en Inicio que abrir, cerrar y cambiar de capítulo conserva la posición del menú y de la página, con ratón, teclado y navegación móvil. Publicado en producción el 4 de diciembre de 2026.
 
 ## Lectura de valores del círculo de Mohr ajustada el 4 de diciembre de 2026
 
 **Decisión.** Pasar el centro, el radio, los momentos principales y la indicación de los ejes a texto de tamaño normal debajo del círculo de Mohr. Alinear el final de ambos paneles de resultados cuando aparecen en columnas.
 
-**Estado.** Implementado localmente. Se comprobó en navegador la alineación de los paneles en escritorio, la distribución en móvil y la actualización de las unidades del círculo de Mohr. Publicación pendiente.
+**Estado.** Implementado localmente. Se comprobó en navegador la alineación de los paneles en escritorio, la distribución en móvil y la actualización de las unidades del círculo de Mohr. Publicado en producción el 4 de diciembre de 2026.
 
 ## Densidad y tipografía de los resultados ajustadas el 4 de diciembre de 2026
 
 **Decisión.** Aprovechar el espacio bajo el dibujo de la sección con «Gira y observa» en pantallas amplias. Usar el mismo tamaño de lectura en rótulos, controles y resultados. Reservar tamaños mayores para los títulos y representar las acciones con iconos.
 
-**Estado.** Implementado localmente. Comprobadas la distribución en escritorio y móvil, la escala de texto, los iconos y las fórmulas sin desplazamiento vertical. Los resultados de los diez casos precargados coinciden con el original. Publicación pendiente.
+**Estado.** Implementado localmente. Comprobadas la distribución en escritorio y móvil, la escala de texto, los iconos y las fórmulas sin desplazamiento vertical. Los resultados de los diez casos precargados coinciden con el original. Publicado en producción el 4 de diciembre de 2026.
 
 ## Tipografía y diagramas de flexión ajustados el 4 de diciembre de 2026
 
 **Decisión.** Mostrar el vector momento fuera del dibujo de la sección transversal y usar la tipografía del curso en la calculadora. Crear un bloque Markdown reutilizable para colocar una figura junto al texto y usarlo en la convención de ejes con un SVG transparente.
 
-**Estado.** Implementado localmente. Se comprobó en escritorio y móvil la posición de los diagramas, la tipografía y la figura junto al texto. Los diez casos precargados conservaron sus resultados. Publicación pendiente.
+**Estado.** Implementado localmente. Se comprobó en escritorio y móvil la posición de los diagramas, la tipografía y la figura junto al texto. Los diez casos precargados conservaron sus resultados. Publicado en producción el 4 de diciembre de 2026.
 
 ## Entrada manual de ángulos en la calculadora solicitada el 4 de diciembre de 2026
 
 **Decisión.** Quitar el recuadro de foco de los deslizadores de «Gira y observa» y permitir escribir los grados directamente junto a cada deslizador. Sincronizar los campos con los datos del problema y los diagramas.
 
-**Estado.** Implementado localmente. Se comprobó en navegador la entrada de decimales, la sincronización en ambos modos de carga, el foco sin recuadro y el restablecimiento. Publicación pendiente.
+**Estado.** Implementado localmente. Se comprobó en navegador la entrada de decimales, la sincronización en ambos modos de carga, el foco sin recuadro y el restablecimiento. Publicado en producción el 4 de diciembre de 2026.
 
 ## Visibilidad de la calculadora y navegación lateral corregidas el 4 de diciembre de 2026
 
 **Decisión.** Mostrar la calculadora en el temario local cuando el catálogo guardado todavía carece de esa sección. Conservar la posición de los menús laterales al elegir otro tema, con el tema activo visible.
 
-**Estado.** Implementado localmente. En desarrollo se puede abrir el Markdown de la calculadora desde el curso y desde Contenido sin registrar la sección en Firestore. Probado en el navegador entre las secciones del capítulo 8 en escritorio y móvil. La incorporación al catálogo publicado sigue el flujo de aprobación.
+**Estado.** Implementado localmente. En desarrollo se puede abrir el Markdown de la calculadora desde el curso y desde Contenido sin registrar la sección en Firestore. Probado en el navegador entre las secciones del capítulo 8 en escritorio y móvil. La sección ya forma parte del catálogo aprobado en producción.
 
 ## Calculadora del capítulo 8 y tamaño de edición solicitados el 3 de diciembre de 2026
 
 **Decisión.** Incorporar la calculadora de flexión asimétrica como subtema editable en Markdown. El bloque interactivo conserva las funciones del HTML de referencia, los tamaños de sus controles y la paleta del curso. Reducir el tamaño inicial del editor de Markdown a 16 px y permitir ajustarlo de 12 a 24 px en el navegador.
 
-**Estado.** Implementación local. El catálogo base incluye la sección 8.9. En un catálogo guardado, la sección se crea con el título «Calculadora de vigas en flexión asimétrica» y el editor carga el Markdown del proyecto al abrir el borrador inicial. Se mantiene el flujo habitual de guardado y aprobación. Compilación y pruebas locales completadas para los diez casos precargados, la vista móvil, el restablecimiento y la persistencia del tamaño de edición. Publicación pendiente.
+**Estado.** Implementación local. El catálogo base incluye la sección 8.9. En un catálogo guardado, la sección se crea con el título «Calculadora de vigas en flexión asimétrica» y el editor carga el Markdown del proyecto al abrir el borrador inicial. Se mantiene el flujo habitual de guardado y aprobación. Compilación y pruebas locales completadas para los diez casos precargados, la vista móvil, el restablecimiento y la persistencia del tamaño de edición. Publicado en producción el 4 de diciembre de 2026.
 
 ## Contador de observaciones ajustado el 2 de diciembre de 2026
 
