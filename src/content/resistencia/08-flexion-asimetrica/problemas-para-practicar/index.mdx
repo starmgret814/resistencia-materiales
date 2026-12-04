@@ -1,514 +1,813 @@
-# Problemas para practicar
+# Problemas
 
-Problemas resueltos de flexión asimétrica, en el mismo orden en que se presentan en clase. Se usa la convención del subtema 8.1: $x$ sale hacia el lector, $y$ hacia arriba y $z$ hacia la izquierda; cuando un problema usa otra orientación de ejes, se indica en la solución.
+Problemas resueltos de flexión asimétrica, en el mismo orden en que se presentan en clase. Cada solución sigue el mismo camino: datos, diagrama de cuerpo libre (en los problemas con cargas), momentos, propiedades de la sección, eje neutro y esfuerzos en los puntos críticos, explicando en cada paso qué se calcula y por qué.
 
-Las propiedades de los perfiles ($A$, $I$, $c$, $r_{min}$) se toman de las tablas del subtema 8.7.
+Se usa la convención del subtema 8.1: $x$ sale hacia el lector, $y$ hacia arriba y $z$ hacia la izquierda; cuando un problema usa otra orientación de ejes, se indica en la solución. Las propiedades de los perfiles ($A$, $I$, $c$, ${r}_{min}$) se toman de las tablas del subtema 8.7.
 
-<Problem number={1} title="Viga de madera con la sección inclinada">
-Una viga de madera de sección rectangular está simplemente apoyada sobre una luz $L = 1.75\text{ m}$. El eje de la viga es horizontal y la sección está inclinada un ángulo $\alpha = 82.5°$ respecto a la horizontal. La carga es uniforme y vertical, $q = 7.5\text{ kN/m}$, y actúa por el centroide $C$. Sección: $b = 80\text{ mm}$ (lado en $z$), $h = 140\text{ mm}$ (lado en $y$). Determine la orientación del eje neutro y el esfuerzo máximo de tracción.
+<Problem title="Viga de madera con la sección inclinada">
+Una viga de madera de sección rectangular está simplemente apoyada sobre una luz $L = 1.75\text{ m}$. El eje de la viga es horizontal y la sección está inclinada un ángulo $\alpha = 82.5°$. La carga es uniforme y vertical, $q = 7.5\text{ kN/m}$, y actúa por el centroide $C$. Sección: $b = 80\text{ mm}$ (lado paralelo a $z$) y $h = 140\text{ mm}$ (lado paralelo a $y$). Determine la orientación del eje neutro y el esfuerzo máximo de tracción ${\sigma}_{max}$.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794192845/h8laldp9etydrsle8wtl.svg" alt="Descripción de la imagen" caption="Figura 8.16: Problema 1. Sección inclinada un ángulo α con la carga vertical q por el centroide."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986154/slzyxhmdtpjclbvviii5.svg" alt="Sección de madera inclinada sobre el apoyo, con la carga vertical q por el centroide C y los ejes z, y de la sección." caption="Figura 8.16: Problema 8.1. Sección inclinada un ángulo α con la carga vertical q por el centroide."
 />
 
 <Solution>
-1. **Momento máximo** (viga simplemente apoyada con carga uniforme), en el centro de la luz:
+1. **Datos:**
+   - Sección: $b = 80\text{ mm}$, $h = 140\text{ mm}$.
+   - Luz: $L = 1.75\text{ m}$; carga: $q = 7.5\text{ kN/m}$.
+   - Inclinación de la sección: $\alpha = 82.5°$.
+2. **Diagrama de cuerpo libre.** La viga se apoya en $A$ con una articulación y en $B$ con un rodillo; la carga total es $qL$ y, por simetría, cada apoyo toma la mitad:
    $$
-   M = \frac{q L^2}{8} = \frac{7.5\,(1.75)^2}{8} = 2.871\text{ kN}\cdot\text{m}
+   {A}_y = {B}_y = \frac{q\,L}{2} = \frac{7.5\,(1.75)}{2} = 6.56\text{ kN}
    $$
-2. **Componentes** (la carga vertical forma $\alpha$ con el eje $y$ de la sección):
+   El momento flector vale cero en los apoyos y crece en forma de parábola hasta su máximo en el centro de la luz, como muestra la Figura 8.17. Esa es la sección crítica que se analiza. Ojo: las dos figuras son vistas distintas de la misma viga. La Figura 8.16 es el corte transversal (la sección vista de frente, con su inclinación $\alpha$); la Figura 8.17 es la viga vista de costado, a lo largo de su luz $L$. El eje de la viga es horizontal: lo que está inclinado es la sección, no la viga.
+   <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986163/z34jyjbq5fvwszv6bzuf.svg" alt="Viga AB simplemente apoyada con carga uniforme q = 7,5 kN/m, reacciones de 6,56 kN y diagrama de momento parabólico con máximo 2,871 kN·m en el centro" caption="Figura 8.17: Problema 8.1: (a) diagrama de cuerpo libre de la viga; (b) diagrama de momento flector, con el máximo en x = L/2."
+   />
+3. **Momento flector máximo.** La viga está simplemente apoyada con carga uniforme, así que el momento máximo ocurre en el centro de la luz:
    $$
-   M_z = M\cos\alpha = 374.8\text{ N}\cdot\text{m}, \qquad M_y = M\sin\alpha = 2846.5\text{ N}\cdot\text{m}
+   M = \frac{q\,L^2}{8} = \frac{7.5\,(1.75)^2}{8} = 2.871\text{ kN}\cdot\text{m}
    $$
-3. **Inercias:**
+   Donde $q$ es la carga distribuida ($\text{kN/m}$) y $L$ la luz ($\text{m}$).
+4. **Componentes del momento.** La carga es vertical, pero los ejes $z$, $y$ de la sección están girados. El vector $M$ forma el ángulo $\alpha$ con el eje $y$ de la sección, por eso se descompone así:
    $$
-   I_z = \frac{b h^3}{12} = 1.829\times 10^{-5}\text{ m}^4, \qquad I_y = \frac{h b^3}{12} = 5.973\times 10^{-6}\text{ m}^4
+   {M}_z = M\cos\alpha = 2.871\cos 82.5° = 0.3748\text{ kN}\cdot\text{m}
    $$
-4. **Eje neutro:**
    $$
-   \tan\beta = \frac{I_z}{I_y}\tan\alpha = 3.0625\,(7.596) = 23.26 \implies \beta = 87.5°
+   {M}_y = M\sin\alpha = 2.871\sin 82.5° = 2.8465\text{ kN}\cdot\text{m}
    $$
-5. **Esfuerzo máximo:**
+   Casi todo el momento (${M}_y$) flexiona la viga respecto a su eje débil.
+5. **Momentos de inercia.** La sección es rectangular, con dos ejes de simetría; por eso $z$ e $y$ son ejes principales (${I}_{yz} = 0$):
    $$
-   \sigma_{max} = \frac{6 M_z}{b h^2} + \frac{6 M_y}{h b^2} = 1.43\text{ MPa} + 19.06\text{ MPa} = 20.5\text{ MPa}
+   {I}_z = \frac{b\,h^3}{12} = \frac{80\,(140)^3}{12} = 18.293\times 10^6\text{ mm}^4
    $$
-6. **Conclusión:**
-   El eje neutro queda casi alineado con $y$ ($87.5°$ desde $z$): la viga trabaja casi toda su flexión sobre el eje débil. El máximo de tracción es $\sigma_t = 20.5\text{ MPa}$.
+   $$
+   {I}_y = \frac{h\,b^3}{12} = \frac{140\,(80)^3}{12} = 5.973\times 10^6\text{ mm}^4
+   $$
+6. **Orientación del eje neutro.** Con ejes principales se usa la fórmula del subtema 8.1, con $\theta = \alpha$:
+   $$
+   \tan\beta = \frac{{I}_z}{{I}_y}\tan\alpha = \frac{18.293}{5.973}\tan 82.5° = 3.0625\,(7.5958) = 23.26
+   $$
+   $$
+   \beta = \arctan(23.26) = 87.5°
+   $$
+   El eje neutro forma $87.5°$ con el eje $z$: queda casi alineado con el eje $y$ de la sección.
+7. **Esfuerzo máximo de tracción.** En un rectángulo, el esfuerzo máximo está en la esquina donde los dos efectos son de tracción, a $y = h/2$ y $z = b/2$. Cada término es una flexión simple:
+   $$
+   {\sigma}_1 = \frac{{M}_z\,(h/2)}{{I}_z} = \frac{0.3748\times 10^6\,(70)}{18.293\times 10^6} = 1.43\text{ MPa}
+   $$
+   $$
+   {\sigma}_2 = \frac{{M}_y\,(b/2)}{{I}_y} = \frac{2.8465\times 10^6\,(40)}{5.973\times 10^6} = 19.06\text{ MPa}
+   $$
+   $$
+   {\sigma}_{max} = {\sigma}_1 + {\sigma}_2 = 1.43 + 19.06 = 20.5\text{ MPa}
+   $$
+8. **Resultado:**
+   El eje neutro forma $\beta = 87.5°$ con $z$ y el esfuerzo máximo de tracción es ${\sigma}_{max} = 20.5\text{ MPa}$. El aporte de ${M}_y$ domina porque la sección está muy inclinada y trabaja sobre su eje débil.
 </Solution>
 </Problem>
 
-<Problem number={2} title="Correa de techo">
-Una viga de madera $AB$ de $100\text{ mm} \times 150\text{ mm}$ ($b = 100\text{ mm}$, $h = 150\text{ mm}$) funciona como correa de techo, simplemente apoyada sobre los cordones de dos cerchas con pendiente $\alpha = 27°$. La longitud es $L = 2\text{ m}$ y la carga distribuida $q$ es vertical, por el centroide. Determine la carga $q$ permisible si el esfuerzo admisible a tracción y a compresión es $\sigma_{adm} = 14\text{ MPa}$.
+<Problem title="Correa de techo">
+Una viga de madera $AB$ de sección $100\text{ mm} \times 150\text{ mm}$ ($b = 100\text{ mm}$, $h = 150\text{ mm}$) funciona como correa de techo, simplemente apoyada sobre los cordones superiores de dos cerchas con pendiente $\alpha = 27°$. La longitud es $L = 2\text{ m}$ y la carga distribuida $q$ es vertical y pasa por el centroide. Determine la carga $q$ permisible si el esfuerzo admisible a tracción y a compresión es ${\sigma}_{adm} = 14\text{ MPa}$.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794192878/u7rch5ngdfjyr7aqw4lf.svg" alt="Descripción de la imagen" caption="Figura 8.17: Problema 2. Correa de techo sobre cerchas con pendiente α = 27°."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986171/yruqtmuej0tg3hlp8xel.svg" alt="Sección de la correa sobre el cordón inclinado 27°, con la carga vertical q, y elevación de la correa AB simplemente apoyada de luz L = 2 m." caption="Figura 8.18: Problema 8.2. Correa de techo sobre cerchas con pendiente α = 27°."
 />
 
 <Solution>
-1. **Esfuerzo máximo en función de $M$:**
+1. **Datos:**
+   - Sección: $b = 100\text{ mm}$, $h = 150\text{ mm}$.
+   - Pendiente: $\alpha = 27°$; luz: $L = 2\text{ m}$.
+   - Esfuerzo admisible: ${\sigma}_{adm} = 14\text{ MPa}$.
+2. **Diagrama de cuerpo libre.** La correa $AB$ se apoya en los cordones de dos cerchas: una articulación en $A$ y un rodillo en $B$. Como la carga es uniforme, cada apoyo toma la mitad de $qL$ y el momento es máximo en el centro de la luz (Figura 8.19):
    $$
-   \sigma_{max} = \frac{6M}{b h}\left(\frac{\cos\alpha}{h} + \frac{\sin\alpha}{b}\right) = \frac{6M}{(0.1)(0.15)}\left(\frac{0.891}{0.15} + \frac{0.454}{0.1}\right) = 4192\, M
+   {A}_y = {B}_y = \frac{q\,L}{2}, \qquad M = \frac{q\,L^2}{8}
    $$
-   (con $M$ en $\text{N}\cdot\text{m}$ y $\sigma$ en $\text{Pa}$).
-2. **Momento permisible:**
+   Como $q$ es la incógnita, primero se trabaja con $M$ y al final se despeja $q$. La Figura 8.18 es el corte transversal de la correa (inclinada $27°$ porque se apoya en el cordón inclinado de la cercha) y la Figura 8.19 es la correa vista de costado, entre las dos cerchas: su eje es horizontal y la carga es vertical.
+   <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986191/ess2kwaq6b8jh2velfyz.svg" alt="Correa AB simplemente apoyada con carga uniforme q desconocida, reacciones qL/2 y diagrama de momento parabólico con máximo qL²/8" caption="Figura 8.19: Problema 8.2: (a) diagrama de cuerpo libre de la correa; (b) diagrama de momento flector en función de q."
+   />
+3. **Planteamiento.** Se desconoce $q$, así que se expresa el esfuerzo máximo en función del momento $M$, se iguala a ${\sigma}_{adm}$ y al final se pasa de $M$ a $q$.
+4. **Momentos de inercia** (rectángulo: $z$, $y$ son ejes principales):
    $$
-   4192\, M \le 14\times 10^6 \implies M_{perm} = 3340\text{ N}\cdot\text{m}
+   {I}_z = \frac{b\,h^3}{12} = \frac{100\,(150)^3}{12} = 28.125\times 10^6\text{ mm}^4
    $$
-3. **Carga permisible:** de $M = qL^2/8$:
    $$
-   q = \frac{8 M}{L^2} = \frac{8\,(3340)}{(2)^2} = 6679\text{ N/m} \approx 6.68\text{ kN/m}
+   {I}_y = \frac{h\,b^3}{12} = \frac{150\,(100)^3}{12} = 12.5\times 10^6\text{ mm}^4
    $$
-4. **Conclusión:**
-   La carga permisible es $q = 6.68\text{ kN/m}$. El eje neutro está a $\beta = \arctan\left(\tfrac{I_z}{I_y}\tan\alpha\right) = 48.9°$ de $z$.
+5. **Componentes del momento.** La carga vertical forma el ángulo $\alpha$ con el eje $y$ de la sección:
+   $$
+   {M}_z = M\cos 27° = 0.891\,M, \qquad {M}_y = M\sin 27° = 0.454\,M
+   $$
+6. **Esfuerzo máximo en función de $M$.** Está en la esquina más alejada, a $y = h/2 = 75\text{ mm}$ y $z = b/2 = 50\text{ mm}$:
+   $$
+   {\sigma}_{max} = \frac{{M}_z\,(h/2)}{{I}_z} + \frac{{M}_y\,(b/2)}{{I}_y} = M\left(\frac{0.891\,(75)}{28.125\times 10^6} + \frac{0.454\,(50)}{12.5\times 10^6}\right)
+   $$
+   $$
+   {\sigma}_{max} = M\,(2.376\times 10^{-6} + 1.816\times 10^{-6}) = 4.192\times 10^{-6}\,M
+   $$
+   Con $M$ en $\text{N}\cdot\text{mm}$ y $\sigma$ en $\text{MPa}$.
+7. **Momento permisible.** Se iguala el esfuerzo máximo al admisible:
+   $$
+   4.192\times 10^{-6}\,M = 14 \implies {M}_{perm} = 3.340\times 10^6\text{ N}\cdot\text{mm} = 3.340\text{ kN}\cdot\text{m}
+   $$
+8. **Carga permisible.** Para la viga simplemente apoyada, $M = qL^2/8$:
+   $$
+   {q}_{perm} = \frac{8\,{M}_{perm}}{L^2} = \frac{8\,(3.340)}{(2)^2} = 6.68\text{ kN/m}
+   $$
+9. **Orientación del eje neutro** (como dato adicional):
+   $$
+   \tan\beta = \frac{{I}_z}{{I}_y}\tan\alpha = \frac{28.125}{12.5}\tan 27° = 1.146 \implies \beta = 48.9°
+   $$
+10. **Resultado:**
+    La carga permisible es $q = 6.68\text{ kN/m}$, y el eje neutro forma $48.9°$ con el eje $z$.
 </Solution>
 </Problem>
 
-<Problem number={3} title="Canal UPN 160">
-Una viga de sección en canal UPN 160 soporta un momento flector $M = 2.5\text{ kN}\cdot\text{m}$ cuyo vector forma un ángulo $\theta$ con el eje $z$, con $\tan\theta = 1/3$. El alma del canal queda del lado izquierdo ($z>0$) y las alas se extienden hacia la derecha. Determine la orientación del eje neutro y los esfuerzos máximos de tracción $\sigma_t$ y de compresión $\sigma_c$. Propiedades (subtema 8.7): $h = 160\text{ mm}$, $b = 65\text{ mm}$, $I_1 = 925\text{ cm}^4$ (eje $z$), $I_2 = 85.3\text{ cm}^4$ (eje $y$), $c = 18.4\text{ mm}$ (del alma al centroide).
+<Problem title="Canal UPN 160">
+Una viga de sección en canal UPN 160 soporta un momento flector $M = 2.5\text{ kN}\cdot\text{m}$ cuyo vector forma un ángulo $\theta$ con el eje $z$, con $\tan\theta = 1/3$. El alma del canal queda del lado izquierdo ($z>0$) y las alas se extienden hacia la derecha. Determine la orientación del eje neutro y los esfuerzos máximos de tracción ${\sigma}_t$ y de compresión ${\sigma}_c$.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794192906/yiygmmkulvv2xynl1wix.svg" alt="Descripción de la imagen" caption="Figura 8.18: Problema 3. Canal UPN 160 con el momento M a un ángulo θ de z."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986200/mqjswid4mvd0aa0sp41n.svg" alt="Canal UPN 160 con el alma a la izquierda, ejes z, y por el centroide C y el vector M inclinado un ángulo theta respecto a z." caption="Figura 8.20: Problema 8.3. Canal UPN 160 con el momento M a un ángulo θ de z."
 />
 
 <Solution>
-1. **Ejes principales:** en el canal, los ejes $1\text{-}1$ y $2\text{-}2$ ya son principales: $I_z = 925\text{ cm}^4 = 9.25\times 10^{-6}\text{ m}^4$ e $I_y = 85.3\text{ cm}^4 = 8.53\times 10^{-7}\text{ m}^4$.
-2. **Componentes del momento:** $\theta = \arctan(1/3) = 18.43°$.
+1. **Datos** (UPN 160, subtema 8.7):
+   - $h = 160\text{ mm}$, $b = 65\text{ mm}$, $c = 18.4\text{ mm}$ (del dorso del alma al centroide).
+   - ${I}_{1\text{-}1} = 925\text{ cm}^4$, ${I}_{2\text{-}2} = 85.3\text{ cm}^4$.
+   - $M = 2.5\text{ kN}\cdot\text{m}$, $\tan\theta = 1/3$.
+2. **Ejes principales.** El canal es simétrico respecto al eje horizontal $1\text{-}1$, así que los ejes $1\text{-}1$ y $2\text{-}2$ son principales:
    $$
-   M_z = 2500\cos\theta = 2372\text{ N}\cdot\text{m}, \qquad M_y = 2500\sin\theta = 790.6\text{ N}\cdot\text{m}
+   {I}_z = {I}_{1\text{-}1} = 925\text{ cm}^4 = 9.25\times 10^6\text{ mm}^4, \qquad {I}_y = {I}_{2\text{-}2} = 85.3\text{ cm}^4 = 0.853\times 10^6\text{ mm}^4
    $$
-3. **Eje neutro:**
+3. **Ángulo del momento:**
    $$
-   \tan\beta = \frac{I_z}{I_y}\tan\theta = \frac{925}{85.3}\cdot\frac{1}{3} = 3.614 \implies \beta = 74.5°
+   \theta = \arctan\left(\frac{1}{3}\right) = 18.43°
    $$
-4. **Puntos candidatos** (por las coordenadas de las esquinas): $y = \pm 80\text{ mm}$; $z = +18.4\text{ mm}$ (cara del alma) o $z = -46.6\text{ mm}$ (extremo de las alas).
-   - Punto $A$: $y = -80\text{ mm}$, $z = 18.4\text{ mm}$ (parte baja del alma):
+4. **Componentes del momento:**
    $$
-   \sigma_A = \frac{790.6(0.0184)}{8.53\times 10^{-7}} - \frac{2372(-0.08)}{9.25\times 10^{-6}} = 17.1 + 20.5 = 37.6\text{ MPa}
+   {M}_z = M\cos\theta = 2.5\cos 18.43° = 2.372\text{ kN}\cdot\text{m}
    $$
-   - Punto $B$: $y = +80\text{ mm}$, $z = -46.6\text{ mm}$ (extremo del ala superior):
    $$
-   \sigma_B = \frac{790.6(-0.0466)}{8.53\times 10^{-7}} - \frac{2372(0.08)}{9.25\times 10^{-6}} = -43.2 - 20.5 = -63.7\text{ MPa}
+   {M}_y = M\sin\theta = 2.5\sin 18.43° = 0.791\text{ kN}\cdot\text{m}
    $$
-5. **Conclusión:**
-   $\sigma_t = 37.6\text{ MPa}$ (tracción, en $A$) y $\sigma_c = 63.7\text{ MPa}$ (compresión, en $B$). Los otros dos vértices dan $-3.5\text{ MPa}$ y $-22.7\text{ MPa}$, menores en magnitud.
+5. **Orientación del eje neutro:**
+   $$
+   \tan\beta = \frac{{I}_z}{{I}_y}\tan\theta = \frac{925}{85.3}\cdot\frac{1}{3} = 3.615 \implies \beta = 74.5°
+   $$
+6. **Coordenadas de los vértices.** Con origen en el centroide: $y = \pm 80\text{ mm}$; el dorso del alma está en $z = +18.4\text{ mm}$ y el extremo de las alas en $z = 18.4 - 65 = -46.6\text{ mm}$.
+7. **Esfuerzo en cada vértice.** Se usa ${\sigma}_x = \dfrac{{M}_y\,z}{{I}_y} - \dfrac{{M}_z\,y}{{I}_z}$ con $M$ en $\text{N}\cdot\text{mm}$:
+   - Punto $A$, dorso del alma abajo ($z = 18.4$, $y = -80$):
+   $$
+   {\sigma}_A = \frac{0.791\times 10^6\,(18.4)}{0.853\times 10^6} - \frac{2.372\times 10^6\,(-80)}{9.25\times 10^6} = 17.05 + 20.51 = 37.6\text{ MPa}
+   $$
+   - Punto $B$, extremo del ala superior ($z = -46.6$, $y = 80$):
+   $$
+   {\sigma}_B = \frac{0.791\times 10^6\,(-46.6)}{0.853\times 10^6} - \frac{2.372\times 10^6\,(80)}{9.25\times 10^6} = -43.19 - 20.51 = -63.7\text{ MPa}
+   $$
+   - Dorso del alma arriba ($z = 18.4$, $y = 80$): $\sigma = 17.05 - 20.51 = -3.5\text{ MPa}$.
+   - Extremo del ala inferior ($z = -46.6$, $y = -80$): $\sigma = -43.19 + 20.51 = -22.7\text{ MPa}$.
+8. **Resultado:**
+   El eje neutro forma $\beta = 74.5°$ con $z$. El esfuerzo máximo de tracción es ${\sigma}_t = 37.6\text{ MPa}$ (punto $A$) y el de compresión, ${\sigma}_c = 63.7\text{ MPa}$ (punto $B$).
 </Solution>
 </Problem>
 
-<Problem number={4} title="Ángulo de alas iguales L 150×150×14">
-Un ángulo L $150\times 150\times 14$ soporta un momento $M = 2.5\text{ kN}\cdot\text{m}$ con el vector dirigido a lo largo del eje $1\text{-}1$ (horizontal), hacia la izquierda. El vértice del ángulo está abajo a la izquierda y las alas apuntan hacia arriba y hacia la derecha. Determine la orientación del eje neutro y los esfuerzos máximos de tracción y compresión. Propiedades (subtema 8.7): $I_{1\text{-}1} = I_{2\text{-}2} = 845.4\text{ cm}^4$, $I_{3\text{-}3} = I_{min} = 346.8\text{ cm}^4$, $c = 42.1\text{ mm}$.
+<Problem title="Ángulo de alas iguales L 150×150×14">
+Un ángulo L $150\times 150\times 14$ soporta un momento $M = 2.5\text{ kN}\cdot\text{m}$ con el vector dirigido a lo largo del eje $1\text{-}1$ (horizontal), hacia la izquierda. El vértice del ángulo está abajo a la izquierda y las alas apuntan hacia arriba y hacia la derecha. Determine la orientación del eje neutro y los esfuerzos máximos de tracción y compresión.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794192940/nvlta8vthzs3v8t8yl8k.svg" alt="Descripción de la imagen" caption="Figura 8.19: Problema 4. Ángulo L 150 × 150 × 14 con M a lo largo del eje 1-1."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986218/vjfwlgxh9glkqzjjnu6l.svg" alt="Ángulo de alas iguales con el vértice abajo a la izquierda, ejes 1-1 horizontal y 2-2 vertical por el centroide C y el vector M a lo largo de 1-1 hacia la izquierda." caption="Figura 8.21: Problema 8.4. Ángulo L 150 × 150 × 14 con M a lo largo del eje 1-1."
 />
 
 <Solution>
-1. **Ejes:** $z$ a lo largo de $1\text{-}1$ (hacia la izquierda), $y$ a lo largo de $2\text{-}2$ (hacia arriba) y $x$ hacia el lector, con origen en el centroide. El vector $M$ apunta hacia la izquierda, es decir según $+z$:
+1. **Datos** (L 150 × 150 × 14, subtema 8.7):
+   - ${I}_{1\text{-}1} = {I}_{2\text{-}2} = 845.4\text{ cm}^4$, ${I}_{3\text{-}3} = {I}_{min} = 346.8\text{ cm}^4$.
+   - $c = 42.1\text{ mm}$ (del centroide al dorso de cada ala); espesor $t = 14\text{ mm}$; ala $a = 150\text{ mm}$.
+   - $M = 2.5\text{ kN}\cdot\text{m}$ a lo largo de $1\text{-}1$.
+2. **Ejes de trabajo.** $z$ a lo largo de $1\text{-}1$ (hacia la izquierda) e $y$ a lo largo de $2\text{-}2$ (hacia arriba), con origen en el centroide. Como el vector $M$ apunta hacia $+z$:
    $$
-   M_z = 2.5\text{ kN}\cdot\text{m}, \qquad M_y = 0
+   {M}_z = 2.5\text{ kN}\cdot\text{m}, \qquad {M}_y = 0
    $$
-2. **Producto de inercia.** Los ejes $1\text{-}1$ y $2\text{-}2$ no son principales (en un ángulo, lo son $3\text{-}3$ y $4\text{-}4$), así que se trabaja con ejes centroidales arbitrarios (subtema 8.5). Con el círculo de Mohr (como $I_y = I_z$, el centro está en $845.4$ y el radio es $|I_{yz}|$):
+   En un ángulo, los ejes $1\text{-}1$ y $2\text{-}2$ **no son principales**, así que se usan las fórmulas con ejes centroidales arbitrarios (subtema 8.5), que necesitan ${I}_{yz}$.
+3. **Inercia máxima.** La suma de inercias no cambia al girar los ejes, por eso:
    $$
-   I_{4\text{-}4} = 2(845.4) - 346.8 = 1344.0\text{ cm}^4 \implies |I_{yz}| = \frac{1344.0 - 346.8}{2} = 498.6\text{ cm}^4
+   {I}_{4\text{-}4} = {I}_{1\text{-}1} + {I}_{2\text{-}2} - {I}_{3\text{-}3} = 845.4 + 845.4 - 346.8 = 1344.0\text{ cm}^4
    $$
-   El ala horizontal está abajo ($y<0$) y a la derecha ($z<0$); el ala vertical, arriba ($y>0$) y a la izquierda ($z>0$). En ambas el producto $y\,z$ es positivo, así que $I_{yz} = +498.6\text{ cm}^4 = 4.986\times 10^6\text{ mm}^4$. Además $I_y = I_z = 8.454\times 10^6\text{ mm}^4$.
-3. **Eje neutro** (con $M_y = 0$):
+4. **Producto de inercia con el círculo de Mohr.** Como ${I}_y = {I}_z$, el centro del círculo está en $845.4\text{ cm}^4$ y el radio es igual a $|{I}_{yz}|$:
    $$
-   \tan\beta = \frac{M_y I_z + M_z I_{yz}}{M_z I_y + M_y I_{yz}} = \frac{I_{yz}}{I_y} = \frac{4.986}{8.454} = 0.590 \implies \beta = 30.5°
+   |{I}_{yz}| = R = \frac{{I}_{max} - {I}_{min}}{2} = \frac{1344.0 - 346.8}{2} = 498.6\text{ cm}^4
    $$
-   El eje neutro forma $30.5°$ con el eje horizontal $1\text{-}1$ y sube hacia la izquierda.
-4. **Esfuerzo:** con $I_y I_z - I_{yz}^2 = 4.661\times 10^{13}\text{ mm}^8$ y $M_y = 0$,
+5. **Signo de ${I}_{yz}$.** El ala horizontal está abajo ($y<0$) y a la derecha ($z<0$); el ala vertical, arriba ($y>0$) y a la izquierda ($z>0$). En las dos el producto $y\,z$ es positivo, entonces:
    $$
-   \sigma_x = \frac{M_z\,(I_{yz}\, z - I_y\, y)}{I_y I_z - I_{yz}^2}
+   {I}_{yz} = +498.6\text{ cm}^4 = 4.986\times 10^6\text{ mm}^4, \qquad {I}_y = {I}_z = 8.454\times 10^6\text{ mm}^4
    $$
-   - Vértice del ángulo ($z = 42.1$, $y = -42.1\text{ mm}$): $\sigma = \dfrac{(2.5\times 10^6)(5.658\times 10^8)}{4.661\times 10^{13}} = 30.3\text{ MPa}$
-   - Extremo del ala vertical, cara interior ($z = 28.1$, $y = 107.9\text{ mm}$): $\sigma = \dfrac{(2.5\times 10^6)(-7.721\times 10^8)}{4.661\times 10^{13}} = -41.4\text{ MPa}$
-5. **Conclusión:**
-   $\sigma_t = 30.3\text{ MPa}$ (en el vértice) y $\sigma_c = 41.4\text{ MPa}$ (extremo del ala vertical). Los demás vértices dan magnitudes menores.
+6. **Orientación del eje neutro.** Con ${M}_y = 0$ la fórmula general se simplifica:
+   $$
+   \tan\beta = \frac{{M}_y {I}_z + {M}_z {I}_{yz}}{{M}_z {I}_y + {M}_y {I}_{yz}} = \frac{{I}_{yz}}{{I}_y} = \frac{4.986}{8.454} = 0.590 \implies \beta = 30.5°
+   $$
+   El eje neutro forma $30.5°$ con el eje $1\text{-}1$ y sube hacia la izquierda.
+7. **Fórmula del esfuerzo.** Con ${M}_y = 0$:
+   $$
+   {I}_y {I}_z - {I}_{yz}^2 = (8.454)^2\times 10^{12} - (4.986)^2\times 10^{12} = 4.661\times 10^{13}\text{ mm}^8
+   $$
+   $$
+   {\sigma}_x = \frac{{M}_z\,({I}_{yz}\,z - {I}_y\,y)}{{I}_y {I}_z - {I}_{yz}^2}
+   $$
+8. **Esfuerzo en los puntos más alejados del eje neutro:**
+   - Vértice del ángulo ($z = 42.1$, $y = -42.1\text{ mm}$):
+   $$
+   \sigma = \frac{2.5\times 10^6\,\left[4.986\times 10^6\,(42.1) - 8.454\times 10^6\,(-42.1)\right]}{4.661\times 10^{13}} = 30.3\text{ MPa}
+   $$
+   - Extremo del ala vertical, cara interior ($z = 42.1 - 14 = 28.1$, $y = 150 - 42.1 = 107.9\text{ mm}$):
+   $$
+   \sigma = \frac{2.5\times 10^6\,\left[4.986\times 10^6\,(28.1) - 8.454\times 10^6\,(107.9)\right]}{4.661\times 10^{13}} = -41.4\text{ MPa}
+   $$
+9. **Resultado:**
+   $\beta = 30.5°$, ${\sigma}_t = 30.3\text{ MPa}$ en el vértice y ${\sigma}_c = 41.4\text{ MPa}$ en el extremo del ala vertical. Los demás vértices dan magnitudes menores.
 </Solution>
 </Problem>
 
-<Problem number={5} title="Dos ángulos de alas desiguales L 120×80×12">
-Dos ángulos L $120\times 80\times 12$ forman una viga con un momento $M = 3.5\text{ kN}\cdot\text{m}$ cuyo vector forma $\theta = 58°$ con el eje $z$, hacia abajo y a la izquierda. (a) Las alas largas son verticales, con $19\text{ mm}$ de separación entre ellas, y las alas cortas apuntan hacia afuera arriba. (b) Los ángulos se invierten y se colocan espalda con espalda (las alas largas en contacto, las cortas abajo); se supone sin separación. Determine el eje neutro y los esfuerzos $\sigma_t$ y $\sigma_c$ en ambos casos. Propiedades de un ángulo (subtema 8.7): $A = 22.69\text{ cm}^2$, $I_{1\text{-}1} = 322.8\text{ cm}^4$, $I_{2\text{-}2} = 114.3\text{ cm}^4$, $d = 40\text{ mm}$ (del centroide al dorso del ala corta) y $c = 20.3\text{ mm}$ (del centroide al dorso del ala larga).
+<Problem title="Dos ángulos de alas desiguales L 120×80×12">
+Dos ángulos L $120\times 80\times 12$ forman una viga con un momento $M = 3.5\text{ kN}\cdot\text{m}$ cuyo vector forma $\theta = 58°$ con el eje $z$, hacia abajo y a la izquierda. (a) Las alas largas son verticales, separadas $19\text{ mm}$, y las alas cortas apuntan hacia afuera, arriba. (b) Los ángulos se invierten y se colocan espalda con espalda (alas largas en contacto, alas cortas abajo), para formar un dintel. Determine el eje neutro y los esfuerzos ${\sigma}_t$ y ${\sigma}_c$ en ambos casos.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794192976/cbtxd3agkff2qmdsefla.svg" alt="Descripción de la imagen" caption="Figura 8.20: Problema 5. (a) Ángulos con las alas cortas arriba. (b) Ángulos espalda con espalda (dintel)."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986242/en2pk7rqvmuwycin5czu.svg" alt="Dos configuraciones de dos ángulos de alas desiguales: (a) alas largas verticales separadas 19 mm con las alas cortas arriba, (b) espalda con espalda con las alas cortas abajo; en ambas el vector M inclinado 58° hacia abajo y a la izquierda." caption="Figura 8.22: Problema 8.5. (a) Ángulos con las alas cortas arriba. (b) Ángulos espalda con espalda (dintel)."
 />
 
 <Solution>
-1. **Componentes del momento** (ejes $z$ a la izquierda, $y$ arriba; el vector apunta hacia abajo y a la izquierda):
+1. **Datos** (un ángulo L 120 × 80 × 12, subtema 8.7):
+   - $A = 22.69\text{ cm}^2$, ${I}_{1\text{-}1} = 322.8\text{ cm}^4$, ${I}_{2\text{-}2} = 114.3\text{ cm}^4$.
+   - $d = 40\text{ mm}$ (del centroide al dorso del ala corta), $c = 20.3\text{ mm}$ (del centroide al dorso del ala larga).
+   - $M = 3.5\text{ kN}\cdot\text{m}$, $\theta = 58°$; separación en (a): $19\text{ mm}$.
+2. **Componentes del momento.** El vector apunta hacia abajo y a la izquierda: su componente en $z$ es positiva y en $y$, negativa:
    $$
-   M_z = M\cos 58° = 1.855\text{ kN}\cdot\text{m}, \qquad M_y = -M\sin 58° = -2.968\text{ kN}\cdot\text{m}
+   {M}_z = M\cos 58° = 3.5\,(0.5299) = 1.855\text{ kN}\cdot\text{m}
    $$
-2. **Caso (a): propiedades.** Los ejes $y$, $z$ son de simetría (ejes principales):
    $$
-   I_z = 2(322.8) = 645.6\text{ cm}^4, \qquad I_y = 2\left[114.3 + 22.69(2.98)^2\right] = 631.6\text{ cm}^4
+   {M}_y = -M\sin 58° = -3.5\,(0.8480) = -2.968\text{ kN}\cdot\text{m}
    $$
-   (cada centroide está a $9.5 + 20.3 = 29.8\text{ mm}$ del eje $y$).
-3. **Caso (a): eje neutro:**
+3. **Caso (a): Ejes principales.** La viga es simétrica respecto al eje vertical $y$, así que $y$ y $z$ son principales. El centroide de la viga está a la altura del centroide de cada ángulo: $d = 40\text{ mm}$ bajo el dorso del ala corta.
+4. **Caso (a): Momento de inercia ${I}_z$.** Los dos centroides están sobre el eje $z$, así que basta con sumar:
    $$
-   \tan\beta = \frac{M_y I_z}{M_z I_y} = \frac{(-2.968)(645.6)}{(1.855)(631.6)} = -1.636 \implies \beta = -58.6°
+   {I}_z = 2\,{I}_{1\text{-}1} = 2\,(322.8) = 645.6\text{ cm}^4
+   $$
+5. **Caso (a): Momento de inercia ${I}_y$.** Cada centroide está a $9.5 + 20.3 = 29.8\text{ mm}$ del eje $y$; con el teorema de Steiner:
+   $$
+   {I}_y = 2\left[{I}_{2\text{-}2} + A\,(2.98)^2\right] = 2\left[114.3 + 22.69\,(2.98)^2\right] = 631.6\text{ cm}^4
+   $$
+6. **Caso (a): Orientación del eje neutro:**
+   $$
+   \tan\beta = \frac{{M}_y\,{I}_z}{{M}_z\,{I}_y} = \frac{(-2.968)(645.6)}{(1.855)(631.6)} = -1.636 \implies \beta = -58.6°
    $$
    El eje neutro forma $58.6°$ con $z$ y sube hacia la derecha.
-4. **Caso (a): esfuerzos.** La inercia es $I_y = 6.316\times 10^6\text{ mm}^4$ e $I_z = 6.456\times 10^6\text{ mm}^4$. Los puntos críticos son los extremos de las alas, a $z = \pm 89.5\text{ mm}$:
-   - Extremo derecho, cara inferior del ala ($y = 28$, $z = -89.5\text{ mm}$):
+7. **Caso (a): Esfuerzos.** Con ${I}_y = 6.316\times 10^6\text{ mm}^4$ e ${I}_z = 6.456\times 10^6\text{ mm}^4$, los puntos más alejados del eje neutro son los extremos de las alas cortas, a $z = \pm(9.5 + 80) = \pm 89.5\text{ mm}$:
+   - Extremo derecho, cara inferior del ala ($z = -89.5$, $y = 28\text{ mm}$):
    $$
-   \sigma = \frac{(-2.968\times 10^6)(-89.5)}{6.316\times 10^6} - \frac{(1.855\times 10^6)(28)}{6.456\times 10^6} = 42.1 - 8.0 = 34.0\text{ MPa}
+   \sigma = \frac{{M}_y\,z}{{I}_y} - \frac{{M}_z\,y}{{I}_z} = \frac{(-2.968\times 10^6)(-89.5)}{6.316\times 10^6} - \frac{(1.855\times 10^6)(28)}{6.456\times 10^6} = 42.1 - 8.0 = 34.0\text{ MPa}
    $$
-   - Extremo izquierdo, cara superior del ala ($y = 40$, $z = 89.5\text{ mm}$):
+   - Extremo izquierdo, cara superior del ala ($z = 89.5$, $y = 40\text{ mm}$):
    $$
-   \sigma = -42.1 - \frac{(1.855\times 10^6)(40)}{6.456\times 10^6} = -42.1 - 11.5 = -53.6\text{ MPa}
+   \sigma = \frac{(-2.968\times 10^6)(89.5)}{6.316\times 10^6} - \frac{(1.855\times 10^6)(40)}{6.456\times 10^6} = -42.1 - 11.5 = -53.6\text{ MPa}
    $$
-5. **Caso (b): propiedades.** Ahora los centroides están a $20.3\text{ mm}$ del eje $y$ e $I_z$ no cambia:
+8. **Caso (b): Momentos de inercia.** ${I}_z$ no cambia; ahora cada centroide está a $c = 20.3\text{ mm}$ del eje $y$:
    $$
-   I_y = 2\left[114.3 + 22.69(2.03)^2\right] = 415.6\text{ cm}^4, \qquad I_z = 645.6\text{ cm}^4
+   {I}_z = 645.6\text{ cm}^4, \qquad {I}_y = 2\left[114.3 + 22.69\,(2.03)^2\right] = 415.6\text{ cm}^4
    $$
-6. **Caso (b): eje neutro y esfuerzos.**
+9. **Caso (b): Orientación del eje neutro:**
    $$
    \tan\beta = \frac{(-2.968)(645.6)}{(1.855)(415.6)} = -2.486 \implies \beta = -68.1°
    $$
-   Los puntos críticos son los extremos de las alas inferiores ($y = -40\text{ mm}$ debajo del eje, $z = \pm 80\text{ mm}$), con $I_y = 4.156\times 10^6\text{ mm}^4$:
-   - $y = -40$, $z = -80\text{ mm}$: $\sigma = 57.1 + 11.5 = 68.6\text{ MPa}$ (tracción)
-   - $y = -28$, $z = 80\text{ mm}$: $\sigma = -57.1 + 8.0 = -49.1\text{ MPa}$ (compresión)
-7. **Conclusión:**
-
-   - Caso (a), alas cortas arriba: $\beta = -58.6°$, $\sigma_t = 34.0\text{ MPa}$, $\sigma_c = 53.6\text{ MPa}$.
-   - Caso (b), alas cortas abajo: $\beta = -68.1°$, $\sigma_t = 68.6\text{ MPa}$, $\sigma_c = 49.1\text{ MPa}$.
-
-   Al invertir los ángulos, la inercia $I_y$ baja de $631.6$ a $415.6\text{ cm}^4$ y la tracción máxima se duplica: la disposición (a) es mucho más favorable.
+10. **Caso (b): Esfuerzos.** Los puntos críticos son ahora los extremos de las alas cortas, abajo, a $z = \pm 80\text{ mm}$, con ${I}_y = 4.156\times 10^6\text{ mm}^4$:
+    - Extremo derecho, cara inferior ($z = -80$, $y = -40\text{ mm}$):
+    $$
+    \sigma = \frac{(-2.968\times 10^6)(-80)}{4.156\times 10^6} - \frac{(1.855\times 10^6)(-40)}{6.456\times 10^6} = 57.1 + 11.5 = 68.6\text{ MPa}
+    $$
+    - Extremo izquierdo, cara superior del ala ($z = 80$, $y = -28\text{ mm}$):
+    $$
+    \sigma = \frac{(-2.968\times 10^6)(80)}{4.156\times 10^6} - \frac{(1.855\times 10^6)(-28)}{6.456\times 10^6} = -57.1 + 8.0 = -49.1\text{ MPa}
+    $$
+11. **Resultado:**
+    - Caso (a): $\beta = -58.6°$, ${\sigma}_t = 34.0\text{ MPa}$, ${\sigma}_c = 53.6\text{ MPa}$.
+    - Caso (b): $\beta = -68.1°$, ${\sigma}_t = 68.6\text{ MPa}$, ${\sigma}_c = 49.1\text{ MPa}$.
+    Al juntar los ángulos, ${I}_y$ baja de $631.6$ a $415.6\text{ cm}^4$ y la tracción máxima se duplica.
 </Solution>
 </Problem>
 
-<Problem number={6} title="Poste de una señal de alto">
-Un poste de acero ($E = 200\text{ GPa}$), de espesor $t = 3\text{ mm}$ y altura $L = 2\text{ m}$, sostiene una señal de "alto". El poste está sometido a un momento flector $M = 350\text{ N}\cdot\text{m}$ cuyo vector forma un ángulo $\theta = 58°$ con el eje $z$, hacia abajo y a la izquierda. Determine la orientación del eje neutro y los esfuerzos máximos de tracción $\sigma_t$ y de compresión $\sigma_c$. Propiedades: $A = 373\text{ mm}^2$, $I_y = 1.868\times 10^5\text{ mm}^4$, $I_z = 0.67\times 10^5\text{ mm}^4$; distancia del centroide a la cara superior $c_1 = 18.5\text{ mm}$ y a la cara inferior $c_2 = 19.5\text{ mm}$; ancho total $75\text{ mm}$ ($12.5 + 25 + 25 + 12.5$) y ala superior de $16\text{ mm}$.
+<Problem title="Poste de una señal de alto">
+Un poste de acero ($E = 200\text{ GPa}$), de espesor $t = 3\text{ mm}$ y altura $L = 2\text{ m}$, sostiene una señal de "alto". El poste está sometido a un momento flector $M = 350\text{ N}\cdot\text{m}$ cuyo vector forma un ángulo $\theta = 58°$ con el eje $z$, hacia abajo y a la izquierda. Determine la orientación del eje neutro y los esfuerzos máximos de tracción ${\sigma}_t$ y de compresión ${\sigma}_c$.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794193024/ndwdg5vmi9llbltavw4v.svg" alt="Descripción de la imagen" caption="Figura 8.21: Problema 6. Sección del poste de la señal (cotas en mm)."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986256/veehdesag3r2jvuxeq0a.svg" alt="Sección del poste en forma de sombrero con alas inferiores de 12.5 mm, almas inclinadas, cara superior de 16 mm con una perforación, ejes z, y por el centroide C, las distancias c1 y c2 y el vector M inclinado 58°." caption="Figura 8.23: Problema 8.6. Sección del poste de la señal (cotas en mm)."
 />
 
 <Solution>
-1. **Ejes principales.** La sección es simétrica respecto a $y$, así que $y$ y $z$ son ejes principales ($I_{yz} = 0$).
-2. **Componentes del momento** (el vector apunta hacia abajo y a la izquierda: $z$ positivo, $y$ negativo):
+1. **Datos:**
+   - $A = 373\text{ mm}^2$, ${I}_y = 1.868\times 10^5\text{ mm}^4$, ${I}_z = 0.67\times 10^5\text{ mm}^4$.
+   - Distancia del centroide a la cara superior: ${c}_1 = 18.5\text{ mm}$; a la cara inferior: ${c}_2 = 19.5\text{ mm}$.
+   - Ancho total: $75\text{ mm}$; cara superior: $16\text{ mm}$.
+   - $M = 350\text{ N}\cdot\text{m}$, $\theta = 58°$.
+2. **Ejes principales.** La sección es simétrica respecto al eje $y$, así que $y$ y $z$ son ejes principales (${I}_{yz} = 0$).
+3. **Componentes del momento.** El vector apunta hacia abajo y a la izquierda: componente positiva en $z$ y negativa en $y$:
    $$
-   M_z = M\cos 58° = 185.5\text{ N}\cdot\text{m}, \qquad M_y = -M\sin 58° = -296.8\text{ N}\cdot\text{m}
+   {M}_z = M\cos 58° = 350\,(0.5299) = 185.5\text{ N}\cdot\text{m}
    $$
-3. **Eje neutro:**
    $$
-   \tan\beta = \frac{M_y I_z}{M_z I_y} = \frac{(-296.8)(0.67)}{(185.5)(1.868)} = -0.574 \implies \beta = -29.9°
+   {M}_y = -M\sin 58° = -350\,(0.8480) = -296.8\text{ N}\cdot\text{m}
+   $$
+4. **Orientación del eje neutro:**
+   $$
+   \tan\beta = \frac{{M}_y\,{I}_z}{{M}_z\,{I}_y} = \frac{(-296.8)(0.67)}{(185.5)(1.868)} = -0.574 \implies \beta = -29.9°
    $$
    El eje neutro forma $29.9°$ con $z$ y baja hacia la izquierda.
-4. **Esfuerzo** ($M$ en $\text{N}\cdot\text{mm}$, coordenadas en $\text{mm}$):
+5. **Ecuación del esfuerzo.** Con $M$ en $\text{N}\cdot\text{mm}$ y las coordenadas en $\text{mm}$:
    $$
-   \sigma_x = \frac{M_y z}{I_y} - \frac{M_z y}{I_z} = \frac{-296\,800\, z}{1.868\times 10^5} - \frac{185\,500\, y}{0.67\times 10^5} = -1.589\, z - 2.769\, y\ \ (\text{MPa})
+   {\sigma}_x = \frac{{M}_y\,z}{{I}_y} - \frac{{M}_z\,y}{{I}_z} = \frac{-296\,800\,z}{1.868\times 10^5} - \frac{185\,500\,y}{0.67\times 10^5} = -1.589\,z - 2.769\,y\quad(\text{MPa})
    $$
-5. **Puntos candidatos:**
-   - Extremo del ala inferior derecha ($z = -37.5$, $y = -19.5$): $\sigma = 59.6 + 54.0 = 113.6\text{ MPa}$
-   - Extremo del ala inferior izquierda ($z = 37.5$, $y = -19.5$): $\sigma = -59.6 + 54.0 = -5.6\text{ MPa}$
-   - Borde superior izquierdo ($z = 8$, $y = 18.5$): $\sigma = -12.7 - 51.2 = -63.9\text{ MPa}$
-   - Borde superior derecho ($z = -8$, $y = 18.5$): $\sigma = 12.7 - 51.2 = -38.5\text{ MPa}$
-6. **Conclusión:**
-   $\sigma_t = 113.6\text{ MPa}$ en el extremo del ala inferior derecha y $\sigma_c = 63.9\text{ MPa}$ en el borde superior izquierdo.
+6. **Esfuerzo en los vértices.** Las caras extremas están en $y = +18.5$ (arriba) e $y = -19.5\text{ mm}$ (abajo); los extremos de las alas inferiores en $z = \pm 37.5\text{ mm}$ y los bordes de la cara superior en $z = \pm 8\text{ mm}$:
+   - Extremo del ala inferior derecha ($z = -37.5$, $y = -19.5$):
+   $$
+   \sigma = -1.589\,(-37.5) - 2.769\,(-19.5) = 59.6 + 54.0 = 113.6\text{ MPa}
+   $$
+   - Extremo del ala inferior izquierda ($z = 37.5$, $y = -19.5$):
+   $$
+   \sigma = -59.6 + 54.0 = -5.6\text{ MPa}
+   $$
+   - Borde superior izquierdo ($z = 8$, $y = 18.5$):
+   $$
+   \sigma = -1.589\,(8) - 2.769\,(18.5) = -12.7 - 51.2 = -63.9\text{ MPa}
+   $$
+   - Borde superior derecho ($z = -8$, $y = 18.5$):
+   $$
+   \sigma = 12.7 - 51.2 = -38.5\text{ MPa}
+   $$
+7. **Resultado:**
+   $\beta = -29.9°$; ${\sigma}_t = 113.6\text{ MPa}$ en el extremo del ala inferior derecha y ${\sigma}_c = 63.9\text{ MPa}$ en el borde superior izquierdo.
 </Solution>
 </Problem>
 
-<Problem number={7} title="Columna rectangular">
+<Problem title="Columna rectangular">
 Una columna rectangular con sección $b = 55\text{ mm}$ y $h = 40\text{ mm}$ está sometida a un momento flector resultante $M$ orientado a $\theta = 45°$ del eje $z$. El eje $x$ es el eje de la columna (vertical); $b$ es paralelo a $z$ y $h$ es paralelo a $y$. (a) Determine la posición del eje neutro. (b) Determine el momento máximo que puede aplicarse si el esfuerzo admisible (a tracción o compresión) es $120\text{ MPa}$.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794193060/kqo2aeefzbf9kkkwgc2d.svg" alt="Descripción de la imagen" caption="Figura 8.22: Problema 7. Columna rectangular con el momento M a θ = 45° de z."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986271/mnaogsmbpzq8xz4cq8xt.svg" alt="Columna rectangular en perspectiva con el eje x vertical, los ejes y, z en la cara superior, el centroide C y el vector M a 45 grados del eje z." caption="Figura 8.24: Problema 8.7. Columna rectangular con el momento M a θ = 45° de z."
 />
 
 <Solution>
-1. **Inercias** ($y$, $z$ son ejes de simetría, por lo tanto principales):
+1. **Datos:**
+   - $b = 55\text{ mm}$ (paralelo a $z$), $h = 40\text{ mm}$ (paralelo a $y$).
+   - $\theta = 45°$, ${\sigma}_{adm} = 120\text{ MPa}$.
+2. **Momentos de inercia.** El rectángulo tiene dos ejes de simetría, así que $y$ y $z$ son principales:
    $$
-   I_z = \frac{b h^3}{12} = \frac{55(40)^3}{12} = 2.933\times 10^5\text{ mm}^4, \qquad I_y = \frac{h b^3}{12} = \frac{40(55)^3}{12} = 5.546\times 10^5\text{ mm}^4
+   {I}_z = \frac{b\,h^3}{12} = \frac{55\,(40)^3}{12} = 2.933\times 10^5\text{ mm}^4
    $$
-2. **Eje neutro:**
    $$
-   \tan\beta = \frac{I_z}{I_y}\tan\theta = \frac{2.933}{5.546}(1) = 0.529 \implies \beta = 27.9°
+   {I}_y = \frac{h\,b^3}{12} = \frac{40\,(55)^3}{12} = 5.546\times 10^5\text{ mm}^4
    $$
-   El eje neutro queda más cerca de $z$ que el momento ($45°$), porque $I_z < I_y$: ahora el eje débil es $z$.
-3. **Esfuerzo máximo** en la esquina más alejada ($z = 27.5$, $y = 20\text{ mm}$), con $M_y = M_z = M\cos 45°$:
+3. **(a) Posición del eje neutro:**
    $$
-   \sigma_{max} = M\cos 45°\left(\frac{27.5}{5.546\times 10^5} + \frac{20}{2.933\times 10^5}\right) = 8.327\times 10^{-5}\, M
+   \tan\beta = \frac{{I}_z}{{I}_y}\tan\theta = \frac{2.933}{5.546}\tan 45° = 0.529 \implies \beta = 27.9°
    $$
-   (con $M$ en $\text{N}\cdot\text{mm}$ y $\sigma$ en $\text{MPa}$).
-4. **Momento máximo:**
+   Aquí ${I}_z < {I}_y$: el eje débil es $z$, por eso el eje neutro queda más cerca de $z$ que el vector $M$ ($27.9° < 45°$).
+4. **Componentes del momento:**
    $$
-   8.327\times 10^{-5}\, M = 120 \implies M_{max} = 1.441\times 10^6\text{ N}\cdot\text{mm} = 1.44\text{ kN}\cdot\text{m}
+   {M}_z = M\cos 45° = 0.7071\,M, \qquad {M}_y = M\sin 45° = 0.7071\,M
    $$
-5. **Conclusión:**
-   El eje neutro forma $27.9°$ con $z$ y el momento máximo es $M_{max} = 1.44\text{ kN}\cdot\text{m}$.
+5. **Esfuerzo máximo en función de $M$.** Está en la esquina más alejada, a $z = b/2 = 27.5\text{ mm}$ e $y = h/2 = 20\text{ mm}$:
+   $$
+   {\sigma}_{max} = \frac{{M}_y\,(b/2)}{{I}_y} + \frac{{M}_z\,(h/2)}{{I}_z} = 0.7071\,M\left(\frac{27.5}{5.546\times 10^5} + \frac{20}{2.933\times 10^5}\right)
+   $$
+   $$
+   {\sigma}_{max} = 0.7071\,M\,(4.959\times 10^{-5} + 6.818\times 10^{-5}) = 8.327\times 10^{-5}\,M
+   $$
+   Con $M$ en $\text{N}\cdot\text{mm}$ y $\sigma$ en $\text{MPa}$.
+6. **(b) Momento máximo.** Se iguala al esfuerzo admisible:
+   $$
+   8.327\times 10^{-5}\,{M}_{max} = 120 \implies {M}_{max} = 1.441\times 10^6\text{ N}\cdot\text{mm} = 1.44\text{ kN}\cdot\text{m}
+   $$
+7. **Resultado:**
+   El eje neutro forma $\beta = 27.9°$ con $z$ y el momento máximo es ${M}_{max} = 1.44\text{ kN}\cdot\text{m}$.
 </Solution>
 </Problem>
 
-<Problem number={8} title="Desalineación de carga en una viga W250×45">
-Una viga $W250\times 45$ soporta un momento $M = 30\text{ kN}\cdot\text{m}$ que debería actuar a lo largo del eje fuerte $z$. (a) Determine el efecto de una desalineación de $2°$ en la orientación del eje neutro. (b) Calcule el esfuerzo máximo de tracción y compárelo con el de la carga alineada ($0°$). Propiedades (subtema 8.7): $I_z = 71.1\times 10^6\text{ mm}^4$, $I_y = 7.03\times 10^6\text{ mm}^4$, $d = 266\text{ mm}$, $b_f = 148\text{ mm}$.
+<Problem title="Desalineación de carga en una viga W250×45">
+Una viga $W250\times 45$ soporta un momento $M = 30\text{ kN}\cdot\text{m}$ que debería actuar a lo largo del eje fuerte $z$. (a) Determine el efecto de una desalineación de $2°$ en la orientación del eje neutro. (b) Calcule el esfuerzo máximo de tracción y compárelo con el de la carga alineada ($0°$).
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794193219/yln3umdwqk3fuilllk5u.svg" alt="Descripción de la imagen" caption="Figura 8.23: Problema 8. Viga W250 × 45 con la carga desalineada un ángulo θ."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986281/uam5mrpc7xz2jnoi9bng.svg" alt="Perfil W250 por 45 con los ejes z, y por el centroide C y el vector M inclinado un ángulo pequeño theta respecto a z." caption="Figura 8.25: Problema 8.8. Viga W250 × 45 con la carga desalineada un ángulo θ."
 />
 
 <Solution>
-1. **Eje neutro** con $\theta = 2°$:
+1. **Datos** (W250 × 45, subtema 8.7):
+   - $d = 266\text{ mm}$, ${b}_f = 148\text{ mm}$.
+   - ${I}_z = 71.1\times 10^6\text{ mm}^4$ (eje fuerte), ${I}_y = 7.03\times 10^6\text{ mm}^4$ (eje débil).
+   - $M = 30\text{ kN}\cdot\text{m}$; desalineación $\theta = 2°$.
+2. **Ejes principales.** El perfil W tiene dos ejes de simetría: $y$ y $z$ son principales.
+3. **(a) Eje neutro con la carga alineada ($\theta = 0°$).** Solo hay ${M}_z$, así que el eje neutro coincide con $z$: $\beta = 0°$.
+4. **(a) Eje neutro con la desalineación ($\theta = 2°$):**
    $$
-   \tan\beta = \frac{I_z}{I_y}\tan\theta = \frac{71.1}{7.03}\tan 2° = 0.3532 \implies \beta = 19.5°
+   \tan\beta = \frac{{I}_z}{{I}_y}\tan\theta = \frac{71.1}{7.03}\tan 2° = 10.114\,(0.0349) = 0.3532 \implies \beta = 19.5°
    $$
-   Una desalineación de solo $2°$ gira el eje neutro $19.5°$ (con carga alineada, $\beta = 0°$).
-2. **Carga alineada ($0°$):** el esfuerzo máximo está a $y = d/2 = 133\text{ mm}$:
+   Una desalineación de solo $2°$ gira el eje neutro $19.5°$, porque ${I}_z$ es diez veces ${I}_y$.
+5. **(b) Esfuerzo con la carga alineada.** El máximo está en la cara del ala, a $y = d/2 = 133\text{ mm}$:
    $$
-   \sigma_0 = \frac{M\, y}{I_z} = \frac{30\times 10^6(133)}{71.1\times 10^6} = 56.1\text{ MPa}
+   {\sigma}_0 = \frac{M\,(d/2)}{{I}_z} = \frac{30\times 10^6\,(133)}{71.1\times 10^6} = 56.1\text{ MPa}
    $$
-3. **Carga desalineada ($2°$):**
+6. **(b) Componentes con la desalineación:**
    $$
-   M_z = M\cos 2° = 29.98\text{ kN}\cdot\text{m}, \qquad M_y = M\sin 2° = 1.047\text{ kN}\cdot\text{m}
+   {M}_z = M\cos 2° = 29.98\text{ kN}\cdot\text{m}, \qquad {M}_y = M\sin 2° = 1.047\text{ kN}\cdot\text{m}
    $$
-   El punto crítico es la esquina del ala, con $y = 133\text{ mm}$ y $z = b_f/2 = 74\text{ mm}$:
+7. **(b) Esfuerzo con la desalineación.** El punto crítico es la esquina del ala, con $y = 133\text{ mm}$ y $z = {b}_f/2 = 74\text{ mm}$, donde los dos efectos se suman:
    $$
-   \sigma_{max} = \frac{M_z y}{I_z} + \frac{M_y z}{I_y} = 56.1\text{ MPa} + 11.0\text{ MPa} = 67.1\text{ MPa}
+   {\sigma}_1 = \frac{{M}_z\,(d/2)}{{I}_z} = \frac{29.98\times 10^6\,(133)}{71.1\times 10^6} = 56.1\text{ MPa}
    $$
-4. **Conclusión:**
-   El esfuerzo máximo aumenta de $56.1$ a $67.1\text{ MPa}$, es decir, casi $20\%$ más, porque el ala (débil en $y$) recibe un momento pequeño pero con una inercia muy baja. Una viga de alma ancha es muy sensible a la desalineación.
+   $$
+   {\sigma}_2 = \frac{{M}_y\,({b}_f/2)}{{I}_y} = \frac{1.047\times 10^6\,(74)}{7.03\times 10^6} = 11.0\text{ MPa}
+   $$
+   $$
+   {\sigma}_{max} = {\sigma}_1 + {\sigma}_2 = 56.1 + 11.0 = 67.1\text{ MPa}
+   $$
+8. **Resultado:**
+   El eje neutro pasa de $0°$ a $19.5°$ y el esfuerzo máximo sube de $56.1$ a $67.1\text{ MPa}$, casi un $20\%$ más. La viga W es muy sensible a la desalineación porque su inercia respecto al eje débil es muy pequeña.
 </Solution>
 </Problem>
 
-<Problem number={9} title="Ángulo de acero de lados iguales 4×4">
-Un ángulo de acero de lados iguales $4 \times 4 \times \tfrac{1}{2}\text{ in}$ está sometido a un momento $M_{y'} = 12\text{ kip}\cdot\text{in}$ en la sección indicada. El vértice del ángulo está arriba a la izquierda; el ala horizontal queda arriba y a la derecha, y el ala vertical a la izquierda y hacia abajo. El centroide está a $1.18\text{ in}$ del dorso del ala horizontal y a $1.18\text{ in}$ del dorso del ala vertical. Los ejes $y'$ (horizontal, hacia la derecha) y $z'$ (vertical, hacia arriba) son paralelos a las alas, con $I_{y'} = I_{z'} = 5.56\text{ in}^4$; el momento principal mínimo es $I_{min} = 2.29\text{ in}^4$. (a) Determine el producto de inercia $I_{y'z'}$. (b) Determine la orientación del eje neutro. (c) Determine el esfuerzo máximo de tracción y su ubicación.
+<Problem title="Ángulo de acero de lados iguales 4×4">
+Un ángulo de acero de lados iguales $4 \times 4 \times \tfrac{1}{2}\text{ in}$ está sometido a un momento ${M}_{y'} = 12\text{ kip}\cdot\text{in}$ en la sección indicada. El vértice del ángulo está arriba a la izquierda: el ala horizontal se extiende hacia la derecha y el ala vertical hacia abajo. Los ejes $y'$ (horizontal, hacia la derecha) y $z'$ (vertical, hacia arriba) son paralelos a las alas. (a) Determine el producto de inercia ${I}_{y'z'}$. (b) Determine la orientación del eje neutro. (c) Determine el esfuerzo máximo de tracción y su ubicación.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794193252/gj0vdrqgge3xfewcfdws.svg" alt="Descripción de la imagen" caption="Figura 8.24: Problema 9. Ángulo 4 × 4 × ½ in con el momento My′ a lo largo de y′."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986291/bx3hso7jyqqdcn3m4tl6.svg" alt="Ángulo de lados iguales 4 por 4 con los ejes y prima horizontal y z prima vertical, los ejes principales y, z a 45 grados, el momento My prima y las cotas 0.50, 0.68 y 2.82 in." caption="Figura 8.26: Problema 8.9. Ángulo 4 × 4 × ½ in con el momento a lo largo de y′."
 />
 
 <Solution>
-1. **Producto de inercia.** Como $I_{y'} = I_{z'}$, el círculo de Mohr tiene su centro en $5.56\text{ in}^4$ y su radio es $|I_{y'z'}|$. El momento principal máximo es:
+1. **Datos** (ángulo $4 \times 4 \times \tfrac{1}{2}$, subtema 8.7):
+   - ${I}_{y'} = {I}_{z'} = 5.56\text{ in}^4$, momento principal mínimo ${I}_{min} = 2.29\text{ in}^4$.
+   - Centroide a $1.18\text{ in}$ del dorso de cada ala; espesor $t = 0.5\text{ in}$.
+   - ${M}_{y'} = 12\text{ kip}\cdot\text{in}$, ${M}_{z'} = 0$.
+2. **Coordenadas.** Con origen en el centroide, el vértice exterior está en $(y', z') = (-1.18,\ 1.18)\text{ in}$; el ala horizontal llega hasta $y' = 4 - 1.18 = 2.82\text{ in}$ y el ala vertical baja hasta $z' = 1.18 - 4 = -2.82\text{ in}$.
+3. **(a) Momento principal máximo.** La suma de inercias no cambia al girar los ejes:
    $$
-   I_{max} = 2(5.56) - 2.29 = 8.83\text{ in}^4 \implies |I_{y'z'}| = \frac{8.83 - 2.29}{2} = 3.27\text{ in}^4
+   {I}_{max} = {I}_{y'} + {I}_{z'} - {I}_{min} = 5.56 + 5.56 - 2.29 = 8.83\text{ in}^4
    $$
-   El ala horizontal ocupa sobre todo puntos con $y'>0$, $z'>0$ y el ala vertical, puntos con $y'<0$, $z'<0$: en ambos el producto $y'z'$ es positivo. Entonces $I_{y'z'} = +3.27\text{ in}^4$.
-2. **Eje neutro** (con $M_{z'} = 0$ y $M_{y'} = 12\text{ kip}\cdot\text{in}$):
+4. **(a) Producto de inercia.** Como ${I}_{y'} = {I}_{z'}$, el centro del círculo de Mohr está en $5.56\text{ in}^4$ y el radio es $|{I}_{y'z'}|$:
    $$
-   \tan\beta = \frac{M_{y'} I_{z'}}{M_{y'} I_{y'z'}} = \frac{5.56}{3.27} = 1.700 \implies \beta = 59.5°
+   |{I}_{y'z'}| = \frac{{I}_{max} - {I}_{min}}{2} = \frac{8.83 - 2.29}{2} = 3.27\text{ in}^4
    $$
-   El ángulo se mide desde $z'$ hacia $y'$: el eje neutro forma $59.5°$ con la vertical, es decir sube hacia la derecha a $30.5°$ sobre la horizontal.
-3. **Esfuerzo:** con $I_{y'}I_{z'} - I_{y'z'}^2 = 30.91 - 10.69 = 20.22\text{ in}^8$,
+   El ala horizontal está casi toda en $y'>0$, $z'>0$ y el ala vertical en $y'<0$, $z'<0$: en ambas el producto $y'z'$ es positivo, así que ${I}_{y'z'} = +3.27\text{ in}^4$.
+5. **(b) Orientación del eje neutro.** Con ejes centroidales arbitrarios (subtema 8.5) y ${M}_{z'} = 0$:
    $$
-   \sigma_x = \frac{M_{y'}\,(I_{z'}\, z' - I_{y'z'}\, y')}{20.22} = \frac{12\,(5.56\, z' - 3.27\, y')}{20.22}\text{ ksi}
+   \tan\beta = \frac{{M}_{y'}\,{I}_{z'} + {M}_{z'}\,{I}_{y'z'}}{{M}_{z'}\,{I}_{y'} + {M}_{y'}\,{I}_{y'z'}} = \frac{{I}_{z'}}{{I}_{y'z'}} = \frac{5.56}{3.27} = 1.700 \implies \beta = 59.5°
    $$
-   En el vértice exterior ($y' = -1.18$, $z' = +1.18\text{ in}$):
+   El ángulo se mide desde $z'$ hacia $y'$: el eje neutro forma $59.5°$ con la vertical, es decir $30.5°$ sobre la horizontal, subiendo hacia la derecha.
+6. **(c) Fórmula del esfuerzo.** Con ${M}_{z'} = 0$:
    $$
-   \sigma_{max} = \frac{12\,[5.56(1.18) + 3.27(1.18)]}{20.22} = 6.18\text{ ksi}
+   {I}_{y'}{I}_{z'} - {I}_{y'z'}^2 = (5.56)^2 - (3.27)^2 = 30.91 - 10.69 = 20.22\text{ in}^8
    $$
-4. **Conclusión:**
-   $\sigma_t = 6.18\text{ ksi}$, en el vértice exterior del ángulo (esquina superior izquierda). La compresión máxima, de $7.99\text{ ksi}$, ocurre en el extremo inferior del ala vertical, cara interior.
+   $$
+   {\sigma}_x = \frac{{M}_{y'}\,({I}_{z'}\,z' - {I}_{y'z'}\,y')}{{I}_{y'}{I}_{z'} - {I}_{y'z'}^2} = \frac{12\,(5.56\,z' - 3.27\,y')}{20.22}\quad(\text{ksi})
+   $$
+7. **(c) Esfuerzo en los puntos más alejados del eje neutro:**
+   - Vértice exterior ($y' = -1.18$, $z' = 1.18$):
+   $$
+   \sigma = \frac{12\,[5.56\,(1.18) - 3.27\,(-1.18)]}{20.22} = \frac{12\,(10.42)}{20.22} = 6.18\text{ ksi}
+   $$
+   - Extremo del ala vertical, cara interior ($y' = -0.68$, $z' = -2.82$):
+   $$
+   \sigma = \frac{12\,[5.56\,(-2.82) - 3.27\,(-0.68)]}{20.22} = \frac{12\,(-13.46)}{20.22} = -7.99\text{ ksi}
+   $$
+8. **Resultado:**
+   ${I}_{y'z'} = 3.27\text{ in}^4$ y $\beta = 59.5°$. El esfuerzo máximo de tracción es ${\sigma}_t = 6.18\text{ ksi}$, en el vértice exterior del ángulo. La compresión máxima, $7.99\text{ ksi}$, está en el extremo inferior del ala vertical, cara interior.
 </Solution>
 </Problem>
 
-<Problem number={10} title="Sección Z de aluminio">
-Una sección en Z de aluminio tiene el alma vertical de $1\text{ in}$ de espesor y $8\text{ in}$ de altura, con el ala superior que se extiende $4\text{ in}$ hacia la derecha del alma y el ala inferior $4\text{ in}$ hacia la izquierda; ambas alas tienen $1\text{ in}$ de espesor. El momento actúa con su vector a lo largo de $+y'$ (horizontal, hacia la derecha). La resistencia a la fluencia es $Y = 40\text{ ksi}$ y se exige un factor de seguridad $FS = 2.0$. (a) Determine $I_{y'}$, $I_{z'}$ e $I_{y'z'}$. (b) Determine el eje neutro. (c) Determine el momento máximo permisible $M_{y'}$.
+<Problem title="Sección Z de aluminio">
+Una sección Z de aluminio tiene el alma vertical de $1\text{ in}$ de espesor y $8\text{ in}$ de altura, el ala superior se extiende $4\text{ in}$ hacia la derecha del alma y el ala inferior $4\text{ in}$ hacia la izquierda; ambas alas tienen $1\text{ in}$ de espesor. El momento actúa con su vector a lo largo de $+y'$ (horizontal, hacia la derecha). La resistencia a la fluencia es $Y = 40\text{ ksi}$ y se exige un factor de seguridad $FS = 2.0$. (a) Determine ${I}_{y'}$, ${I}_{z'}$ e ${I}_{y'z'}$. (b) Determine el eje neutro. (c) Determine el momento máximo permisible ${M}_{y'}$.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794193283/hk9xk0oqxdqmo3w0chhr.svg" alt="Descripción de la imagen" caption="Figura 8.25: Problema 10. Sección Z de aluminio con el momento a lo largo de y′."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986303/sw8mvmzrsjch9uncuyqa.svg" alt="Sección Z con alma vertical de 8 in, ala superior hacia la derecha y ala inferior hacia la izquierda de 4 in, espesor 1 in, ejes y prima y z prima y el momento My prima." caption="Figura 8.27: Problema 8.10. Sección Z de aluminio con el momento a lo largo de y′."
 />
 
 <Solution>
-1. **Ejes:** el centroide está en el centro del alma, por la simetría de la Z. Con $y'$ horizontal hacia la derecha y $z'$ vertical hacia arriba:
-   - Alma: $y'\in[-0.5,\ 0.5]$, $z'\in[-4,\ 4]$.
-   - Ala superior: $y'\in[0.5,\ 4.5]$, $z'\in[3,\ 4]$.
-   - Ala inferior: $y'\in[-4.5,\ -0.5]$, $z'\in[-4,\ -3]$.
-2. **Inercias** (alma + dos alas, con Steiner; cada ala tiene $A = 4\text{ in}^2$, centroide a $z' = \pm 3.5$ e $y' = \pm 2.5$):
+1. **Datos:**
+   - Alma: $1\text{ in} \times 8\text{ in}$; alas: $4\text{ in} \times 1\text{ in}$.
+   - $Y = 40\text{ ksi}$, $FS = 2.0$.
+2. **Centroide y ejes.** La Z es simétrica respecto a su centro, así que el centroide está en el centro del alma. Con $y'$ horizontal hacia la derecha y $z'$ vertical hacia arriba, se divide la sección en tres rectángulos:
+   - Alma: ${A}_1 = 8\text{ in}^2$, centroide en $(0,\ 0)$.
+   - Ala superior: ${A}_2 = 4\text{ in}^2$, centroide en $(y', z') = (2.5,\ 3.5)$.
+   - Ala inferior: ${A}_3 = 4\text{ in}^2$, centroide en $(-2.5,\ -3.5)$.
+3. **(a) Momento de inercia ${I}_{y'}$** (respecto al eje horizontal, con distancias $z'$; teorema de Steiner):
    $$
-   I_{y'} = \int z'^2\, dA = \frac{1(8)^3}{12} + 2\left[\frac{4(1)^3}{12} + 4(3.5)^2\right] = 141.3\text{ in}^4
+   {I}_{y'} = \frac{1\,(8)^3}{12} + 2\left[\frac{4\,(1)^3}{12} + 4\,(3.5)^2\right] = 42.67 + 2\,(0.33 + 49.0) = 141.3\text{ in}^4
    $$
+4. **(a) Momento de inercia ${I}_{z'}$** (respecto al eje vertical, con distancias $y'$):
    $$
-   I_{z'} = \int y'^2\, dA = \frac{8(1)^3}{12} + 2\left[\frac{1(4)^3}{12} + 4(2.5)^2\right] = 61.3\text{ in}^4
+   {I}_{z'} = \frac{8\,(1)^3}{12} + 2\left[\frac{1\,(4)^3}{12} + 4\,(2.5)^2\right] = 0.67 + 2\,(5.33 + 25.0) = 61.3\text{ in}^4
    $$
+5. **(a) Producto de inercia.** El alma no aporta (su centroide está en el origen) y cada rectángulo no aporta respecto a sus propios ejes; queda solo el término de Steiner de las alas:
    $$
-   I_{y'z'} = \int y'z'\, dA = 2\,[4\,(2.5)(3.5)] = 70.0\text{ in}^4
+   {I}_{y'z'} = {A}_2\,{y'}_2\,{z'}_2 + {A}_3\,{y'}_3\,{z'}_3 = 4\,(2.5)(3.5) + 4\,(-2.5)(-3.5) = 70.0\text{ in}^4
    $$
-3. **Eje neutro** (solo hay $M_{y'}$):
+6. **(b) Orientación del eje neutro** (solo hay ${M}_{y'}$):
    $$
-   \tan\beta = \frac{I_{z'}}{I_{y'z'}} = \frac{61.3}{70.0} = 0.876 \implies \beta = 41.2°
+   \tan\beta = \frac{{I}_{z'}}{{I}_{y'z'}} = \frac{61.3}{70.0} = 0.876 \implies \beta = 41.2°
    $$
    Medido desde $z'$ hacia $y'$: el eje neutro forma $41.2°$ con la vertical.
-4. **Esfuerzo máximo.** Con $I_{y'}I_{z'} - I_{y'z'}^2 = 8668 - 4900 = 3768\text{ in}^8$:
+7. **(c) Fórmula del esfuerzo:**
    $$
-   \sigma_x = \frac{M_{y'}\,(61.3\, z' - 70\, y')}{3768}
+   {I}_{y'}{I}_{z'} - {I}_{y'z'}^2 = 141.3\,(61.3) - (70.0)^2 = 8668 - 4900 = 3768\text{ in}^8
    $$
-   Los puntos más alejados del eje neutro son las esquinas $(y' = -0.5,\ z' = 4)$ y $(y' = 0.5,\ z' = -4)$:
    $$
-   |\sigma_{max}| = \frac{M_{y'}\,(61.3\cdot 4 + 70\cdot 0.5)}{3768} = 0.0744\, M_{y'}\ \text{(ksi, con } M_{y'}\text{ en kip}\cdot\text{in)}
+   {\sigma}_x = \frac{{M}_{y'}\,({I}_{z'}\,z' - {I}_{y'z'}\,y')}{3768} = \frac{{M}_{y'}\,(61.3\,z' - 70.0\,y')}{3768}
    $$
-5. **Momento permisible:** el esfuerzo admisible es $\sigma_{adm} = Y/FS = 40/2 = 20\text{ ksi}$:
+8. **(c) Punto crítico.** Los puntos más alejados del eje neutro son las esquinas del alma, $(y', z') = (-0.5,\ 4)$ y $(0.5,\ -4)$:
    $$
-   M_{y',max} = \frac{20}{0.0744} = 269\text{ kip}\cdot\text{in} \approx 22.4\text{ kip}\cdot\text{ft}
+   |{\sigma}_{max}| = \frac{{M}_{y'}\,[61.3\,(4) - 70.0\,(-0.5)]}{3768} = \frac{280.3}{3768}\,{M}_{y'} = 0.0744\,{M}_{y'}
    $$
+   Con ${M}_{y'}$ en $\text{kip}\cdot\text{in}$ y $\sigma$ en $\text{ksi}$.
+9. **(c) Esfuerzo admisible:**
+   $$
+   {\sigma}_{adm} = \frac{Y}{FS} = \frac{40}{2.0} = 20\text{ ksi}
+   $$
+10. **(c) Momento máximo permisible:**
+    $$
+    0.0744\,{M}_{y'} = 20 \implies {M}_{y'} = 269\text{ kip}\cdot\text{in} = 22.4\text{ kip}\cdot\text{ft}
+    $$
+11. **Resultado:**
+    ${I}_{y'} = 141.3\text{ in}^4$, ${I}_{z'} = 61.3\text{ in}^4$, ${I}_{y'z'} = 70.0\text{ in}^4$; $\beta = 41.2°$ y ${M}_{y',max} = 269\text{ kip}\cdot\text{in}$.
 </Solution>
 </Problem>
 
-<Problem number={11} title="Ángulo de alas desiguales">
-El momento flector $M = 2.0\text{ kN}\cdot\text{m}$ actúa con un ángulo de $20°$ en sentido antihorario desde el eje $y'$ de una sección angular de alas desiguales. Geometría: ala horizontal arriba de $180\text{ mm}$ de longitud total ($20 + 160\text{ mm}$), ala vertical de $120\text{ mm}$ de altura total, con espesor $t = 20\text{ mm}$ y vértice arriba a la izquierda. (a) Ubique el centroide y calcule $I_{y'}$, $I_{z'}$ e $I_{y'z'}$. (b) Determine la orientación del eje neutro. (c) Calcule los esfuerzos máximos de tracción y de compresión.
+<Problem title="Ángulo de alas desiguales">
+El momento flector $M = 2.0\text{ kN}\cdot\text{m}$ actúa con un ángulo de $20°$ en sentido antihorario desde el eje $y'$ de una sección angular de alas desiguales. Geometría: ala horizontal arriba, de $180\text{ mm}$ de longitud total; ala vertical de $120\text{ mm}$ de altura total; espesor $t = 20\text{ mm}$; vértice arriba a la izquierda. (a) Ubique el centroide y calcule ${I}_{y'}$, ${I}_{z'}$ e ${I}_{y'z'}$. (b) Determine la orientación del eje neutro. (c) Calcule los esfuerzos máximos de tracción y de compresión.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794193332/kcxahq4pz0dxwgtrbogj.svg" alt="Descripción de la imagen" caption="Figura 8.26: Problema 11. Ángulo de alas desiguales con M a 20° de y′."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986314/qsu5gz0snpufjggp5ou7.svg" alt="Ángulo de alas desiguales con ala horizontal de 180 mm arriba y ala vertical de 120 mm, espesor 20 mm, ejes y prima y z prima por el centroide C y el momento M a 20 grados de y prima." caption="Figura 8.28: Problema 8.11. Ángulo de alas desiguales con M a 20° de y′."
 />
 
 <Solution>
-1. **Centroide.** Con $A = 180(20) + 100(20) = 5600\text{ mm}^2$ (ala horizontal completa más la parte del ala vertical bajo ella). Medido desde el dorso de la cara izquierda y desde la cara superior:
+1. **Datos:**
+   - Ala horizontal: $180 \times 20\text{ mm}$; ala vertical: $120 \times 20\text{ mm}$.
+   - $M = 2.0\text{ kN}\cdot\text{m}$ a $20°$ antihorario desde $y'$.
+2. **División en rectángulos.** Para no contar dos veces la esquina, se toma el ala horizontal completa y la parte del ala vertical debajo de ella:
+   - Rectángulo 1: $180 \times 20$, ${A}_1 = 3600\text{ mm}^2$, centroide a $90\text{ mm}$ del borde izquierdo y $10\text{ mm}$ bajo la cara superior.
+   - Rectángulo 2: $20 \times 100$, ${A}_2 = 2000\text{ mm}^2$, centroide a $10\text{ mm}$ del borde izquierdo y $20 + 50 = 70\text{ mm}$ bajo la cara superior.
    $$
-   \bar y = \frac{3600(90) + 2000(10)}{5600} = 61.4\text{ mm}, \qquad \bar z = \frac{3600(10) + 2000(70)}{5600} = 31.4\text{ mm}\ \text{(hacia abajo)}
+   A = {A}_1 + {A}_2 = 5600\text{ mm}^2
    $$
-2. **Inercias** con $y'$ horizontal hacia la derecha, $z'$ vertical hacia arriba y origen en el centroide (teorema de Steiner):
+3. **(a) Centroide.** Medido desde el borde izquierdo ($\bar y$) y desde la cara superior hacia abajo ($\bar z$):
    $$
-   I_{y'} = \int z'^2\, dA = 6.415\times 10^6\text{ mm}^4, \qquad I_{z'} = \int y'^2\, dA = 18.015\times 10^6\text{ mm}^4
+   \bar y = \frac{{A}_1\,(90) + {A}_2\,(10)}{A} = \frac{3600\,(90) + 2000\,(10)}{5600} = 61.4\text{ mm}
    $$
    $$
-   I_{y'z'} = \int y'z'\, dA = 3600(28.6)(21.4) + 2000(-51.4)(-38.6) = +6.171\times 10^6\text{ mm}^4
+   \bar z = \frac{{A}_1\,(10) + {A}_2\,(70)}{A} = \frac{3600\,(10) + 2000\,(70)}{5600} = 31.4\text{ mm}
    $$
-3. **Componentes del momento:**
+4. **Distancias de cada centroide parcial al centroide $C$** ($y'$ hacia la derecha, $z'$ hacia arriba):
+   - Rectángulo 1: ${y'}_1 = 90 - 61.4 = 28.6\text{ mm}$, ${z'}_1 = 31.4 - 10 = 21.4\text{ mm}$.
+   - Rectángulo 2: ${y'}_2 = 10 - 61.4 = -51.4\text{ mm}$, ${z'}_2 = 31.4 - 70 = -38.6\text{ mm}$.
+5. **(a) Momento de inercia ${I}_{y'}$** (teorema de Steiner con las distancias $z'$):
    $$
-   M_{y'} = 2\cos 20° = 1.879\text{ kN}\cdot\text{m}, \qquad M_{z'} = 2\sin 20° = 0.684\text{ kN}\cdot\text{m}
+   {I}_{y'} = \frac{180\,(20)^3}{12} + 3600\,(21.4)^2 + \frac{20\,(100)^3}{12} + 2000\,(-38.6)^2 = 6.415\times 10^6\text{ mm}^4
    $$
-4. **Eje neutro:**
+6. **(a) Momento de inercia ${I}_{z'}$** (con las distancias $y'$):
    $$
-   \tan\beta = \frac{M_{y'} I_{z'} + M_{z'} I_{y'z'}}{M_{z'} I_{y'} + M_{y'} I_{y'z'}} = \frac{(1.879)(18.015) + (0.684)(6.171)}{(0.684)(6.415) + (1.879)(6.171)} = 2.382 \implies \beta = 67.2°
+   {I}_{z'} = \frac{20\,(180)^3}{12} + 3600\,(28.6)^2 + \frac{100\,(20)^3}{12} + 2000\,(-51.4)^2 = 18.015\times 10^6\text{ mm}^4
    $$
-   El eje neutro forma $67.2°$ con la vertical $z'$ (hacia $y'$), es decir $22.8°$ con la horizontal.
-5. **Esfuerzos:** con $I_{y'}I_{z'} - I_{y'z'}^2 = 77.49\times 10^{12}\text{ mm}^8$, se evalúa en los vértices:
+7. **(a) Producto de inercia** (solo términos de Steiner):
    $$
-   \sigma_x = \frac{(M_{y'} I_{z'} + M_{z'} I_{y'z'})\, z' - (M_{z'} I_{y'} + M_{y'} I_{y'z'})\, y'}{I_{y'}I_{z'} - I_{y'z'}^2}
+   {I}_{y'z'} = {A}_1\,{y'}_1\,{z'}_1 + {A}_2\,{y'}_2\,{z'}_2 = 3600\,(28.6)(21.4) + 2000\,(-51.4)(-38.6) = 6.171\times 10^6\text{ mm}^4
    $$
-   - Vértice exterior ($y' = -61.4$, $z' = +31.4\text{ mm}$): $\sigma = 28.1\text{ MPa}$
-   - Extremo del ala vertical, cara interior ($y' = -41.4$, $z' = -88.6\text{ mm}$): $\sigma = -35.0\text{ MPa}$
-   - Extremo del ala vertical, cara exterior ($y' = -61.4$, $z' = -88.6\text{ mm}$): $\sigma = -30.9\text{ MPa}$
-6. **Conclusión:**
-   $\sigma_t = 28.1\text{ MPa}$ (en el vértice exterior) y $\sigma_c = 35.0\text{ MPa}$ (extremo inferior del ala vertical, cara interior).
+8. **Componentes del momento:**
+   $$
+   {M}_{y'} = M\cos 20° = 2\,(0.9397) = 1.879\text{ kN}\cdot\text{m}, \qquad {M}_{z'} = M\sin 20° = 2\,(0.3420) = 0.684\text{ kN}\cdot\text{m}
+   $$
+9. **(b) Orientación del eje neutro** (ejes centroidales arbitrarios, subtema 8.5; inercias en $10^6\text{ mm}^4$):
+   $$
+   \tan\beta = \frac{{M}_{y'}\,{I}_{z'} + {M}_{z'}\,{I}_{y'z'}}{{M}_{z'}\,{I}_{y'} + {M}_{y'}\,{I}_{y'z'}} = \frac{1.879\,(18.015) + 0.684\,(6.171)}{0.684\,(6.415) + 1.879\,(6.171)} = \frac{38.07}{15.98} = 2.382
+   $$
+   $$
+   \beta = 67.2°
+   $$
+   El eje neutro forma $67.2°$ con $z'$ (hacia $y'$), es decir $22.8°$ con la horizontal.
+10. **(c) Fórmula del esfuerzo:**
+    $$
+    {I}_{y'}{I}_{z'} - {I}_{y'z'}^2 = 6.415\,(18.015) - (6.171)^2 = 77.49\times 10^{12}\text{ mm}^8
+    $$
+    $$
+    {\sigma}_x = \frac{({M}_{y'}\,{I}_{z'} + {M}_{z'}\,{I}_{y'z'})\,z' - ({M}_{z'}\,{I}_{y'} + {M}_{y'}\,{I}_{y'z'})\,y'}{{I}_{y'}{I}_{z'} - {I}_{y'z'}^2} = \frac{38.07\times 10^{12}\,z' - 15.98\times 10^{12}\,y'}{77.49\times 10^{12}}
+    $$
+    $$
+    {\sigma}_x = 0.4913\,z' - 0.2062\,y'\quad(\text{MPa, con } y', z' \text{ en mm})
+    $$
+11. **(c) Esfuerzo en los vértices más alejados del eje neutro:**
+    - Vértice exterior ($y' = -61.4$, $z' = 31.4$):
+    $$
+    \sigma = 0.4913\,(31.4) - 0.2062\,(-61.4) = 15.4 + 12.7 = 28.1\text{ MPa}
+    $$
+    - Extremo del ala vertical, cara interior ($y' = -41.4$, $z' = -88.6$):
+    $$
+    \sigma = 0.4913\,(-88.6) - 0.2062\,(-41.4) = -43.5 + 8.5 = -35.0\text{ MPa}
+    $$
+    - Extremo del ala vertical, cara exterior ($y' = -61.4$, $z' = -88.6$): $\sigma = -43.5 + 12.7 = -30.9\text{ MPa}$.
+12. **Resultado:**
+    $C$ a $61.4\text{ mm}$ del borde izquierdo y $31.4\text{ mm}$ bajo la cara superior; ${I}_{y'} = 6.415\times 10^6$, ${I}_{z'} = 18.015\times 10^6$, ${I}_{y'z'} = 6.171\times 10^6\text{ mm}^4$; $\beta = 67.2°$; ${\sigma}_t = 28.1\text{ MPa}$ en el vértice exterior y ${\sigma}_c = 35.0\text{ MPa}$ en el extremo del ala vertical.
 </Solution>
 </Problem>
 
-<Problem number={12} title="Columna con carga axial y carga lateral">
-La columna de la figura tiene sección rectangular de $100\text{ mm}$ (en $z$) $\times 150\text{ mm}$ (en $x$); el eje $y$ es vertical. En el centroide $C$ de la cara superior actúan una carga axial de compresión de $120\text{ kN}$ y una carga horizontal de $50\text{ kN}$ que forma $30°$ con la dirección $x$ (hacia $-z$). El punto $H$ está en la cara $z = +50\text{ mm}$, en el eje vertical de esa cara y $375\text{ mm}$ debajo de las cargas. Determine en la sección que pasa por $H$: (a) la ubicación del eje neutro, (b) los esfuerzos máximos de compresión y de tracción y (c) los esfuerzos principales, los planos principales y el esfuerzo cortante máximo en $H$.
+<Problem title="Columna con carga axial y carga lateral">
+La columna de la figura tiene sección rectangular de $100\text{ mm}$ (en $z$) $\times 150\text{ mm}$ (en $x$); el eje $y$ es vertical. En el centroide de la cara superior actúan una carga axial de compresión de $120\text{ kN}$ y una carga horizontal de $50\text{ kN}$ que forma $30°$ con la dirección $x$ (hacia $-z$). El punto $H$ está en la cara $z = +50\text{ mm}$, en el eje vertical de esa cara y $375\text{ mm}$ debajo de las cargas. Determine en la sección que pasa por $H$: (a) la ubicación del eje neutro, (b) los esfuerzos máximos de compresión y de tracción y (c) los esfuerzos principales, los planos principales y el esfuerzo cortante máximo en $H$.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794193365/zmn42flyfv9ps8uetrnc.svg" alt="Descripción de la imagen" caption="Figura 8.27: Problema 12. Columna con carga axial de 120 kN y carga lateral de 50 kN."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986325/efcem8qurtclket4va3y.svg" alt="Columna rectangular en perspectiva con una carga vertical de 120 kN y una carga horizontal de 50 kN a 30 grados en el centroide de la cara superior, y el punto H 375 mm más abajo en la cara frontal." caption="Figura 8.29: Problema 8.12. Columna con carga axial de 120 kN y carga lateral de 50 kN."
 />
 
 <Solution>
-1. **Propiedades de la sección** ($x$ de $-75$ a $75\text{ mm}$, $z$ de $-50$ a $50\text{ mm}$):
+1. **Datos:**
+   - Sección: $150\text{ mm}$ en $x$ y $100\text{ mm}$ en $z$.
+   - Cargas: $N = 120\text{ kN}$ (compresión), $F = 50\text{ kN}$ a $30°$ de $x$.
+   - Distancia de las cargas a la sección de $H$: $375\text{ mm}$.
+2. **Diagrama de cuerpo libre.** Se corta la columna por la sección horizontal que pasa por $H$ y se estudia el tramo superior, de $375\text{ mm}$ de alto (Figura 8.30). Sobre la cara de corte, en su centroide, actúan las fuerzas internas que equilibran las cargas: la fuerza axial $N$, las cortantes ${V}_x$ y ${V}_z$ y los momentos ${M}_1$ y ${M}_2$. Sus valores se obtienen en los pasos 4 y 5.
+   <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986338/ittrofdx9bzcbxi5hqjm.svg" alt="Tramo superior de la columna cortado por la sección de H, con las cargas de 120 kN y 50 kN arriba y, en el centroide del corte, la fuerza axial N, las cortantes Vx y Vz y los momentos M1 y M2" caption="Figura 8.30: Problema 8.12: diagrama de cuerpo libre del tramo superior de la columna, cortado por la sección de H."
+   />
+3. **Propiedades de la sección** ($x$ de $-75$ a $75\text{ mm}$, $z$ de $-50$ a $50\text{ mm}$):
    $$
-   A = 100(150) = 15\,000\text{ mm}^2, \qquad I_{(x)} = \frac{100(150)^3}{12} = 28.13\times 10^6\text{ mm}^4, \qquad I_{(z)} = \frac{150(100)^3}{12} = 12.5\times 10^6\text{ mm}^4
-   $$
-   $I_{(x)}$ es la inercia para la flexión que hace variar el esfuerzo con $x$ e $I_{(z)}$, la que lo hace variar con $z$.
-2. **Fuerzas en la sección de $H$:**
-   $$
-   F_x = 50\cos 30° = 43.3\text{ kN}, \qquad F_z = -50\sin 30° = -25\text{ kN}, \qquad N = -120\text{ kN}
-   $$
-   Los momentos de flexión, con el brazo de $375\text{ mm}$:
-   $$
-   M_1 = 43.3(0.375) = 16.24\text{ kN}\cdot\text{m}, \qquad M_2 = 25(0.375) = 9.375\text{ kN}\cdot\text{m}
-   $$
-   $F_x$ tracciona el lado $x<0$ y comprime el lado $x>0$; $F_z$ (hacia $-z$) tracciona el lado $z>0$.
-3. **Esfuerzo normal** ($x$, $z$ en $\text{mm}$, $\sigma$ en $\text{MPa}$):
-   $$
-   \sigma = \frac{N}{A} - \frac{M_1\, x}{I_{(x)}} + \frac{M_2\, z}{I_{(z)}} = -8 - 0.577\, x + 0.750\, z
-   $$
-4. **(a) Eje neutro** ($\sigma = 0$):
-   $$
-   z = 10.7 + 0.770\, x
-   $$
-   Corta el eje $z$ en $z = 10.7\text{ mm}$ y el eje $x$ en $x = -13.9\text{ mm}$, y forma un ángulo $\arctan(0.770) = 37.6°$ con el eje $x$. No pasa por el centroide por la fuerza axial.
-5. **(b) Esfuerzos máximos** (esquinas opuestas):
-   - Tracción, en $x = -75$, $z = 50$: $\sigma = -8 + 43.3 + 37.5 = 72.8\text{ MPa}$
-   - Compresión, en $x = 75$, $z = -50$: $\sigma = -8 - 43.3 - 37.5 = -88.8\text{ MPa}$
-6. **(c) Estado de esfuerzos en $H$** ($x = 0$, $z = 50\text{ mm}$):
-   $$
-   \sigma_H = -8 + 0.750(50) = 29.5\text{ MPa}
-   $$
-   El cortante en $H$ lo produce $F_x$ ($F_z$ no da cortante en la cara $z = 50$). Para un rectángulo, en el eje de la cara:
-   $$
-   \tau_H = \frac{3}{2}\frac{F_x}{A} = \frac{3}{2}\cdot\frac{43\,300}{15\,000} = 4.33\text{ MPa}
-   $$
-7. **Esfuerzos principales en $H$:**
-   $$
-   \sigma_{1,2} = \frac{29.5}{2} \pm \sqrt{\left(\frac{29.5}{2}\right)^2 + 4.33^2} = 14.75 \pm 15.37
+   A = 150\,(100) = 15\,000\text{ mm}^2
    $$
    $$
-   \sigma_1 = 30.1\text{ MPa}, \qquad \sigma_2 = -0.6\text{ MPa}, \qquad \tau_{max} = 15.4\text{ MPa}
+   {I}_{(x)} = \frac{100\,(150)^3}{12} = 28.13\times 10^6\text{ mm}^4, \qquad {I}_{(z)} = \frac{150\,(100)^3}{12} = 12.5\times 10^6\text{ mm}^4
+   $$
+   ${I}_{(x)}$ es la inercia de la flexión que hace variar el esfuerzo con $x$, e ${I}_{(z)}$ la de la flexión que lo hace variar con $z$.
+4. **Componentes de la carga horizontal:**
+   $$
+   {F}_x = 50\cos 30° = 43.3\text{ kN}, \qquad {F}_z = 50\sin 30° = 25\text{ kN}\ (\text{hacia } -z)
+   $$
+5. **Fuerzas internas en la sección de $H$.** Al trasladar las cargas $375\text{ mm}$ hacia abajo aparecen dos momentos:
+   $$
+   {M}_1 = {F}_x\,(0.375) = 43.3\,(0.375) = 16.24\text{ kN}\cdot\text{m}
    $$
    $$
-   \tan 2\theta_p = \frac{2(4.33)}{29.5} = 0.294 \implies \theta_p = 8.2°
+   {M}_2 = {F}_z\,(0.375) = 25\,(0.375) = 9.375\text{ kN}\cdot\text{m}
    $$
-8. **Conclusión:**
-   $\sigma_t = 72.8\text{ MPa}$ y $\sigma_c = 88.8\text{ MPa}$. En $H$: $\sigma_1 = 30.1\text{ MPa}$, $\sigma_2 = -0.6\text{ MPa}$, planos principales a $8.2°$ del eje vertical y $\tau_{max} = 15.4\text{ MPa}$.
+   ${F}_x$ tracciona el lado $x<0$ y comprime el lado $x>0$; ${F}_z$ (hacia $-z$) tracciona el lado $z>0$. Además hay una fuerza axial $N = -120\text{ kN}$ y las cortantes ${F}_x$ y ${F}_z$.
+6. **Esfuerzo normal en cualquier punto.** Se suman los tres efectos ($x$, $z$ en $\text{mm}$, $\sigma$ en $\text{MPa}$):
+   $$
+   \sigma = \frac{N}{A} - \frac{{M}_1\,x}{{I}_{(x)}} + \frac{{M}_2\,z}{{I}_{(z)}} = \frac{-120\,000}{15\,000} - \frac{16.24\times 10^6\,x}{28.13\times 10^6} + \frac{9.375\times 10^6\,z}{12.5\times 10^6}
+   $$
+   $$
+   \sigma = -8 - 0.577\,x + 0.750\,z
+   $$
+7. **(a) Eje neutro.** Se hace $\sigma = 0$:
+   $$
+   -8 - 0.577\,x + 0.750\,z = 0 \implies z = 10.7 + 0.770\,x
+   $$
+   Corta el eje $z$ en $z = 10.7\text{ mm}$ y el eje $x$ en $x = -13.9\text{ mm}$, y forma $\arctan(0.770) = 37.6°$ con el eje $x$. Por la fuerza axial no pasa por el centroide.
+8. **(b) Esfuerzos máximos.** Están en las esquinas opuestas, donde los tres efectos se suman:
+   - Tracción, en $x = -75$, $z = 50$:
+   $$
+   {\sigma}_t = -8 - 0.577\,(-75) + 0.750\,(50) = -8 + 43.3 + 37.5 = 72.8\text{ MPa}
+   $$
+   - Compresión, en $x = 75$, $z = -50$:
+   $$
+   {\sigma}_c = -8 - 0.577\,(75) + 0.750\,(-50) = -8 - 43.3 - 37.5 = -88.8\text{ MPa}
+   $$
+9. **(c) Esfuerzo normal en $H$** ($x = 0$, $z = 50\text{ mm}$):
+   $$
+   {\sigma}_H = -8 - 0 + 0.750\,(50) = 29.5\text{ MPa}
+   $$
+10. **(c) Esfuerzo cortante en $H$.** $H$ está sobre el eje neutro de la flexión producida por ${F}_x$, donde el cortante de un rectángulo es máximo; ${F}_z$ no da cortante en la cara $z = 50$:
+    $$
+    {\tau}_H = \frac{3}{2}\cdot\frac{{F}_x}{A} = \frac{3}{2}\cdot\frac{43\,300}{15\,000} = 4.33\text{ MPa}
+    $$
+11. **(c) Esfuerzos principales en $H$.** Con ${\sigma}_H = 29.5\text{ MPa}$ y ${\tau}_H = 4.33\text{ MPa}$:
+    $$
+    {\sigma}_{1,2} = \frac{{\sigma}_H}{2} \pm \sqrt{\left(\frac{{\sigma}_H}{2}\right)^2 + {\tau}_H^2} = 14.75 \pm \sqrt{14.75^2 + 4.33^2} = 14.75 \pm 15.37
+    $$
+    $$
+    {\sigma}_1 = 30.1\text{ MPa}, \qquad {\sigma}_2 = -0.6\text{ MPa}
+    $$
+12. **(c) Planos principales y cortante máximo:**
+    $$
+    \tan 2{\theta}_p = \frac{2\,{\tau}_H}{{\sigma}_H} = \frac{2\,(4.33)}{29.5} = 0.294 \implies {\theta}_p = 8.2°
+    $$
+    $$
+    {\tau}_{max} = \sqrt{\left(\frac{{\sigma}_H}{2}\right)^2 + {\tau}_H^2} = 15.4\text{ MPa}
+    $$
+13. **Resultado:**
+    El eje neutro es $z = 10.7 + 0.770\,x$; ${\sigma}_t = 72.8\text{ MPa}$ y ${\sigma}_c = 88.8\text{ MPa}$. En $H$: ${\sigma}_1 = 30.1\text{ MPa}$, ${\sigma}_2 = -0.6\text{ MPa}$, planos principales a $8.2°$ de la vertical y ${\tau}_{max} = 15.4\text{ MPa}$.
 </Solution>
 </Problem>
 
-<Problem number={13} title="Anuncio sobre un tubo (8 kips)">
+<Problem title="Anuncio sobre un tubo (8 kips)">
 Un anuncio pesa $8\,000\text{ lb}$ y lo sostiene un tubo estructural de $15\text{ in}$ de diámetro exterior y $0.5\text{ in}$ de espesor de pared. En un momento en que la resultante de la presión del viento es de $3\text{ kips}$, aplicada en el centro $C$ del anuncio, determine los esfuerzos normal y cortante en el punto $H$, ubicado en la cara $+x$ del tubo a $2\text{ ft}$ sobre la base. El centro $C$ está a $3\text{ ft}$ del eje del tubo (en $x$) y a $8 + 3 = 11\text{ ft}$ sobre la base.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794193404/cicekpo9iy1hhfwruz0d.svg" alt="Descripción de la imagen" caption="Figura 8.28: Problema 13. Anuncio sostenido por un tubo de 15 in (cotas en ft)."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986351/ekx9nre9mswwh71zpqau.svg" alt="Anuncio rectangular sobre un tubo vertical, con el peso de 8 kips y el viento de 3 kips aplicados en el centro C del anuncio, las cotas en pies y el punto H cerca de la base del tubo." caption="Figura 8.31: Problema 8.13. Anuncio sostenido por un tubo de 15 in (cotas en ft)."
 />
 
 <Solution>
-1. **Propiedades del tubo** ($d_e = 15\text{ in}$, $d_i = 14\text{ in}$, $c = 7.5\text{ in}$):
+1. **Datos:**
+   - Tubo: ${d}_e = 15\text{ in}$, $t = 0.5\text{ in}$, ${d}_i = 14\text{ in}$, $c = 7.5\text{ in}$.
+   - Peso: $W = 8\text{ kips}$; viento: ${F}_v = 3\text{ kips}$ (en $-z$).
+   - Posición de $C$: $36\text{ in}$ del eje en $x$; $108\text{ in}$ sobre $H$.
+2. **Diagrama de cuerpo libre.** Se corta el tubo por la sección horizontal que pasa por $H$ y se estudia todo lo que está encima: el anuncio y el tramo superior del tubo (Figura 8.32). Las cargas $W$ y ${F}_v$ actúan en $C$, a $3\text{ ft}$ del eje del tubo y $9\text{ ft}$ por encima del corte. En el centroide $G$ del corte aparecen la fuerza axial $N$, la cortante $V$, los momentos flectores ${M}_1$ y ${M}_2$ y el momento torsor $T$; sus valores se calculan en el paso 4.
+   <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986366/u8un1aptnkpmfmchddpb.svg" alt="Anuncio y tramo superior del tubo cortados por la sección de H, con el peso de 8 kips y el viento de 3 kips en C, y en el centroide G del corte N, V, M1, M2 y el torsor T" caption="Figura 8.32: Problema 8.13: diagrama de cuerpo libre del anuncio y del tubo por encima de la sección de H."
+   />
+3. **Propiedades del tubo:**
    $$
-   A = \frac{\pi}{4}(15^2 - 14^2) = 22.78\text{ in}^2, \qquad I = \frac{\pi}{64}(15^4 - 14^4) = 599.3\text{ in}^4, \qquad J = 2I = 1198.6\text{ in}^4
+   A = \frac{\pi}{4}\left({d}_e^2 - {d}_i^2\right) = \frac{\pi}{4}\left(15^2 - 14^2\right) = 22.78\text{ in}^2
    $$
-2. **Fuerzas en la sección de $H$.** El punto $C$ está a $36\text{ in}$ del eje en $x$ y a $11 - 2 = 9\text{ ft} = 108\text{ in}$ sobre $H$. Las cargas en $C$ son $8\text{ kips}$ hacia abajo y $3\text{ kips}$ en $-z$:
-   - Fuerza axial: $N = -8\text{ kips}$; cortante: $V = 3\text{ kips}$ (en $z$).
-   - Momento flector por el peso (vector en $z$): $M_1 = 8(36) = 288\text{ kip}\cdot\text{in}$.
-   - Momento flector por el viento (vector en $x$): $M_2 = 3(108) = 324\text{ kip}\cdot\text{in}$.
-   - Momento torsor por el viento: $T = 3(36) = 108\text{ kip}\cdot\text{in}$.
-3. **Esfuerzo normal en $H$** ($x = +7.5\text{ in}$, $z = 0$). $M_2$ no da esfuerzo en $H$ porque $H$ está sobre su eje neutro. El peso, ubicado del lado $+x$, comprime ese lado:
    $$
-   \sigma_H = -\frac{8}{22.78} - \frac{288(7.5)}{599.3} = -0.35 - 3.60 = -3.96\text{ ksi}
+   I = \frac{\pi}{64}\left({d}_e^4 - {d}_i^4\right) = \frac{\pi}{64}\left(15^4 - 14^4\right) = 599.3\text{ in}^4, \qquad J = 2I = 1198.6\text{ in}^4
    $$
-4. **Esfuerzo cortante en $H$.** Torsión:
+4. **Fuerzas internas en la sección de $H$.** Se trasladan las cargas de $C$ al eje del tubo, a la altura de $H$:
+   - Fuerza axial: $N = -8\text{ kips}$ (compresión).
+   - Fuerza cortante: $V = 3\text{ kips}$ (en $z$).
+   - Momento por el peso (vector en $z$): ${M}_1 = W\,(36) = 8\,(36) = 288\text{ kip}\cdot\text{in}$.
+   - Momento por el viento (vector en $x$): ${M}_2 = {F}_v\,(108) = 3\,(108) = 324\text{ kip}\cdot\text{in}$.
+   - Momento torsor por el viento: $T = {F}_v\,(36) = 3\,(36) = 108\text{ kip}\cdot\text{in}$.
+5. **Esfuerzo normal en $H$** ($x = +7.5\text{ in}$, $z = 0$). ${M}_2$ no produce esfuerzo en $H$ porque $H$ está sobre su eje neutro. El peso está del lado $+x$, así que ${M}_1$ comprime ese lado:
    $$
-   \tau_T = \frac{T c}{J} = \frac{108(7.5)}{1198.6} = 0.676\text{ ksi}
+   {\sigma}_H = \frac{N}{A} - \frac{{M}_1\,c}{I} = -\frac{8}{22.78} - \frac{288\,(7.5)}{599.3} = -0.35 - 3.60 = -3.96\text{ ksi}
    $$
-   Cortante transversal ($H$ está en el eje neutro de la flexión por $V$), con $Q = \tfrac{2}{3}(r_e^3 - r_i^3) = 52.58\text{ in}^3$ y espesor total $2t = 1\text{ in}$:
+6. **Cortante por torsión:**
    $$
-   \tau_V = \frac{V Q}{I\,(2t)} = \frac{3(52.58)}{599.3(1)} = 0.263\text{ ksi}
+   {\tau}_T = \frac{T\,c}{J} = \frac{108\,(7.5)}{1198.6} = 0.676\text{ ksi}
    $$
-   En $H$ los dos cortantes tienen la misma dirección y se suman.
-5. **Conclusión:**
+7. **Cortante por la fuerza $V$.** $H$ está en el eje neutro de la flexión producida por $V$. El momento estático de medio tubo es:
    $$
-   \sigma_H = -3.96\text{ ksi}, \qquad \tau_H = 0.676 + 0.263 = 0.939\text{ ksi}
+   Q = \frac{2}{3}\left({r}_e^3 - {r}_i^3\right) = \frac{2}{3}\left(7.5^3 - 7^3\right) = 52.58\text{ in}^3
    $$
+   El espesor que corta el eje neutro es el de las dos paredes, $2t = 1\text{ in}$:
+   $$
+   {\tau}_V = \frac{V\,Q}{I\,(2t)} = \frac{3\,(52.58)}{599.3\,(1)} = 0.263\text{ ksi}
+   $$
+8. **Cortante total.** En $H$ los dos cortantes tienen la misma dirección y se suman:
+   $$
+   {\tau}_H = {\tau}_T + {\tau}_V = 0.676 + 0.263 = 0.939\text{ ksi}
+   $$
+9. **Resultado:**
+   En $H$: ${\sigma}_H = -3.96\text{ ksi}$ (compresión) y ${\tau}_H = 0.939\text{ ksi}$.
 </Solution>
 </Problem>
 
-<Problem number={14} title="Anuncio sobre un tubo (60 kN)">
-Un anuncio de $8\text{ m} \times 3\text{ m}$ pesa $W = 60\text{ kN}$ y lo sostiene un tubo estructural de diámetro exterior $D$ y espesor de pared $0.1D$ (diámetro interior $0.8D$). La presión máxima del viento es $P = 200\text{ Pa}$. El centro $C$ del anuncio está a $1\text{ m}$ del eje del tubo (en $x$) y a $6 + 1.5 = 7.5\text{ m}$ sobre la base; el punto $H$ está en la cara $+x$ del tubo, a $0.6\text{ m}$ sobre la base. (a) Encuentre el diámetro requerido del tubo con un esfuerzo admisible $\sigma_{adm} = 100\text{ MPa}$. (b) Determine el estado de esfuerzos en $H$.
+<Problem title="Anuncio sobre un tubo (60 kN)">
+Un anuncio de $8\text{ m} \times 3\text{ m}$ pesa $W = 60\text{ kN}$ y lo sostiene un tubo estructural de diámetro exterior $D$ y espesor de pared $0.1D$ (diámetro interior $0.8D$). La presión máxima del viento es $P = 200\text{ Pa}$. El centro $C$ del anuncio está a $1\text{ m}$ del eje del tubo (en $x$) y a $6 + 1.5 = 7.5\text{ m}$ sobre la base; el punto $H$ está en la cara $+x$ del tubo, a $0.6\text{ m}$ sobre la base. (a) Encuentre el diámetro requerido del tubo con un esfuerzo admisible ${\sigma}_{adm} = 100\text{ MPa}$. (b) Determine el estado de esfuerzos en $H$.
 
-<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1794193429/aibroyh4pkg9xqzefauj.svg" alt="Descripción de la imagen" caption="Figura 8.29: Problema 14. Anuncio sostenido por un tubo de diámetro D (cotas en m)."
+<Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986392/pp8zjg0btfrqjnzazsne.svg" alt="Anuncio rectangular sobre un tubo vertical, con el peso W de 60 kN y la presión del viento P aplicados en el centro C, las cotas en metros y el punto H cerca de la base." caption="Figura 8.33: Problema 8.14. Anuncio sostenido por un tubo de diámetro D (cotas en m)."
 />
 
 <Solution>
-1. **Fuerza del viento:** la presión actúa sobre toda la cara del anuncio:
+1. **Datos:**
+   - Anuncio: $8\text{ m} \times 3\text{ m}$, $W = 60\text{ kN}$; presión del viento $P = 200\text{ Pa}$.
+   - Tubo: diámetro exterior $D$, diámetro interior $0.8D$.
+   - Brazos: $1\text{ m}$ en $x$; $7.5 - 0.6 = 6.9\text{ m}$ en vertical hasta $H$.
+   - ${\sigma}_{adm} = 100\text{ MPa}$.
+2. **Diagrama de cuerpo libre.** Igual que en el problema anterior, se corta el tubo por la sección de $H$ y se aísla todo lo que está encima (Figura 8.34). Las cargas actúan en $C$, a $1\text{ m}$ del eje del tubo y $6.9\text{ m}$ sobre el corte; en el centroide $G$ del corte aparecen $N$, $V$, ${M}_1$, ${M}_2$ y $T$, que se calculan en el paso 4.
+   <Image src="https://res.cloudinary.com/dtjpmhekb/image/upload/v1795986399/yqsers6yhbvktdwylinv.svg" alt="Anuncio y tramo superior del tubo cortados por la sección de H, con el peso W = 60 kN y la fuerza del viento Fv = 4,8 kN en C, y en el centroide G del corte N, V, M1, M2 y el torsor T" caption="Figura 8.34: Problema 8.14: diagrama de cuerpo libre del anuncio y del tubo por encima de la sección de H."
+   />
+3. **Fuerza del viento.** La presión actúa sobre toda la cara del anuncio:
    $$
-   F_v = P \cdot A_{anuncio} = 200(8)(3) = 4800\text{ N} = 4.8\text{ kN}
+   {F}_v = P\,{A}_{anuncio} = 200\,(8)(3) = 4800\text{ N} = 4.8\text{ kN}
    $$
-2. **Fuerzas en la sección de $H$** (brazo vertical $7.5 - 0.6 = 6.9\text{ m}$, brazo horizontal $1\text{ m}$):
+4. **Fuerzas internas en la sección de $H$:**
    - Fuerza axial: $N = -60\text{ kN}$; cortante: $V = 4.8\text{ kN}$.
-   - Momento por el peso: $M_1 = 60(1) = 60\text{ kN}\cdot\text{m}$.
-   - Momento por el viento: $M_2 = 4.8(6.9) = 33.1\text{ kN}\cdot\text{m}$.
-   - Torsor: $T = 4.8(1) = 4.8\text{ kN}\cdot\text{m}$.
-   - Momento flector resultante (el tubo es circular): $M = \sqrt{60^2 + 33.1^2} = 68.5\text{ kN}\cdot\text{m}$.
-3. **Propiedades del tubo en función de $D$:**
+   - Momento por el peso: ${M}_1 = W\,(1) = 60\text{ kN}\cdot\text{m}$.
+   - Momento por el viento: ${M}_2 = {F}_v\,(6.9) = 4.8\,(6.9) = 33.1\text{ kN}\cdot\text{m}$.
+   - Momento torsor: $T = {F}_v\,(1) = 4.8\text{ kN}\cdot\text{m}$.
+5. **Momento flector resultante.** La sección es circular: cualquier eje centroidal es principal, así que los dos momentos se combinan en uno solo:
    $$
-   A = \frac{\pi}{4}D^2(1 - 0.8^2) = 0.2827\, D^2, \qquad I = \frac{\pi}{64}D^4(1 - 0.8^4) = 0.02898\, D^4
+   M = \sqrt{{M}_1^2 + {M}_2^2} = \sqrt{60^2 + 33.1^2} = 68.5\text{ kN}\cdot\text{m}
    $$
-4. **(a) Diámetro requerido.** El esfuerzo normal máximo (compresión) es:
+6. **Propiedades del tubo en función de $D$:**
    $$
-   \sigma_{max} = \frac{60\,000}{0.2827\, D^2} + \frac{68\,530\,(D/2)}{0.02898\, D^4} = \frac{2.122\times 10^5}{D^2} + \frac{1.182\times 10^6}{D^3} \le 100\times 10^6
+   A = \frac{\pi}{4}\,D^2\,(1 - 0.8^2) = 0.2827\,D^2, \qquad I = \frac{\pi}{64}\,D^4\,(1 - 0.8^4) = 0.02898\,D^4
    $$
-   Resolviendo: $D = 0.231\text{ m}$. Se adopta $D = 235\text{ mm}$ (pared de $23.5\text{ mm}$), con $\sigma_{max} = 95.0\text{ MPa}$.
-5. **(b) Esfuerzos en $H$** ($x = +D/2$) con $D = 0.235\text{ m}$: $A = 0.01561\text{ m}^2$, $I = 8.839\times 10^{-5}\text{ m}^4$, $J = 2I$.
-   - Normal (peso del lado $+x$, comprime ese lado; $M_2$ no actúa en $H$):
+7. **(a) Condición de diseño.** El esfuerzo normal máximo (compresión) suma la fuerza axial y la flexión, con $c = D/2$:
    $$
-   \sigma_H = -\frac{60\,000}{0.01561} - \frac{60\,000(0.1175)}{8.839\times 10^{-5}} = -3.8 - 79.8 = -83.6\text{ MPa}
+   {\sigma}_{max} = \frac{|N|}{A} + \frac{M\,(D/2)}{I} = \frac{60\,000}{0.2827\,D^2} + \frac{68\,530\,(D/2)}{0.02898\,D^4} \le 100\times 10^6
    $$
-   - Cortante por torsión y por $V$ (se suman en $H$):
    $$
-   \tau_T = \frac{T c}{J} = 3.19\text{ MPa}, \qquad \tau_V = \frac{V Q}{I\,(2t)} = 0.61\text{ MPa}, \qquad \tau_H = 3.80\text{ MPa}
+   \frac{2.122\times 10^5}{D^2} + \frac{1.182\times 10^6}{D^3} \le 100\times 10^6
    $$
-6. **Conclusión:**
-   $D = 235\text{ mm}$; en $H$: $\sigma_H = -83.6\text{ MPa}$ y $\tau_H = 3.8\text{ MPa}$.
+8. **(a) Diámetro requerido.** Resolviendo por tanteo ($D$ en metros), la igualdad se cumple con $D = 0.231\text{ m}$. Se adopta $D = 235\text{ mm}$ (pared de $23.5\text{ mm}$); con ese valor:
+   $$
+   {\sigma}_{max} = \frac{2.122\times 10^5}{(0.235)^2} + \frac{1.182\times 10^6}{(0.235)^3} = 95.0\text{ MPa} < 100\text{ MPa}
+   $$
+9. **(b) Propiedades con $D = 0.235\text{ m}$:**
+   $$
+   A = 0.2827\,(0.235)^2 = 0.01561\text{ m}^2, \qquad I = 0.02898\,(0.235)^4 = 8.839\times 10^{-5}\text{ m}^4, \qquad J = 2I
+   $$
+10. **(b) Esfuerzo normal en $H$.** ${M}_2$ no produce esfuerzo en $H$ (está sobre su eje neutro); el peso comprime el lado $+x$:
+    $$
+    {\sigma}_H = -\frac{|N|}{A} - \frac{{M}_1\,(D/2)}{I} = -\frac{60\,000}{0.01561} - \frac{60\,000\,(0.1175)}{8.839\times 10^{-5}} = -3.8 - 79.8 = -83.6\text{ MPa}
+    $$
+11. **(b) Esfuerzo cortante en $H$:**
+    - Por torsión:
+    $$
+    {\tau}_T = \frac{T\,(D/2)}{J} = \frac{4800\,(0.1175)}{1.768\times 10^{-4}} = 3.19\text{ MPa}
+    $$
+    - Por la fuerza $V$, con $Q = \tfrac{2}{3}({r}_e^3 - {r}_i^3) = 5.278\times 10^{-4}\text{ m}^3$ y espesor de las dos paredes $2t = 0.047\text{ m}$:
+    $$
+    {\tau}_V = \frac{V\,Q}{I\,(2t)} = \frac{4800\,(5.278\times 10^{-4})}{8.839\times 10^{-5}\,(0.047)} = 0.61\text{ MPa}
+    $$
+    - Los dos tienen la misma dirección en $H$:
+    $$
+    {\tau}_H = 3.19 + 0.61 = 3.80\text{ MPa}
+    $$
+12. **Resultado:**
+    $D = 235\text{ mm}$; en $H$: ${\sigma}_H = -83.6\text{ MPa}$ y ${\tau}_H = 3.8\text{ MPa}$.
 </Solution>
 </Problem>
 
 <Summary title="Resumen">
-- Con secciones simétricas o perfiles cuyos ejes de tabla son principales (rectángulo, W, canal, poste simétrico), se usan los ejes principales: $\tan\beta = (I_z/I_y)\tan\theta$ y $\sigma_x = M_y z/I_y - M_z y/I_z$.
-- Con ángulos y secciones Z, cuyos ejes de tabla no son principales, se trabaja con ejes centroidales e $I_{yz}$; en ángulos de alas iguales, $|I_{yz}| = (I_{max} - I_{min})/2$.
+
+- Con secciones simétricas o perfiles cuyos ejes de tabla son principales (rectángulo, W, canal, poste simétrico), se usan los ejes principales: $\tan\beta = ({I}_z/{I}_y)\tan\theta$ y ${\sigma}_x = {M}_y z/{I}_y - {M}_z y/{I}_z$.
+- Con ángulos y secciones Z, cuyos ejes de tabla no son principales, se trabaja con ejes centroidales e ${I}_{yz}$; en ángulos de alas iguales, $|{I}_{yz}| = ({I}_{max} - {I}_{min})/2$.
 - El esfuerzo es lineal: los máximos están en los vértices más alejados del eje neutro, y conviene evaluar todos.
 - Una pequeña desalineación del momento gira mucho el eje neutro en secciones muy desiguales (viga W).
 - Con fuerza axial, cortante o torsión (columna y anuncios), se suman los esfuerzos de cada efecto en el punto pedido.
+
 </Summary>
